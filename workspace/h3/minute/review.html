@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雾里的归船 · H3 分镜回看</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b21;color:#f0f3ef;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1540px;margin:auto;padding:26px 4vw 36px}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font:540 clamp(26px,3.2vw,42px)/1.4 "Songti SC",serif;letter-spacing:.08em}h2{font-size:19px;font-weight:550}small{letter-spacing:.12em;color:#efb877}header p,footer,p{font-size:14px;color:#b8c8cc}button{font:inherit;border:1px solid #48616b;background:#1e3139;color:inherit;padding:7px 13px;cursor:pointer;border-radius:8px}button:hover{border-color:#f2c186}button[aria-pressed=true],#play{background:#fac287;border-color:#fac287;color:#172632}.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(295px,1fr);gap:18px;margin:20px 0}video,img{object-fit:contain;aspect-ratio:7/4;display:block;width:100%;background:#091015}video{border-radius:12px}section{min-width:0}aside{display:flex;flex-direction:column;background:#182a33;border:1px solid #304753;border-radius:12px;overflow:hidden}aside>div{padding:15px 18px}aside p{margin-top:8px}aside .row{border-top:1px solid #314853;margin-top:auto;font-size:13px;color:#e4b67d}nav{justify-content:flex-start}nav b{margin-left:auto;color:#e8be89;font-weight:500}input{width:100%;margin:13px 0 8px;accent-color:#ffc382;cursor:pointer}
+#chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}article{border-top:1px solid #4a5b60;padding-top:10px;min-width:0}article .row{margin-bottom:9px}article span{font-size:13px;color:#c6d1d0}article div+div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}article button{padding:0;overflow:hidden;position:relative;border:2px solid transparent;border-radius:7px}article button[aria-pressed=true]{outline:2px solid #f4b36c;outline-offset:1px;border-color:#16232a}article img{object-fit:cover}article b{position:absolute;bottom:2px;left:4px;font-size:11px;line-height:18px;border-radius:3px;padding:0 4px;background:#081417b8;color:white}footer{border-top:1px solid #354850;padding-top:16px;margin-top:22px}#desc{color:#ebf0ee}#frame{letter-spacing:.03em}
+@media(max-width:960px){.grid{grid-template-columns:1fr}#chapters{grid-template-columns:1fr 1fr}aside{display:grid;grid-template-columns:40% 60%}aside>div{padding:8px 12px}aside .row{grid-column:1/-1}main{padding:16px}button{font-size:13px;padding:6px 10px}}
+@media(max-width:550px){.grid{gap:10px;margin-top:10px}aside img{align-self:center}aside p{font-size:12px}h2{font-size:15px}article b{font-size:10px;line-height:14px;left:1px}#chapters{gap:9px}nav{gap:5px}nav b{font-size:12px}aside .row{font-size:12px}}
+</style>
+<main>
+<header><div><small>MINIMAX H3　/　四场 · 十二镜</small><h1>雾里的归船</h1></div><p>清晨，一声船笛穿过浓雾。守塔人登上灯塔，等一艘小船归来。</p></header>
+<div class="grid">
+<section>
+<video playsinline preload="auto" aria-label="一分钟有声短片"></video>
+<input type="range" min="0" max="1439" step="1" value="0" id="scrub" aria-label="按帧定位">
+<nav><button id="play">播放</button><button id="back">−1 帧</button><button id="next">+1 帧</button><button id="speed">慢放</button><button id="repeat">循环本镜</button><button id="mute">静音</button><b id="time"></b></nav>
+</section>
+<aside>
+<img id="still" alt="当前分镜参考图">
+<div><small id="frame"></small><h2 id="title"></h2><p id="desc"></p></div>
+<div class="row"><span id="seed"></span><span id="engine"></span></div>
+</aside>
+</div>
+<div id="chapters"></div>
+<footer>点击分镜定位到对应镜头。右上参考图使用该镜的首帧，实际画面随镜头运动。<span>原片 1344 × 768　/　24 fps　/　FL2VA 4 步</span></footer>
+</main>
+<script>
+const data=__DATA__, v=document.querySelector('video'), $=id=>document.getElementById(id), groups=['图室 · 笛声','旋梯 · 登塔','灯室 · 守望','露台 · 归来'];
+let idx=-1,repeat=false;
+function press(el,x){el.setAttribute('aria-pressed',String(x))}
+function jump(n){v.currentTime=(Math.min(1439,Math.max(n,0))+.1)/24;mark()}
+function frame(){return Math.min(1439,Math.floor(v.currentTime*24+.0001))}
+function mark(){
+ const f=frame(),i=Math.floor(f/120);
+ $('time').textContent=v.currentTime.toFixed(2)+' / 60 s';$('scrub').value=f;
+ if(idx===i)return;
+ idx=i;
+ const s=data.shots[i];$('still').src=s.still;$('frame').textContent='首帧参考　/　镜头 '+String(i+1).padStart(2,'0')+'　·　'+(i*5)+'–'+(i*5+5)+' 秒';
+ $('title').textContent=groups[s.scene-1];$('desc').textContent=s.prompt;
+ $('seed').textContent='种子 '+s.seed;$('engine').textContent='引擎 '+s.engine.toFixed(2)+' 秒';
+ document.querySelectorAll('article button').forEach((el,k)=>press(el,k===i))
+}
+function play(){if(v.ended)jump(repeat?idx*120:0);v.play().catch(e=>{if(e.name!=='AbortError')$('time').textContent='请使用 Chrome 或 Edge 打开'})}
+function toggle(){v.paused?play():v.pause()}
+function loop(on){repeat=on;press($('repeat'),repeat)}
+function step(n){v.pause();loop(false);jump(frame()+n)}
+groups.forEach((g,j)=>{
+ const box=document.createElement('article');
+ box.innerHTML='<div class="row"><h2>'+g+'</h2><span>'+15*j+' s</span></div><div></div>';
+ data.shots.slice(j*3,j*3+3).forEach(s=>{
+ const b=document.createElement('button');b.title=s.prompt;b.setAttribute('aria-label','第 '+s.shot+' 镜');
+ b.innerHTML='<img alt="" src="'+s.still+'"><b>'+s.seconds+'s</b>';
+ b.onclick=()=>{jump(s.seconds*24);play()};box.lastElementChild.append(b)
+ });
+ $('chapters').append(box)
+});
+$('play').onclick=v.onclick=toggle;v.onplay=()=>{$('play').textContent='暂停'};v.onpause=()=>{$('play').textContent='播放';mark()};
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('repeat').onclick=()=>loop(!repeat);
+$('mute').onclick=()=>{v.muted=!v.muted;$('mute').textContent=v.muted?'取消静音':'静音';press($('mute'),v.muted)};
+$('speed').onclick=()=>{v.playbackRate=v.playbackRate===1?0.5:1;$('speed').textContent=v.playbackRate===1?'慢放':'原速';press($('speed'),v.playbackRate!==1)};
+$('scrub').oninput=e=>jump(Number(e.target.value));
+v.onended=()=>{if(repeat){jump(1320);play()}};
+v.src=data.video;mark();v.onseeked=mark;
+setInterval(()=>{if(v.paused||v.seeking)return;if(repeat&&frame()>=(idx+1)*120)jump(idx*120);else mark()},33);
+document.onkeydown=e=>{if(e.target.matches('input,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='ArrowLeft')step(-1);if(e.code==='ArrowRight')step(1)};
+</script></html>

@@ -1,0 +1,5 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$(dirname -- "$0")/.."
+exec bin/with-platform-env "$PWD/envs/comfyui/bin/python" -I -B -u "$PWD/workspace/h3/perf/run.py" "$@"

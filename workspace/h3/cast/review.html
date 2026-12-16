@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晨雾灯塔 · 人物三镜回看</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;background:#101b23;color:#f5f1e9;margin:0;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1520px;padding:3vh 4vw}
+header,nav,.row,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3vw,41px);font-weight:550;letter-spacing:.04em}h2{font-size:18px;font-weight:500}
+small{color:#efb176;letter-spacing:.19em}
+p,footer{color:#b9c9d1;font-size:14px}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+section{background:#1b303d;border:1px solid #324957;border-radius:14px;overflow:hidden;min-width:0}
+.row{padding:12px 16px}button{border:1px solid #516473;border-radius:8px;background:#203440;color:#f5f1e9;font:inherit;cursor:pointer;padding:7px 14px}
+button:hover{border-color:#ffce9e}button[aria-pressed=true],#play{color:#14222a;background:#ffc58c;border-color:#ffc58c}
+video{display:block;width:100%;aspect-ratio:7/4;background:#09131c}
+input{display:block;accent-color:#ffc58c;width:100%;cursor:pointer}
+nav{margin:14px 0}#time{margin-left:auto;color:#ffcb98}
+footer{margin-top:20px;padding-top:15px;border-top:1px solid #384f5c}
+figure{margin:12px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}figure button{padding:0;text-align:left;overflow:hidden}img{display:block;width:100%}figure span{display:block;padding:7px 12px}
+@media(max-width:780px){main{padding:12px}aside{grid-template-columns:1fr;gap:8px;margin:10px 0}.row{padding:6px 9px}button{padding:5px 8px;font-size:13px}h2{font-size:15px}video{max-height:26vh}figure{gap:5px}figure span{font-size:12px;padding:4px}}
+</style>
+<main>
+<header><div><small>H3　/　FL2VA　·　04 STEPS　/　24 FPS</small><h1>晨雾灯塔</h1></div><p>同一人物、分镜、提示词与种子　·　15 秒双片同步回看</p></header>
+<aside>
+<section><div class="row"><h2>26　每镜只给首帧</h2><button id="a">听左侧</button></div><video playsinline></video><p class="row" id="ma"></p></section>
+<section><div class="row"><h2>27　用下一镜首帧约束尾帧</h2><button id="b">听右侧</button></div><video playsinline></video><p class="row" id="mb"></p></section>
+</aside>
+<input type="range" id="scrub" min="0" max="359" value="0" aria-label="定位帧">
+<nav><button id="play">同步播放</button><button id="prev">−1 帧</button><button id="next">+1 帧</button><button id="speed">慢放 0.5×</button>
+<button id="first">循环看 5 秒接点</button><button id="second">循环看 10 秒接点</button><span id="time"></span></nav>
+<p>数值为相邻两段原片的末帧与首帧亮度差，越小表示接点画面越接近。左侧画面直切，右侧使用 4 帧淡化，最后 5 秒共用同一段原片。点击已选的循环按钮可退出循环。</p>
+<footer><h2>三张分镜图</h2>点击图片跳到相应镜头</footer>
+<figure></figure>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), v=[...document.querySelectorAll("video")];
+let playing=false, loop=0, slow=false;
+function press(id,on){$(id).setAttribute('aria-pressed',String(on))}
+function sound(i){v.forEach((x,j)=>x.muted=j!==i);press('a',i===0);press('b',i===1)}
+function frame(){return Math.min(359,Math.floor(v[0].currentTime*24+.0001))}
+function show(){let n=frame();$('scrub').value=n;$('time').textContent=(n/24).toFixed(2)+' 秒　'+(n+1)+' / 360 帧'}
+function pause(){playing=false;v.forEach(x=>x.pause());$('play').textContent='同步播放';show()}
+function jump(n){let t=(Math.min(359,Math.max(0,n))+.01)/24;v.forEach(x=>x.currentTime=t);show()}
+async function play(){
+ if(v.some(x=>x.ended))jump(0);
+ playing=true;$('play').textContent='暂停';
+ try{await Promise.all(v.map(x=>x.play()))}catch(e){if(e.name!=='AbortError'){pause();$('time').textContent='请用 Chrome 或 Edge 打开'}}
+}
+function setLoop(t){loop=t;press('first',t===5);press('second',t===10)}
+function repeat(t){if(loop===t){setLoop(0);return}setLoop(t);jump(t*24-24);play()}
+function step(n){pause();setLoop(0);jump(frame()+n)}
+function toggle(){playing?pause():play()}
+$('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('speed').onclick=()=>{slow=!slow;v.forEach(x=>x.playbackRate=slow ? .5 : 1);$('speed').textContent=slow?'恢复原速':'慢放 0.5×';press('speed',slow)};
+$('first').onclick=()=>repeat(5);$('second').onclick=()=>repeat(10);$('a').onclick=()=>sound(0);$('b').onclick=()=>sound(1);
+$('scrub').oninput=e=>{setLoop(0);jump(Number(e.target.value))};
+v.forEach((x,i)=>{
+ x.src='data:video/mp4;base64,'+data.clips[i].blob;x.onclick=toggle;
+ $(i?'mb':'ma').textContent='5 秒接点　'+data.clips[i].d[0]+'　　 10 秒接点　'+data.clips[i].d[1];
+});
+data.stills.forEach((src,i)=>{
+ const b=document.createElement('button'),img=new Image(),tag=document.createElement('span');
+ img.src='data:image/png;base64,'+src;tag.textContent=['00 s　海港 · 推近','05 s　近景 · 拉远','10 s　灯塔 · 停稳'][i];
+ b.append(img,tag);b.onclick=()=>{setLoop(0);jump(i*120);play()};document.querySelector('figure').append(b)
+});
+sound(1);setLoop(0);show();v[0].onended=pause;
+setInterval(()=>{if(!playing||v.some(x=>x.seeking))return;
+ if(loop&&v[0].currentTime>loop+1)jump(loop*24-24);
+ else if(Math.abs(v[0].currentTime-v[1].currentTime)>.065)v[1].currentTime=v[0].currentTime;
+ show()},50);
+document.onkeydown=e=>{if(e.target.matches("button,input"))return;
+ if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='ArrowRight')step(1);if(e.code==='ArrowLeft')step(-1)};
+</script></html>

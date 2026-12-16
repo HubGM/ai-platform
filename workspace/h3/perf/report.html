@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data: blob:">
+<title>MiniMax H3 · 四卡首帧推理对照</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f6f2;--ink:#202825;--dim:#586761;--line:#dadfd9;--accent:#096554;--alt:#4e6794;--bg:#fff;--track:#eaeeea}
+@media(prefers-color-scheme:dark){:root{--paper:#151a19;--ink:#e8f0ea;--dim:#adbbb6;--line:#404d48;--accent:#68c8ae;--alt:#90aee3;--bg:#1d2522;--track:#343e3a}}
+*{box-sizing:border-box}
+body{font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif;color:var(--ink);background:var(--paper);margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;padding:clamp(14px,4vw,44px)}
+header,section,footer{padding-block:24px;border-bottom:1px solid var(--line)}
+header{padding-top:8px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.035em;margin:8px 0}
+h2{font-size:19px}
+p,small,figcaption{color:var(--dim);font-size:14px}
+p{margin-top:8px}
+.kicker{color:var(--accent);font-size:13px;letter-spacing:.07em;font-weight:650}
+.head,.controls,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.head{justify-content:space-between;margin-bottom:14px}
+button,select{color:inherit;font:inherit;border:1px solid var(--line);padding:7px 11px;border-radius:7px;background:var(--bg);cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+label{display:flex;gap:8px;align-items:center}
+.bar{display:grid;grid-template-columns:110px 1fr 100px 86px;gap:10px;align-items:center;min-height:42px}
+.track{height:15px;background:var(--track);border-radius:3px;overflow:hidden}
+.mark{height:100%;background:var(--accent)}
+.b .mark{background:var(--alt)}
+.val,.delta{text-align:right}
+.delta{font-size:13px;color:var(--dim)}
+.positive{color:var(--accent);font-weight:650}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:8px;font-size:14px}
+td,th{padding:9px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--dim)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+tr:last-child td{border:0}
+.scroll{overflow-x:auto}
+.clips{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:16px}
+figure{margin:0}
+video{display:block;width:100%;aspect-ratio:7/4;border-radius:6px;margin:10px 0;background:var(--track)}
+#duo{margin-top:14px}
+a{color:var(--accent);text-underline-offset:4px}
+footer{border:0;gap:18px;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:640px){.clips{grid-template-columns:1fr}.bar{grid-template-columns:82px 1fr 76px 60px;font-size:13px;gap:5px}
+.delta{font-size:12px}.track{height:11px}label{font-size:14px}section{padding-block:18px}}
+</style>
+<main>
+<header>
+<div class="kicker">MINIMAX H3　/　E1　·　RTX PRO 5000 × 4</div>
+<h1>四卡生成一条有声视频需要多久？</h1>
+<p>FL2VA · FrameTurbo4 · BF16 · 1344 × 768 · 124 帧 · 24 fps · 32 kHz 双声道</p>
+<p id="run"></p>
+</header>
+<section>
+<div class="head"><h2>预热后表现</h2>
+<div class="controls">
+<label>镜头<select id="scene"><option value="all">三镜汇总</option></select></label>
+<label>指标<select id="metric"><option value="api_s">请求耗时</option><option value="engine_s">引擎耗时</option><option value="gpu_wh">四卡能耗</option><option value="peak_mib">单卡显存峰值</option></select></label>
+</div></div>
+<div id="bars" aria-live="polite"></div>
+<p id="basis"></p>
+<p>A 组按 5、8、6、9 排列，序列并行走近邻卡。B 组按 5、6、8、9 排列，张量并行走近邻卡。default 沿用 NCCL 默认策略，LOC 仅设置 NCCL_P2P_LEVEL=LOC。</p>
+</section>
+<section>
+<h2>从启动到连续生成</h2>
+<div class="scroll"><table>
+<thead><tr><th>配置</th><th>加载至就绪</th><th>首次预热</th><th>二次预热</th><th>三镜合计</th><th>单卡峰值</th><th>最高温度</th></tr></thead>
+<tbody id="cold"></tbody></table></div>
+<p>三镜耗时从本机发起请求算到收到原片，包含轮询和编码。显存与温度取三次正式请求内的监控采样。每个配置独立启动一次。</p>
+</section>
+<section>
+<div class="head"><h2>同一镜头，逐组看片</h2><div class="controls">
+<label>场景<select id="shot"></select></label>
+<label>对照<select id="other"></select></label>
+</div></div>
+<div class="clips">
+<figure><strong>A-default</strong><video id="left" controls playsinline preload="metadata"></video><figcaption id="leftInfo"></figcaption></figure>
+<figure><strong id="rightName"></strong><video id="right" controls muted playsinline preload="metadata"></video><figcaption id="rightInfo"></figcaption></figure>
+</div>
+<div class="controls" id="duo"><button id="play">两片从头播放</button><button id="pause">暂停两片</button><label>听哪一侧<select id="sound"><option value="left">左片</option><option value="right">右片</option></select></label></div>
+<p id="difference" aria-live="polite"></p>
+<p>每个镜头的首帧、文字、种子固定。SSIM 按完整解码后的对应帧计算，仅描述图像相似程度。两片在浏览器中近似同步播放，原声默认为左片。</p>
+</section>
+<section>
+<details><summary>采样方法和逐镜耗时</summary>
+<div class="scroll"><table><thead><tr><th>配置</th><th>场景</th><th>种子</th><th>引擎</th><th>MP4 编码</th><th>完整请求</th><th>四卡能耗</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>每个场景只测一次。轮询间隔 0.2 秒，未包含 ComfyUI 排队和制作预览。能耗按每张卡的实际功率采样时刻做梯形积分，包含请求期间显卡的空闲功耗，不含整机其余部件。</p>
+</details></section>
+<footer>CSV 文件 <!--downloads--></footer>
+</main>
+<script id="data" type="application/json"><!--results--></script>
+<!--streams-->
+<script>
+const el = id => document.getElementById(id)
+const data = JSON.parse(el('data').textContent)
+const {summary,samples,labels} = data
+const f = value => value.toFixed(2)
+const sec = value => f(value)+' s'
+const mem = value => f(value/1024)+' GiB'
+const sample = (variant,shot) => samples.find(r => r.variant===variant && r.shot===shot)
+el('run').textContent = data.version+'　·　每组预热 2 次，固定三镜各测 1 次'
+for (const [name,label] of Object.entries(labels)) {
+  el('scene').add(new Option(label,name))
+  el('shot').add(new Option(label,name))
+}
+for (const group of data.choices) el('other').add(new Option(group,group))
+function row(parent,values) {
+  const tr = el(parent).insertRow()
+  for (const value of values) tr.insertCell().textContent = value
+}
+for (const r of summary) row('cold',[r.variant,sec(r.ready_s),sec(r.first_s),sec(r.warm2_s),sec(r.three_api_s),mem(r.peak_mib),r.max_c+' °C'])
+for (const r of samples) row('rows',[r.variant,labels[r.shot],r.seed,sec(r.engine_s),sec(r.encode_s),sec(r.api_s),f(r.gpu_wh)+' Wh'])
+function plot(){
+  const metric = el('metric').value
+  const shot = el('scene').value
+  const value = r => (shot==='all'?r:sample(r.variant,shot))[metric]
+  const max = Math.max(...summary.map(value))
+  const ref = value(summary[0])
+  el('bars').replaceChildren()
+  for(const r of summary) {
+    const v = value(r)
+    const delta = (v/ref-1)*100
+    const bar = document.createElement('div')
+    bar.className = 'bar '+r.variant[0].toLowerCase()
+    bar.innerHTML = '<div></div><div class="track"><div class="mark"></div></div><div class="val"></div><div class="delta"></div>'
+    bar.firstChild.textContent = r.variant
+    bar.querySelector('.mark').style.width = (100*v/max)+'%'
+    bar.querySelector('.val').textContent = metric==='peak_mib'?mem(v):metric==='gpu_wh'?f(v)+' Wh':sec(v)
+    bar.lastChild.textContent = r===summary[0]?'基准':(delta>0?'+':'')+delta.toFixed(1)+'%'
+    if(delta<-.05)bar.lastChild.classList.add('positive')
+    el('bars').append(bar)
+  }
+  const kind = shot==='all'?(metric==='peak_mib'?'三镜最大采样值':'三镜中位数'):labels[shot]
+  el('basis').textContent = kind+'。右侧变化均相对 A-default，负数表示减少。'
+}
+const videos = [el('left'),el('right')]
+function listen(){
+  for(const v of videos) v.muted = v.id!==el('sound').value
+}
+function pause(){
+  for(const v of videos) v.pause()
+}
+function updateClips(){
+  pause()
+  const shot = el('shot').value
+  const other = el('other').value
+  el('rightName').textContent = other
+  const base = sample('A-default',shot), test = sample(other,shot)
+  for (const [i,r] of [base,test].entries()){
+    const v = videos[i]
+    const payload = el('clip-'+r.sha256).textContent
+    v.src = 'data:video/mp4;base64,'+payload
+    el(v.id+'Info').textContent = '请求 '+sec(r.api_s)+'　·　音频 RMS '+r.rms.toFixed(1)+' dBFS'
+  }
+  listen()
+  const delta = test.api_s-base.api_s
+  el('difference').textContent = '种子 '+base.seed+'　·　右片'+(delta<0?'节省 ':'多用 ')+sec(Math.abs(delta))+'　·　平均 SSIM '+test.ssim.toFixed(5)
+}
+el('play').onclick = async () => {
+  pause()
+  listen()
+  for(const v of videos) v.currentTime=0
+  try {await Promise.all(videos.map(v=>v.play()))}
+  catch(e){pause(); el('difference').textContent='请使用支持 H.264 和 AAC 的浏览器，或分别点按播放器。'}
+}
+el('pause').onclick = pause
+el('metric').onchange = plot
+el('scene').onchange = () => {
+  plot()
+  if (el('scene').value!=='all') {el('shot').value = el('scene').value;updateClips()}
+}
+el('shot').onchange = () => {
+  if(el('scene').value!=='all') {el('scene').value=el('shot').value;plot()}
+  updateClips()
+}
+el('sound').onchange=listen
+el('other').onchange=updateClips
+plot()
+updateClips()
+</script>
+</html>

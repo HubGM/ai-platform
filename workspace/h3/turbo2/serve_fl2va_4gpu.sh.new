@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [[ "${AI_PLATFORM_ROOT:-}" != "$root" ]]; then
+  exec "$root/bin/with-platform-env" "$0" "$@"
+fi
+# Use NUMA1 by default after this host's CPU-memory bandwidth measurements.
+# Both choices use two PIX pairs and the validated TP2 x Ulysses2 ordering.
+case "${H3_GPU_GROUP:-numa1}" in
+  lab0123) selected=0,1,2,3; ordered=0,2,1,3; node=0 ;;
+  numa0) selected=0,1,3,4; ordered=0,3,1,4; node=0 ;;
+  numa1) selected=5,6,8,9; ordered=5,8,6,9; node=1 ;;
+  *) printf 'H3_GPU_GROUP must be numa0 or numa1\n' >&2; exit 2 ;;
+esac
+export CUDA_VISIBLE_DEVICES="$ordered"
+case "${H3_NCCL_PROFILE:-default}" in
+  default) unset NCCL_P2P_LEVEL ;;
+  throughput) export NCCL_P2P_LEVEL=LOC ;;
+  *) printf 'H3_NCCL_PROFILE must be default or throughput\n' >&2; exit 2 ;;
+esac
+export VLLM_WORKER_MULTIPROC_METHOD=spawn
+export VLLM_OMNI_VIDEO_SYNC_TIMEOUT=1800
+extra=()
+case "${H3_PARTITION:-FL2VA}" in
+  FL2VA|Ref2VA) model="$root/models/MiniMax-H3/${H3_PARTITION:-FL2VA}" ;;
+  RefTurbo4|RefTurbo8|FrameTurbo4)
+    if [[ "$H3_PARTITION" == RefTurbo* ]]; then
+      model="$root/models/MiniMax-H3/Ref2VA"
+      task=ref2va
+      python -B "$root/workspace/h3/ref2va_ready.py"
+    else
+      model="$root/models/MiniMax-H3/FL2VA"
+      task=fl2va
+    fi
+    adapter=$(python -B "$root/workspace/h3/turbo2/ready.py" "$H3_PARTITION" --full)
+    extra=(--task-type "$task" --lora-backend peft --lora-path "$adapter") ;;
+  Turbo8)
+    model="$root/models/MiniMax-H3/FL2VA"
+    adapter=$(python -B "$root/workspace/h3/turbo/ready.py" --full)
+    extra=(--task-type fl2va --lora-backend peft --lora-path "$adapter") ;;
+  FastH3)
+    model="$root/models/MiniMax-H3/FL2VA"
+    adapter=$(python -B "$root/workspace/h3/fast/ready.py" --full)
+    extra=(--task-type fl2va --served-model-name FastH3 --lora-path "$adapter") ;;
+  *) printf 'Unknown H3 partition\n' >&2; exit 2 ;;
+esac
+cmd=(numactl "--cpunodebind=$node" "--membind=$node" vllm serve "$model"
+  --omni --host 127.0.0.1 --port 8091 --trust-remote-code
+  --num-gpus 4 --tensor-parallel-size 2 --usp 2 --ring 1
+  --text-encoder-tp-size 4 --vae-patch-parallel-size 4
+  --vae-parallel-mode tile --vae-use-tiling
+  --diffusion-attention-backend CUDNN_ATTN "${extra[@]}")
+if [[ "${1:-}" != --run ]]; then
+  printf 'Prepared launch command (use --run after model and GPU checks):\n'
+  printf '%q ' "${cmd[@]}"
+  printf '\n'
+  exit 0
+fi
+if [[ "${H3_PARTITION:-FL2VA}" == Ref2VA ]]; then
+  python -B "$root/workspace/h3/ref2va_ready.py"
+fi
+python "$root/workspace/h3/preflight.py" --require-model --gpus "$selected"
+exec 9>"$root/locks/h3-$selected.lock"
+flock -n 9 || { printf 'H3 GPU group already reserved by this project.\n' >&2; exit 1; }
+exec "${cmd[@]}"

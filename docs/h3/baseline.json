@@ -1,0 +1,36 @@
+{
+  "name": "fl2va-t2va-bf16-euler50-v1",
+  "model_revision": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+  "partition": "FL2VA",
+  "transport": {
+    "method": "POST",
+    "endpoint": "http://127.0.0.1:8091/v1/videos/sync",
+    "encoding": "multipart/form-data",
+    "json_encoded_fields": ["extra_params"],
+    "outputs_per_request": 1
+  },
+  "fields": {
+    "prompt": "固定机位，中景。雨后的庭院里，一颗水滴从绿色叶尖落入浅色陶碗，碗中水面荡开圆形波纹。自然光，浅景深。环境中有轻微的风声，水滴触水瞬间有一声清晰的滴答声，没有音乐。",
+    "width": 1344,
+    "height": 768,
+    "aspect_ratio": "16:9",
+    "fps": 24,
+    "num_inference_steps": 50,
+    "flow_shift": 12,
+    "quality": "lossless",
+    "seed": 1101,
+    "extra_params": {
+      "task": "t2va",
+      "duration": 5.0,
+      "audio_flow_shift": 3.0,
+      "sampler": "euler"
+    }
+  },
+  "expected_media": {
+    "container": "mp4",
+    "planned_frames": 124,
+    "audio_sample_rate_hz": 32000,
+    "audio_channels": 2,
+    "require_full_decode": true
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "prompt": {
+    "2": {
+      "inputs": {
+        "name": "守塔人",
+        "description": "成年女守塔人，黑色齐刘海短发，锈橙针织帽、米白围巾和藏蓝大衣. Natural cinematic light, realistic colors.",
+        "scenes": "Medium view of the woman at a wooden bridge in a misty coastal area, a red triangular sail on a white boat in the distance. | Close-up of the woman’s face in a misty coastal area, a red triangular sail on a white boat in the distance. | Wide shot of the woman smiling at a wooden bridge in a misty coastal area, a red triangular sail on a white boat in the distance.",
+        "seed": 14505,
+        "reuse": true,
+        "reference": [
+          "5",
+          0
+        ],
+        "profile": [
+          "6",
+          0
+        ]
+      },
+      "class_type": "H3CharacterBoard",
+      "_meta": {
+        "title": "角色分镜 · 每行三幅构图，用 | 分隔"
+      }
+    },
+    "3": {
+      "inputs": {
+        "length": "全部场次",
+        "subject": "成年女守塔人，黑色齐刘海短发，锈橙针织帽、米白围巾和藏蓝大衣。同一位成年角色，写实电影，自然原声，无旁白、对白、配乐和字幕。",
+        "script": "中景慢推，她站在栈桥左侧。 海浪声。 | 近景特写，她看见红帆。 海浪声。 | 远景俯拍，她露出安心的微笑。 海浪声。",
+        "seed": 24153,
+        "reuse": true,
+        "mode": "独立首帧",
+        "board": [
+          "2",
+          0
+        ]
+      },
+      "class_type": "H3StoryFilm",
+      "_meta": {
+        "title": "分镜动作 · 独立首帧适合切换机位"
+      }
+    },
+    "4": {
+      "inputs": {
+        "video": [
+          "3",
+          0
+        ]
+      },
+      "class_type": "H3SaveClip",
+      "_meta": {
+        "title": "03 成片 · 有声预览"
+      }
+    },
+    "5": {
+      "inputs": {
+        "image": "role-守塔人-191cf061a164e1b6.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "主图 · 正面或四分之三侧面"
+      }
+    },
+    "6": {
+      "inputs": {
+        "image": "role-守塔人-191b27653fbcbbe1.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "第二角度 · 同一角色侧面"
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 6,
+        "last_link_id": 5,
+        "nodes": [
+          {
+            "id": 5,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              30
+            ],
+            "size": [
+              310,
+              307
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  1
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "主图 · 正面或四分之三侧面",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "role-守塔人-191cf061a164e1b6.png",
+              "image"
+            ]
+          },
+          {
+            "id": 6,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              435
+            ],
+            "size": [
+              310,
+              307
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  5
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "第二角度 · 同一角色侧面",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "role-守塔人-191b27653fbcbbe1.png",
+              "image"
+            ]
+          },
+          {
+            "id": 2,
+            "type": "H3CharacterBoard",
+            "title": "角色分镜 · 每行三幅构图，用 | 分隔",
+            "pos": [
+              370,
+              30
+            ],
+            "size": [
+              635,
+              855
+            ],
+            "mode": 0,
+            "order": 2,
+            "flags": {},
+            "inputs": [
+              {
+                "name": "reference",
+                "type": "IMAGE",
+                "link": 1
+              },
+              {
+                "name": "profile",
+                "type": "IMAGE",
+                "link": 5
+              }
+            ],
+            "outputs": [
+              {
+                "name": "角色分镜",
+                "type": "H3_BOARD",
+                "links": [
+                  2
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3CharacterBoard"
+            },
+            "widgets_values": [
+              "守塔人",
+              "成年女守塔人，黑色齐刘海短发，锈橙针织帽、米白围巾和藏蓝大衣. Natural cinematic light, realistic colors.",
+              "Medium view of the woman at a wooden bridge in a misty coastal area, a red triangular sail on a white boat in the distance. | Close-up of the woman’s face in a misty coastal area, a red triangular sail on a white boat in the distance. | Wide shot of the woman smiling at a wooden bridge in a misty coastal area, a red triangular sail on a white boat in the distance.",
+              14505,
+              "fixed",
+              true
+            ]
+          },
+          {
+            "id": 3,
+            "type": "H3StoryFilm",
+            "title": "分镜动作 · 独立首帧适合切换机位",
+            "pos": [
+              1050,
+              30
+            ],
+            "size": [
+              635,
+              733
+            ],
+            "mode": 0,
+            "order": 3,
+            "flags": {},
+            "inputs": [
+              {
+                "name": "board",
+                "type": "H3_BOARD",
+                "link": 2
+              }
+            ],
+            "outputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "links": [
+                  4
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3StoryFilm"
+            },
+            "widgets_values": [
+              "全部场次",
+              "成年女守塔人，黑色齐刘海短发，锈橙针织帽、米白围巾和藏蓝大衣。同一位成年角色，写实电影，自然原声，无旁白、对白、配乐和字幕。",
+              "中景慢推，她站在栈桥左侧。 海浪声。 | 近景特写，她看见红帆。 海浪声。 | 远景俯拍，她露出安心的微笑。 海浪声。",
+              24153,
+              "fixed",
+              true,
+              "独立首帧"
+            ]
+          },
+          {
+            "type": "H3SaveClip",
+            "flags": {},
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "link": 4
+              }
+            ],
+            "outputs": [],
+            "properties": {
+              "Node name for S&R": "H3SaveClip"
+            },
+            "id": 4,
+            "title": "03 成片 · 有声预览",
+            "pos": [
+              1750,
+              30
+            ],
+            "size": [
+              500,
+              360
+            ],
+            "order": 4,
+            "widgets_values": []
+          }
+        ],
+        "links": [
+          [
+            1,
+            5,
+            0,
+            2,
+            0,
+            "IMAGE"
+          ],
+          [
+            2,
+            2,
+            0,
+            3,
+            0,
+            "H3_BOARD"
+          ],
+          [
+            4,
+            3,
+            0,
+            4,
+            0,
+            "VIDEO"
+          ],
+          [
+            5,
+            6,
+            0,
+            2,
+            1,
+            "IMAGE"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.62,
+            "offset": [
+              104,
+              106
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

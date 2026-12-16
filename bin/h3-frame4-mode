@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+dir="$root/workspace/h3/perf"
+file="$dir/frame4.mode"
+case "${1:-status}" in
+  status)
+    if [[ -f "$file" ]]; then cat "$file"; else printf 'default\n'; fi ;;
+  default|eager)
+    [[ "$(stat -c %d "$dir")" != "$(stat -c %d /)" ]] || exit 1
+    temp="$(mktemp -- "$dir/.frame4.XXXXXXXX")"
+    trap 'rm -f -- "$temp"' EXIT
+    printf '%s\n' "$1" > "$temp"
+    mv -fT -- "$temp" "$file"
+    printf '下次在 NUMA 1 四卡用默认 NCCL 加载 FrameTurbo4 时生效，当前任务不变。模式为 %s。\n' "$1" ;;
+  *) printf 'Usage: %s [status|default|eager]\n' "$0" >&2; exit 2 ;;
+esac

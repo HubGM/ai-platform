@@ -1,0 +1,418 @@
+{
+  "prompt": {
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-first.png"
+      }
+    },
+    "3": {
+      "class_type": "H3ReferenceTurbo",
+      "inputs": {
+        "references": [
+          "6",
+          0
+        ],
+        "preset": "4 步",
+        "audio_mode": "native",
+        "prompt": "固定机位，一个连贯的写实特写镜头。沿用图1中雨后庭院、绿叶和石台上的浅色陶碗，把图2中带蓝色纸签的透明玻璃风铃悬挂在陶碗的右上方。画面同时看见完整的风铃和碗。风吹动蓝色纸签，铃舌轻碰玻璃发出清脆铃声，一滴雨水落入碗中，水面泛起涟漪。自然环境音，无人声、无音乐。",
+        "seed": 121305
+      }
+    },
+    "4": {
+      "class_type": "H3SaveClip",
+      "inputs": {
+        "video": [
+          "3",
+          0
+        ]
+      }
+    },
+    "6": {
+      "class_type": "VLLMOmniVideoReferences",
+      "inputs": {
+        "image_1": [
+          "5",
+          0
+        ],
+        "image_2": [
+          "7",
+          0
+        ]
+      }
+    },
+    "7": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-ref-chime.png"
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 7,
+        "last_link_id": 6,
+        "nodes": [
+          {
+            "id": 5,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              309,
+              313
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  3
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "图 1 · 场景与陶碗",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-first.png",
+              "image"
+            ]
+          },
+          {
+            "id": 7,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              395
+            ],
+            "size": [
+              309,
+              313
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  6
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "图 2 · 玻璃风铃",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-ref-chime.png",
+              "image"
+            ]
+          },
+          {
+            "id": 6,
+            "type": "VLLMOmniVideoReferences",
+            "title": "参考素材 · 可追加图片、视频或音频",
+            "order": 2,
+            "flags": {},
+            "mode": 0,
+            "pos": [
+              360,
+              0
+            ],
+            "size": [
+              274,
+              390
+            ],
+            "inputs": [
+              {
+                "name": "image_1",
+                "type": "IMAGE",
+                "link": 3,
+                "shape": 7
+              },
+              {
+                "name": "image_2",
+                "type": "IMAGE",
+                "link": 6,
+                "shape": 7
+              },
+              {
+                "name": "audio_1",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_2",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_1",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_2",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_3",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_4",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_5",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_6",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_7",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_8",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_9",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_3",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_3",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              }
+            ],
+            "outputs": [
+              {
+                "name": "references",
+                "type": "VIDEO_REFERENCES",
+                "links": [
+                  5
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VLLMOmniVideoReferences"
+            },
+            "widgets_values": []
+          },
+          {
+            "id": 3,
+            "type": "H3ReferenceTurbo",
+            "pos": [
+              713,
+              0
+            ],
+            "size": [
+              476,
+              425
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "references",
+                "type": "VIDEO_REFERENCES",
+                "link": 5
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "video",
+                "name": "video",
+                "type": "VIDEO",
+                "links": [
+                  4
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3ReferenceTurbo"
+            },
+            "widgets_values": [
+              "4 步",
+              "native",
+              "固定机位，一个连贯的写实特写镜头。沿用图1中雨后庭院、绿叶和石台上的浅色陶碗，把图2中带蓝色纸签的透明玻璃风铃悬挂在陶碗的右上方。画面同时看见完整的风铃和碗。风吹动蓝色纸签，铃舌轻碰玻璃发出清脆铃声，一滴雨水落入碗中，水面泛起涟漪。自然环境音，无人声、无音乐。",
+              121305,
+              "fixed"
+            ],
+            "title": "16 Turbo 双图参考有声视频"
+          },
+          {
+            "type": "H3SaveClip",
+            "flags": {},
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "link": 4
+              }
+            ],
+            "outputs": [],
+            "properties": {
+              "Node name for S&R": "H3SaveClip"
+            },
+            "id": 4,
+            "title": "成片 · 原片与有声预览",
+            "pos": [
+              1240,
+              0
+            ],
+            "size": [
+              485,
+              358
+            ],
+            "order": 4,
+            "widgets_values": []
+          }
+        ],
+        "links": [
+          [
+            4,
+            3,
+            0,
+            4,
+            0,
+            "VIDEO"
+          ],
+          [
+            5,
+            6,
+            0,
+            3,
+            0,
+            "VIDEO_REFERENCES"
+          ],
+          [
+            3,
+            5,
+            0,
+            6,
+            0,
+            "IMAGE"
+          ],
+          [
+            6,
+            7,
+            0,
+            6,
+            1,
+            "IMAGE"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.72,
+            "offset": [
+              129,
+              133
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

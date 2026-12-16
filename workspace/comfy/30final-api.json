@@ -1,0 +1,238 @@
+{
+  "prompt": {
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-cast-191cf061a164e1b6.png"
+      }
+    },
+    "2": {
+      "class_type": "H3CharacterBoard",
+      "inputs": {
+        "reference": [
+          "5",
+          0
+        ],
+        "name": "守塔人",
+        "description": "One East Asian woman lighthouse keeper, short black bob with bangs, rust knit hat, ivory knitted scarf, navy peacoat. Cinematic realism, cool dawn shadows and warm amber highlights.",
+        "scenes": "Inside a white stone lighthouse stairwell at dawn, tall arched windows, black iron spiral stairs. Full body side view from below, the woman walking naturally up the steps toward the right. Both hands tucked in her coat pockets. She wears dark trousers and black leather ankle boots, left foot on the higher stair. | Low close-up from the side of the woman's two black leather ankle boots on different levels of the black cast iron steps as she climbs upwards. Frame only feet, lower legs and the hem of her navy coat. | Cut to a tight cinematic portrait of her face filling the frame, in three-quarter profile. She is looking up into the light at the top of the stairs. A blurred arched window glows behind her. Crop at the shoulders. Only her face, scarf and hat are visible.",
+        "seed": 88115,
+        "reuse": true,
+        "profile": [
+          "6",
+          0
+        ]
+      }
+    },
+    "6": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-cast-191b27653fbcbbe1.png"
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 6,
+        "last_link_id": 5,
+        "nodes": [
+          {
+            "id": 5,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              30
+            ],
+            "size": [
+              310,
+              307
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  1
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "主图 · 正面或四分之三侧面",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-cast-191cf061a164e1b6.png",
+              "image"
+            ]
+          },
+          {
+            "id": 6,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              435
+            ],
+            "size": [
+              310,
+              307
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  5
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "第二角度 · 同一角色侧面",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-cast-191b27653fbcbbe1.png",
+              "image"
+            ]
+          },
+          {
+            "id": 2,
+            "type": "H3CharacterBoard",
+            "title": "角色分镜 · 每行三幅构图，用 | 分隔",
+            "pos": [
+              370,
+              30
+            ],
+            "size": [
+              635,
+              855
+            ],
+            "mode": 0,
+            "order": 2,
+            "flags": {},
+            "inputs": [
+              {
+                "name": "reference",
+                "type": "IMAGE",
+                "link": 1
+              },
+              {
+                "name": "profile",
+                "type": "IMAGE",
+                "link": 5
+              }
+            ],
+            "outputs": [
+              {
+                "name": "角色分镜",
+                "type": "H3_BOARD",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3CharacterBoard"
+            },
+            "widgets_values": [
+              "守塔人",
+              "One East Asian woman lighthouse keeper, short black bob with bangs, rust knit hat, ivory knitted scarf, navy peacoat. Cinematic realism, cool dawn shadows and warm amber highlights.",
+              "Inside a white stone lighthouse stairwell at dawn, tall arched windows, black iron spiral stairs. Full body side view from below, the woman walking naturally up the steps toward the right. Both hands tucked in her coat pockets. She wears dark trousers and black leather ankle boots, left foot on the higher stair. | Low close-up from the side of the woman's two black leather ankle boots on different levels of the black cast iron steps as she climbs upwards. Frame only feet, lower legs and the hem of her navy coat. | Cut to a tight cinematic portrait of her face filling the frame, in three-quarter profile. She is looking up into the light at the top of the stairs. A blurred arched window glows behind her. Crop at the shoulders. Only her face, scarf and hat are visible.",
+              88115,
+              "fixed",
+              true
+            ]
+          }
+        ],
+        "links": [
+          [
+            1,
+            5,
+            0,
+            2,
+            0,
+            "IMAGE"
+          ],
+          [
+            5,
+            6,
+            0,
+            2,
+            1,
+            "IMAGE"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.82,
+            "offset": [
+              104,
+              106
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

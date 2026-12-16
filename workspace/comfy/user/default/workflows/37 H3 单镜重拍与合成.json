@@ -1,0 +1,91 @@
+{
+  "last_node_id": 4,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 2,
+      "type": "H3Retake",
+      "title": "审片报告编号 · 0 自动选一镜 · 动作可留空",
+      "order": 0,
+      "mode": 0,
+      "flags": {},
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3Retake"
+      },
+      "pos": [
+        0,
+        35
+      ],
+      "size": [
+        680,
+        390
+      ],
+      "widgets_values": [
+        "latest",
+        0,
+        "",
+        1
+      ]
+    },
+    {
+      "type": "H3SaveClip",
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 4
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "H3SaveClip"
+      },
+      "id": 4,
+      "title": "新版本 · 原片保持不变",
+      "pos": [
+        790,
+        35
+      ],
+      "size": [
+        640,
+        730
+      ],
+      "order": 1,
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      4,
+      2,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.82,
+      "offset": [
+        96,
+        108
+      ]
+    }
+  },
+  "version": 0.4
+}

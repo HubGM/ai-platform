@@ -1,0 +1,385 @@
+{
+  "last_node_id": 7,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        30
+      ],
+      "size": [
+        310,
+        307
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "主图 · 正面或四分之三侧面",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "h3-cast-191cf061a164e1b6.png",
+        "image"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        435
+      ],
+      "size": [
+        310,
+        307
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "第二角度 · 同一角色侧面",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "h3-cast-191b27653fbcbbe1.png",
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "H3Director",
+      "title": "故事与角色 · 每场三镜 · 单卡拆镜",
+      "pos": [
+        370,
+        30
+      ],
+      "size": [
+        640,
+        910
+      ],
+      "mode": 0,
+      "order": 2,
+      "flags": {},
+      "inputs": [
+        {
+          "name": "reference",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "profile",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "角色分镜",
+          "type": "H3_BOARD",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "人物与声场",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "三镜动作",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "镜头表",
+          "type": "STRING",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3Director"
+      },
+      "widgets_values": [
+        "守塔人",
+        "成年女守塔人，黑色齐刘海短发，锈橙针织帽、米白围巾和藏蓝大衣",
+        "清晨，灯塔外的木栈桥上，女守塔人独自迎着海风，围巾轻轻飘动。她听到一声汽笛，转头望向右侧。她望向白茫茫的海面，神情专注。\n清晨，女守塔人站在海边木栈桥左侧。雾气散开，一艘白色小帆船张着鲜红的三角帆（a small white sailboat with a bright red triangular sail），出现在海湾右边。她看见那片红帆，露出安心的微笑。",
+        2,
+        14502,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "type": "H3StoryFilm",
+      "title": "H3 三镜直切 · 每镜 5 秒",
+      "pos": [
+        1090,
+        30
+      ],
+      "size": [
+        550,
+        365
+      ],
+      "mode": 0,
+      "order": 3,
+      "flags": {},
+      "inputs": [
+        {
+          "name": "board",
+          "type": "H3_BOARD",
+          "link": 2
+        },
+        {
+          "name": "subject",
+          "type": "STRING",
+          "widget": {
+            "name": "subject"
+          },
+          "link": 6
+        },
+        {
+          "name": "script",
+          "type": "STRING",
+          "widget": {
+            "name": "script"
+          },
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StoryFilm"
+      },
+      "widgets_values": [
+        "全部场次",
+        "",
+        "",
+        24150,
+        "fixed",
+        true,
+        "独立首帧"
+      ]
+    },
+    {
+      "type": "H3SaveClip",
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 4
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "H3SaveClip"
+      },
+      "id": 4,
+      "title": "03 成片 · 有声预览",
+      "pos": [
+        1770,
+        30
+      ],
+      "size": [
+        530,
+        490
+      ],
+      "order": 4,
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "PreviewAny",
+      "title": "镜头表 · 时间、动作与环境声",
+      "mode": 0,
+      "flags": {},
+      "order": 5,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "pos": [
+        1090,
+        480
+      ],
+      "size": [
+        620,
+        500
+      ],
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      5,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "H3_BOARD"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ],
+    [
+      5,
+      6,
+      0,
+      2,
+      1,
+      "IMAGE"
+    ],
+    [
+      6,
+      2,
+      1,
+      3,
+      1,
+      "STRING"
+    ],
+    [
+      7,
+      2,
+      2,
+      3,
+      2,
+      "STRING"
+    ],
+    [
+      8,
+      2,
+      3,
+      7,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.64,
+      "offset": [
+        99,
+        102
+      ]
+    }
+  },
+  "version": 0.4
+}

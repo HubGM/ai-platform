@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Browse saved characters, or export a local ComfyUI film workflow without launching a GPU job."""
+from pathlib import Path
+import argparse, datetime, hashlib, json, os, re, subprocess, sys
+os.umask(0o077)
+root=Path(__file__).resolve().parents[1]
+boards=root/'outputs/h3/comfyui/storyboards'
+comfy=root/'workspace/comfy'
+def read(p):
+    return json.loads(p.read_text())
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+def records():
+    for file in sorted(boards.glob('minute-*/board.json'),key=lambda p:p.stat().st_mtime,reverse=True):
+        if file.resolve()!=file:continue
+        meta=read(file)
+        yield file,meta
+
+def show():
+    for file,m in records():
+        stamp=datetime.datetime.fromtimestamp(file.stat().st_mtime,datetime.timezone.utc)
+        hit=sum(int(s['reused']) for s in m['scenes'])
+        print(f"{file.parent.name}  {stamp:%Y-%m-%d %H:%M} UTC   {m['name']}  {m['sha256'][:10]}   {len(m['scenes'])} 场   复用 {hit} 场")
+        if 'profile' in m:print('  第二角度',m['profile'])
+        for s in m['scenes']:
+            print('  '+s['line'].split('|')[0][:70])
+
+def export(board,scene=None,stdout=False):
+    if not re.fullmatch(r'minute-[a-f0-9]{12}',board):raise SystemExit('请使用列表中的分镜编号')
+    folder=boards/board
+    if not (folder/'board.json').is_file() or folder.resolve()!=folder:raise SystemExit('没有找到该分镜')
+    meta=read(folder/'board.json')
+    ref=meta['reference']
+    f=comfy/'input'/ref
+    if Path(ref).name!=ref or f.resolve()!=f or not f.is_file() or digest(f)!=meta['sha256']:
+        raise SystemExit('角色图校验失败，请检查 input 目录')
+    for i,h in enumerate(h for s in meta['scenes'] for h in s['images']):
+        if digest(folder/f'frame-{i+1:02}.png')!=h:raise SystemExit('分镜图校验失败')
+    side=meta.get('profile')
+    if side:
+        second=comfy/'input'/side
+        if (Path(side).name!=side or second.resolve()!=second or not second.is_file() or
+                digest(second)!=meta['profile_sha256'] or digest(folder/'profile.png')!=meta['profile_sha256']):
+            raise SystemExit('第二角度参考图校验失败')
+    base=read(comfy/('31-api.json' if side else '29-api.json'))
+    original=read(folder/'api.json')['prompt']
+    director=next((s['inputs'] for s in original.values() if s['class_type']=='H3Director'),None)
+    film=next((s['inputs'] for s in original.values() if s['class_type']=='H3StoryFilm'),None)
+    if director:
+        plan=read(folder/'direction.json')
+        if (plan['description']!=meta['description'] or plan['scenes'].splitlines()!=[s['line'] for s in meta['scenes']]
+                or plan['seed']!=meta['scenes'][0]['seeds'][0] or len(plan['script'].splitlines())!=len(meta['scenes'])):
+            raise SystemExit('镜头表与分镜不一致，已停止导出')
+        saved=dict(name=meta['name'],description=plan['description'],scenes=plan['scenes'],seed=plan['seed'])
+        film=dict(film or dict(seed=24150,mode='独立首帧'),subject=plan['subject'],script=plan['script'])
+    else:
+        saved=next(s['inputs'] for s in original.values() if s['class_type']=='H3CharacterBoard')
+    if scene is not None:
+        if not 1<=scene<=len(meta['scenes']):
+            raise SystemExit('场次超出分镜范围，请从 1 开始选择')
+        part=meta['scenes'][scene-1]
+        saved=dict(saved,scenes=part['line'],seed=part['seeds'][0])
+        if film:
+            rows=[line.strip() for line in film['script'].splitlines() if line.strip()]
+            if scene>len(rows):
+                raise SystemExit('原视频脚本未提供这一场的动作，请从分镜任务导出')
+            seed=film['seed']+3*(scene-1)
+            if seed>4294967284:
+                raise SystemExit('所选场次的视频种子超过单场工作流上限')
+            film=dict(film,script=rows[scene-1],seed=seed,length='全部场次')
+    if not film and (not side or digest(comfy/'input'/base['prompt']['6']['inputs']['image'])==meta['profile_sha256']) and all(base['prompt']['2']['inputs'][k]==saved[k] for k in ['name','description','scenes','seed']) and digest(comfy/'input'/base['prompt']['5']['inputs']['image'])==meta['sha256']:
+        film=base['prompt']['3']['inputs']
+    if not film:
+        line='镜头缓缓推近，环境声渐入。|镜头拉开，露出周围环境。|保持构图，动作停稳，环境声渐弱。'
+        film=dict(subject=meta['description']+' 自然光，保留原声，无字幕。',script='\n'.join([line]*(1 if scene else len(meta['scenes']))),seed=215260)
+    graph=base['extra_data']['extra_pnginfo']['workflow']
+    mapping={5:[ref,'image'],2:[saved[k] for k in ('name','description','scenes','seed')]+['fixed',True],
+             3:[film.get('length','全部场次'),film['subject'],film['script'],film['seed'],'fixed',True]}
+    if side:
+        mapping[6]=[side,'image']
+    if side or 'mode' in film:
+        mapping[3].append(film.get('mode','独立首帧' if side else '首尾衔接'))
+    for n in graph['nodes']:
+        if n['id'] in mapping:n['widgets_values']=mapping[n['id']]
+    if stdout:
+        return json.dumps(graph,ensure_ascii=False)
+    target=folder/(f'film-scene-{scene}.json' if scene else 'film-workflow.json')
+    if folder.stat().st_dev!=root.stat().st_dev or folder.stat().st_dev==Path('/').stat().st_dev:
+        raise SystemExit('导出目录必须位于项目数据盘')
+    if target.exists():
+        if target.is_symlink() or read(target)!=graph:raise SystemExit('目标已存在且内容不同，已保留原文件。')
+    else:
+        with target.open('x') as out:json.dump(graph,out,ensure_ascii=False,indent=2)
+    return target
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description='列出个人角色分镜，或导出与分镜对应的 ComfyUI 短片工作流。')
+    p.add_argument('--export',metavar='分镜编号')
+    p.add_argument('--scene',type=int,metavar='序号',help='只导出第几场或第几组候选，保留该组分镜种子')
+    p.add_argument('--editor',action='store_true',help='为 32、33 的整套分镜导出离线编辑页')
+    p.add_argument('--stdout',action='store_true',help='输出工作流 JSON，不写入分镜目录')
+    a=p.parse_args()
+    if a.stdout and (not a.export or a.editor):p.error('--stdout 需要 --export，不能与 --editor 同用')
+    if a.scene is not None and not a.export:p.error('--scene 需要配合 --export 使用')
+    if a.editor and (a.scene is not None or not a.export):p.error('--editor 需配合 --export，单场可在页面上选择')
+    if a.export:
+        path=export(a.export,a.scene,a.stdout)
+        if a.editor:
+            if not (path.parent/'direction.json').is_file():p.error('编辑页仅支持 32、33 的故事分镜')
+            subprocess.run([sys.executable,'-I','-B',root/'workspace/h3/director/make_editor.py',path],check=True)
+        else:print(path)
+    else:show()

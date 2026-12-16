@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$(dirname -- "$0")/.."
+export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_PROGRESS_BARS=1 OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+exec bin/with-platform-env "$PWD/envs/storyboard/bin/python" -I -B -u "$PWD/workspace/h3/repair/judge.py" "$@"

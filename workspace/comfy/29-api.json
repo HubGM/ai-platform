@@ -1,0 +1,268 @@
+{
+  "prompt": {
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-cast-191cf061a164e1b6.png"
+      }
+    },
+    "2": {
+      "class_type": "H3CharacterBoard",
+      "inputs": {
+        "reference": [
+          "5",
+          0
+        ],
+        "name": "守塔人",
+        "description": "One East Asian woman lighthouse keeper, short black bob with bangs, rust knit hat, ivory knitted scarf, navy peacoat. Cinematic realism, cool dawn shadows and warm amber highlights.",
+        "scenes": "Inside the lighthouse chart room at first light. She looks down at an unfolded paper sea chart on an oak desk, beside a small brass lamp, a foggy window behind her.\nInside a white stone lighthouse stairwell, standing on a curved black spiral staircase looking upwards toward the light, tall windows and iron railings.\nInside the lantern room, her face beside an enormous glowing amber glass Fresnel lens with concentric prisms and brass fittings. Pale fog outside wraparound windows.\nOn the outdoor balcony of the lighthouse above the sea, looking right over a white railing toward a small white fishing boat emerging from the morning mist. | A close-up of her relieved smile as she looks across the sea, a strand of hair blowing in the wind. | Wide side view of the same woman on the left, white railing in front, a single small white fishing boat on the right, sunlight breaking through the mist.",
+        "seed": 121528,
+        "reuse": true
+      }
+    },
+    "3": {
+      "class_type": "H3StoryFilm",
+      "inputs": {
+        "board": [
+          "2",
+          0
+        ],
+        "length": "全部场次",
+        "subject": "同一位成年女守塔人，黑色齐刘海短发、铁锈橙针织帽、米白围巾和藏蓝大衣。写实电影，清晨柔光。保留环境原声，无人声、对白、配乐或字幕。",
+        "script": "图室里，远处响起一声低沉的船笛，她从海图上抬起眼睛，镜头缓缓推近。|镜头拉开，晨光落在木桌上，海图边角被风轻轻吹起，纸张窸窣作响。|固定构图，她转头望向窗外的浓雾，远处船笛再次响起。\n螺旋楼梯上，她仰望塔顶，镜头缓缓推近，脚步声带着轻微回响。|镜头拉远露出弧形铁栏杆，光线从高窗洒下，风声渐强。|镜头停稳，她扶着栏杆，仰头向上望，传来铁梯轻响。\n灯室里，她专注地看向巨大的玻璃透镜，镜头靠近，琥珀色反光映在脸上，传来机械运转声。|镜头后退，露出透镜和黄铜支架，光带缓缓扫过，齿轮轻响。|她看向渐亮的窗外，玻璃上光线流动，机械声渐弱。\n塔外露台，保持中景侧面机位，她望着小船，嘴角露出微笑，风吹发梢，伴随海浪声。|镜头缓缓向右平移，女子留在左侧，薄雾中右侧小船渐渐清晰，传来一声清晰的汽笛。|保持远景，小船缓慢前行，海上阳光闪烁，她安静地注视小船，海浪声渐弱。",
+        "seed": 215260,
+        "reuse": true
+      }
+    },
+    "4": {
+      "class_type": "H3SaveClip",
+      "inputs": {
+        "video": [
+          "3",
+          0
+        ]
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 5,
+        "last_link_id": 4,
+        "nodes": [
+          {
+            "id": 5,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              30
+            ],
+            "size": [
+              310,
+              307
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  1
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "角色母图 · 单张参考图",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-cast-191cf061a164e1b6.png",
+              "image"
+            ]
+          },
+          {
+            "id": 2,
+            "type": "H3CharacterBoard",
+            "title": "01 角色与分镜 · 每行一场 · 新图用 GPU 8",
+            "pos": [
+              370,
+              30
+            ],
+            "size": [
+              620,
+              860
+            ],
+            "mode": 0,
+            "order": 1,
+            "flags": {},
+            "inputs": [
+              {
+                "name": "reference",
+                "type": "IMAGE",
+                "link": 1
+              }
+            ],
+            "outputs": [
+              {
+                "name": "角色分镜",
+                "type": "H3_BOARD",
+                "links": [
+                  2
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3CharacterBoard"
+            },
+            "widgets_values": [
+              "守塔人",
+              "One East Asian woman lighthouse keeper, short black bob with bangs, rust knit hat, ivory knitted scarf, navy peacoat. Cinematic realism, cool dawn shadows and warm amber highlights.",
+              "Inside the lighthouse chart room at first light. She looks down at an unfolded paper sea chart on an oak desk, beside a small brass lamp, a foggy window behind her.\nInside a white stone lighthouse stairwell, standing on a curved black spiral staircase looking upwards toward the light, tall windows and iron railings.\nInside the lantern room, her face beside an enormous glowing amber glass Fresnel lens with concentric prisms and brass fittings. Pale fog outside wraparound windows.\nOn the outdoor balcony of the lighthouse above the sea, looking right over a white railing toward a small white fishing boat emerging from the morning mist. | A close-up of her relieved smile as she looks across the sea, a strand of hair blowing in the wind. | Wide side view of the same woman on the left, white railing in front, a single small white fishing boat on the right, sunlight breaking through the mist.",
+              121528,
+              "fixed",
+              true
+            ]
+          },
+          {
+            "id": 3,
+            "type": "H3StoryFilm",
+            "title": "02 剧本 · 每行三镜 · 每镜 5 秒",
+            "pos": [
+              1050,
+              30
+            ],
+            "size": [
+              635,
+              733
+            ],
+            "mode": 0,
+            "order": 2,
+            "flags": {},
+            "inputs": [
+              {
+                "name": "board",
+                "type": "H3_BOARD",
+                "link": 2
+              }
+            ],
+            "outputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "links": [
+                  4
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3StoryFilm"
+            },
+            "widgets_values": [
+              "全部场次",
+              "同一位成年女守塔人，黑色齐刘海短发、铁锈橙针织帽、米白围巾和藏蓝大衣。写实电影，清晨柔光。保留环境原声，无人声、对白、配乐或字幕。",
+              "图室里，远处响起一声低沉的船笛，她从海图上抬起眼睛，镜头缓缓推近。|镜头拉开，晨光落在木桌上，海图边角被风轻轻吹起，纸张窸窣作响。|固定构图，她转头望向窗外的浓雾，远处船笛再次响起。\n螺旋楼梯上，她仰望塔顶，镜头缓缓推近，脚步声带着轻微回响。|镜头拉远露出弧形铁栏杆，光线从高窗洒下，风声渐强。|镜头停稳，她扶着栏杆，仰头向上望，传来铁梯轻响。\n灯室里，她专注地看向巨大的玻璃透镜，镜头靠近，琥珀色反光映在脸上，传来机械运转声。|镜头后退，露出透镜和黄铜支架，光带缓缓扫过，齿轮轻响。|她看向渐亮的窗外，玻璃上光线流动，机械声渐弱。\n塔外露台，保持中景侧面机位，她望着小船，嘴角露出微笑，风吹发梢，伴随海浪声。|镜头缓缓向右平移，女子留在左侧，薄雾中右侧小船渐渐清晰，传来一声清晰的汽笛。|保持远景，小船缓慢前行，海上阳光闪烁，她安静地注视小船，海浪声渐弱。",
+              215260,
+              "fixed",
+              true
+            ]
+          },
+          {
+            "type": "H3SaveClip",
+            "flags": {},
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "link": 4
+              }
+            ],
+            "outputs": [],
+            "properties": {
+              "Node name for S&R": "H3SaveClip"
+            },
+            "id": 4,
+            "title": "03 成片 · 有声预览",
+            "pos": [
+              1750,
+              30
+            ],
+            "size": [
+              500,
+              360
+            ],
+            "order": 3,
+            "widgets_values": []
+          }
+        ],
+        "links": [
+          [
+            1,
+            5,
+            0,
+            2,
+            0,
+            "IMAGE"
+          ],
+          [
+            2,
+            2,
+            0,
+            3,
+            0,
+            "H3_BOARD"
+          ],
+          [
+            4,
+            3,
+            0,
+            4,
+            0,
+            "VIDEO"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.62,
+            "offset": [
+              104,
+              106
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

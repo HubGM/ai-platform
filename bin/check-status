@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Read live artifact status without initializing CUDA or loading any model."""
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+print('AI platform:', root)
+print('Checked at:', datetime.now(timezone.utc).isoformat())
+
+def read(path):
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+gpu = sorted((root / 'logs/gpu-comprehensive').glob('*/status.json'))
+if gpu:
+    state = read(gpu[-1])
+    print('GPU suite:', state.get('phase'), '|', gpu[-1])
+    for key in ['stress_start_utc', 'expected_end_utc', 'elapsed_s',
+                'completed_utc', 'error']:
+        if key in state:
+            print(' ', key, state[key])
+    for path in sorted(gpu[-1].parent.glob('stability-gpu*.jsonl')):
+        try:
+            event = json.loads(path.read_text().strip().splitlines()[-1])
+            print(' ', path.stem, event.get('kind'), event.get('elapsed_s'),
+                  'seconds, wrong:', event.get('wrong'))
+        except (OSError, IndexError, json.JSONDecodeError):
+            pass
+else:
+    print('GPU suite: not started')
+for label, name in [('vLLM install', 'install-vllm-result.json'),
+                    ('Omni install', 'install-omni-result.json'),
+                    ('Runtime smoke', 'runtime-smoke.json'),
+                    ('Model download', 'model-download-status.json')]:
+    data = read(root / 'logs/setup' / name)
+    print(label + ':', json.dumps(data, ensure_ascii=False) if data else 'pending')
+print('CPU results:', root / 'logs/cpu-memory/results.txt')
+print('Environment results:', root / 'logs/setup/results.txt')

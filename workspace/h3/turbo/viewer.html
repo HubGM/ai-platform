@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H3 画面和声音对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191d;color:#f4f5ee;font:15px/1.7 system-ui,'Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1360px;padding:36px 4vw;margin:auto}header,nav,section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2{font-weight:620;margin:0}h1{font-size:clamp(24px,3vw,38px)}h2{font-size:19px}small{color:#8ed9c8;letter-spacing:.15em}
+button,a{font:inherit;color:inherit;cursor:pointer}button{background:#24373e;border:1px solid #52717a;border-radius:8px;padding:6px 15px}
+button:hover{border-color:#9fdbca}button[aria-pressed=true],#play{background:#b1ead8;color:#132526;border-color:#b1ead8}
+strong,a{color:#fbd787;text-decoration:none}strong{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+article{background:#1b2a30;border-radius:14px;overflow:hidden;border:1px solid #33464c}
+video{display:block;width:100%;aspect-ratio:7/4;background:#091216;cursor:pointer}article header,section{padding:13px 18px}
+nav{padding:18px 0;border-bottom:1px solid #415256}input{flex:1;accent-color:#fbd787;min-width:75px}output{min-width:129px}
+footer,p{color:#c4d0d4}footer{font-size:13px}#tabs{margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}nav{position:sticky;bottom:0;background:#10191d}main{padding:20px 4vw}button{padding:5px 9px}}
+</style>
+<main><small>MINIMAX H3　/　FL2VA　 /　1344 × 768　·　24 FPS</small>
+<header><h1>原版与 Turbo 有声对比</h1><div id="tabs"></div></header>
+<p id="intro"></p>
+<div class="grid"></div>
+<nav><button id="play">同步播放</button><input type="range" id="range" min="0" value="0" aria-label="对齐两段视频"><output></output><button id="prev">−1 帧</button><button id="next">+1 帧</button></nav>
+<p id="detail"></p>
+<footer>右上角的秒数为各次工作流耗时，包含保存和当次所需的模型加载。首次启动与连续运行耗时不同。两侧都是调节过响度的预览。点击画面可全屏，下载后可单独播放。</footer></main>
+<script>
+const data=__CASES__, $=s=>document.querySelector(s);
+$('.grid').innerHTML='<article><header><h2></h2><strong></strong></header><video muted playsinline preload="auto"></video><section><button class="audio"></button><a>下载预览 ↓</a></section></article>'.repeat(2);
+const v=[...document.querySelectorAll('video')],b=[...document.querySelectorAll('.audio')],q=$('#range'),p=$('#play');
+let active=false,token=0,last=0;
+function listen(i){v.forEach((f,k)=>{f.muted=k!==i;b[k].ariaPressed=String(!f.muted);b[k].textContent=f.muted?'切换到这版声音':'已选音轨'})}
+function pause(){active=false;token++;v.forEach(f=>f.pause());p.textContent='同步播放'}
+function mark(n){q.value=n;$('output').value=(n/24).toFixed(2)+' s · '+(n+1)+'/'+(last+1)}
+function seek(n){pause();let a=Math.max(0,Math.min(last,n));mark(a);v.forEach(f=>f.currentTime=a/24+.001)}
+function choose(i){
+ pause();const a=data[i];last=a.frames-1;q.max=last;mark(0);
+ $('#intro').textContent=a.intro;$('#detail').textContent=a.detail;
+ [...$('#tabs').children].forEach((e,k)=>e.ariaPressed=String(i===k));
+ v.forEach((f,j)=>{const d=a.clips[j],el=f.parentElement,l=el.querySelector('a');
+ el.querySelector('h2').textContent=d.label;el.querySelector('strong').textContent=d.time.toFixed(1)+' 秒';
+ f.src=l.href='data:video/mp4;base64,'+d.src;l.download=d.label+'.mp4';f.load()});listen(1)
+}
+p.onclick=async()=>{if(active){pause();return}if(+q.value>=last)seek(0);active=true;let id=++token;p.textContent='暂停';
+try{await Promise.all(v.map(f=>f.play()))}catch(e){if(id===token){pause();$('#intro').textContent='播放失败，请下载预览后用本地播放器打开。'}return}
+function tick(){if(id!==token)return;mark(Math.min(last,Math.floor(v[0].currentTime*24)));if(v[0].ended){pause();return}
+if(!v[1].seeking&&Math.abs(v[1].currentTime-v[0].currentTime)>.1)v[1].currentTime=v[0].currentTime;requestAnimationFrame(tick)}tick()};
+v.forEach((f,i)=>{f.onclick=()=>f.requestFullscreen?.();b[i].onclick=()=>listen(i)});
+q.oninput=()=>seek(+q.value);$('#prev').onclick=()=>seek(+q.value-1);$('#next').onclick=()=>seek(+q.value+1);
+data.forEach((a,i)=>{let t=document.createElement('button');t.textContent=a.title;t.onclick=()=>choose(i);$('#tabs').append(t)});choose(0);
+</script></html>

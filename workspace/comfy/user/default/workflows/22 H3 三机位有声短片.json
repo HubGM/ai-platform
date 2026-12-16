@@ -1,0 +1,311 @@
+{
+  "last_node_id": 7,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        310,
+        307
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "机位 A · 首尾构图",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "h3-steps-40e70b0fd82a1507.png",
+        "image"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        361
+      ],
+      "size": [
+        310,
+        307
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "机位 B · 首尾构图",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "h3-steps-388ac4cd4710ac3b.png",
+        "image"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        722
+      ],
+      "size": [
+        310,
+        307
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "机位 C · 首尾构图",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "h3-steps-a5bc0e9c5669cdcd.png",
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "H3FixedShots",
+      "pos": [
+        365,
+        75
+      ],
+      "size": [
+        613,
+        749
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "view_a",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "view_b",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "view_c",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3FixedShots"
+      },
+      "widgets_values": [
+        "30 秒",
+        "镜头完全固定，画面始终保留同一只完整明黄色折纸船。雨后花园的青绿池塘，晨光穿过树叶，写实自然，船在原处轻轻起伏，保持折痕和形状。环境声为连续轻柔的水声和鸟鸣，没有音乐、人声和文字。",
+        "水面低视角，微风从左边拂过，纸船旁一圈圈细小的波纹缓慢散开，树叶沙沙响。\n俯拍，纸船旁先后落下两颗水滴，发出轻脆的滴答声。小船在同一位置微微摇摆。\n水面低视角，阳光在水中闪烁，远处传来鸟鸣。风渐小，船的倒影渐渐清晰。\n风重新吹动背景中的芦苇，细密的水纹穿过船底。两声轻轻的鸟鸣由远而近。\n俯拍下的纸船顺着水波极轻地转动又恢复，水面映出缓缓掠过的树影。听见连续的微风。\n阳光洒在船尖，涟漪越来越小，纸船的倒影恢复宁静，鸟鸣远去，只留下池水轻响。",
+        121430,
+        "fixed",
+        true
+      ],
+      "title": "22 H3 三机位有声短片"
+    },
+    {
+      "type": "H3SaveClip",
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 4
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "H3SaveClip"
+      },
+      "id": 4,
+      "title": "成片 · 有声预览与镜头记录",
+      "pos": [
+        1032,
+        75
+      ],
+      "size": [
+        500,
+        360
+      ],
+      "order": 4,
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      5,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      6,
+      0,
+      3,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      7,
+      0,
+      3,
+      2,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7,
+      "offset": [
+        125,
+        128
+      ]
+    }
+  },
+  "version": 0.4
+}

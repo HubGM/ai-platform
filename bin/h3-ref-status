@@ -1,0 +1,31 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+python3 -B - <<'PY'
+import json,time
+from pathlib import Path
+s=json.loads(Path('logs/setup/ref2va/status.json').read_text())
+progress=s['verified_bytes']+s.get('file_checkpoint_bytes',0)+s.get('file_in_flight_bytes',0)
+print('Ref2VA',s['state'],s.get('file',''))
+print('已校验 %.2f GiB，含传输中 %.2f / %.2f GiB，%.1f%%'%(s['verified_bytes']/2**30,progress/2**30,s['expected_bytes']/2**30,100*progress/s['expected_bytes']))
+def done(row):
+    return row['verified_bytes']+row.get('file_checkpoint_bytes',0)+row.get('file_in_flight_bytes',0)
+if s['state']=='downloading' and time.time()-s['updated_epoch']<90:
+    first=None
+    with Path('logs/setup/ref2va/sync.log').open() as stream:
+        for line in stream:
+            if not line.startswith('{'):continue
+            try: row=json.loads(line)
+            except ValueError:continue
+            if row.get('event')=='progress' and s['updated_epoch']-3600<=row['updated_epoch']<s['updated_epoch']:
+                first=row
+                break
+    if first:
+        dt=s['updated_epoch']-first['updated_epoch']
+        speed=(progress-done(first))/dt/2**20
+        if speed>0:
+            print('近 %.0f 分钟实际均速 %.2f MiB/s，估计剩余 %.2f 小时'%(dt/60,speed,(s['expected_bytes']-progress)/speed/2**20/3600))
+elif s['state']!='complete':print('距上次更新 %.0f 秒'%(time.time()-s['updated_epoch']))
+f=Path('logs/comfy/accept-h3/ref-check.json')
+if f.exists():print('四卡验证',json.loads(f.read_text())['state'])
+PY

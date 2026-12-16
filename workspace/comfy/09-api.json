@@ -1,0 +1,178 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "H3ShotPlan",
+      "inputs": {
+        "subject": "A single vivid yellow origami paper boat floating on a still blue-green garden pond,",
+        "script": "positioned in the left third of the frame, with open water on its right. The whole boat is visible with crisp folds and a triangular center peak, about one quarter the width of the image. A few soft out-of-focus green reed leaves near the top left, warm flecks of early sunlight reflected on the water. Low camera at water level, live action cinematic close-up, quiet and poetic, soft morning haze, natural film grain. No writing, no people. | 水面低机位，黄色折纸船在微风中缓缓向右漂动，船边漾开一圈涟漪，阳光闪烁。轻微的水声和远处鸟鸣，无配乐，无人声。\nShow this same yellow paper boat from directly overhead. Its bright folds and a few radiating ripples stand out against the deep teal water of the same pond. Keep the full boat in frame. | 垂直俯拍，镜头固定。一滴水落在黄色纸船旁，水纹扩散，船身轻轻转动。清晰的一声水滴，伴有微风和远处鸟鸣，无配乐，无人声。\nKeep exactly the same wide camera framing, pond, sunlight and background as the original photo. Move the single yellow origami paper boat from the left third to the right third of the pond, leaving empty water on the left, and add a subtle trailing wake. Keep its size and folds unchanged. | 回到水面高度，黄色纸船继续向右漂去，镜头缓慢拉远，水面恢复平静。水声渐弱，芦苇沙沙响，远处鸟鸣，无配乐，无人声。",
+        "seed": 121307,
+        "gpu": "7"
+      }
+    },
+    "3": {
+      "class_type": "H3ThreeShots",
+      "inputs": {
+        "plan": [
+          "1",
+          0
+        ],
+        "steps": 50,
+        "reuse": true
+      }
+    },
+    "4": {
+      "class_type": "H3ShortCut",
+      "inputs": {
+        "takes": [
+          "3",
+          0
+        ]
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 4,
+        "last_link_id": 2,
+        "nodes": [
+          {
+            "id": 1,
+            "type": "H3ShotPlan",
+            "title": "01  剧本与分镜 · 每行一镜，画面 | 动作与声音",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              620,
+              790
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "三镜分镜",
+                "type": "H3_PLAN",
+                "links": [
+                  1
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3ShotPlan"
+            },
+            "widgets_values": [
+              "A single vivid yellow origami paper boat floating on a still blue-green garden pond,",
+              "positioned in the left third of the frame, with open water on its right. The whole boat is visible with crisp folds and a triangular center peak, about one quarter the width of the image. A few soft out-of-focus green reed leaves near the top left, warm flecks of early sunlight reflected on the water. Low camera at water level, live action cinematic close-up, quiet and poetic, soft morning haze, natural film grain. No writing, no people. | 水面低机位，黄色折纸船在微风中缓缓向右漂动，船边漾开一圈涟漪，阳光闪烁。轻微的水声和远处鸟鸣，无配乐，无人声。\nShow this same yellow paper boat from directly overhead. Its bright folds and a few radiating ripples stand out against the deep teal water of the same pond. Keep the full boat in frame. | 垂直俯拍，镜头固定。一滴水落在黄色纸船旁，水纹扩散，船身轻轻转动。清晰的一声水滴，伴有微风和远处鸟鸣，无配乐，无人声。\nKeep exactly the same wide camera framing, pond, sunlight and background as the original photo. Move the single yellow origami paper boat from the left third to the right third of the pond, leaving empty water on the left, and add a subtle trailing wake. Keep its size and folds unchanged. | 回到水面高度，黄色纸船继续向右漂去，镜头缓慢拉远，水面恢复平静。水声渐弱，芦苇沙沙响，远处鸟鸣，无配乐，无人声。",
+              121307,
+              "fixed",
+              "7"
+            ]
+          },
+          {
+            "id": 3,
+            "type": "H3ThreeShots",
+            "title": "02  H3 逐镜生成 · 每镜 5 秒",
+            "pos": [
+              705,
+              0
+            ],
+            "size": [
+              315,
+              150
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "plan",
+                "type": "H3_PLAN",
+                "link": 1
+              }
+            ],
+            "outputs": [
+              {
+                "name": "三段原片",
+                "type": "H3_TAKES",
+                "links": [
+                  2
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3ThreeShots"
+            },
+            "widgets_values": [
+              50,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "type": "H3ShortCut",
+            "title": "03  自动剪辑 · 15 秒有声预览",
+            "pos": [
+              1100,
+              0
+            ],
+            "size": [
+              580,
+              420
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "takes",
+                "type": "H3_TAKES",
+                "link": 2
+              }
+            ],
+            "outputs": [],
+            "properties": {
+              "Node name for S&R": "H3ShortCut"
+            },
+            "widgets_values": []
+          }
+        ],
+        "links": [
+          [
+            1,
+            1,
+            0,
+            3,
+            0,
+            "H3_PLAN"
+          ],
+          [
+            2,
+            3,
+            0,
+            4,
+            0,
+            "H3_TAKES"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.74,
+            "offset": [
+              115,
+              145
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Replace one 15-second scene of an H3 short locally without further inference."""
+import argparse, hashlib, json, os, re, subprocess, tempfile
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+MEDIA=ROOT/'outputs/h3/comfyui'
+
+def run(name,*args):
+    return subprocess.check_output([ROOT/'bin'/name,'-v','error',*args])
+
+def check(file):
+    info=json.loads(run('ffprobe','-show_streams','-of','json',file))
+    video,=[s for s in info['streams'] if s['codec_type']=='video']
+    audio,=[s for s in info['streams'] if s['codec_type']=='audio']
+    frames=int(video['nb_frames'])
+    if ((video['width'],video['height'],video['r_frame_rate'])!=(1344,768,'24/1') or
+        frames not in (360,720,1080,1440) or abs(float(video['duration'])-frames/24)>.01 or
+        abs(float(audio['duration'])-frames/24)>.08 or audio['channels']!=2 or audio['sample_rate']!='48000'):
+        raise SystemExit('需要 1344×768、24 fps、48 kHz 双声道、每场 15 秒的 H3 短片')
+    return frames//360
+
+def source(name):
+    if not re.fullmatch(r'\d{8}T\d{6}Z-[a-f0-9]{8}',name):
+        raise SystemExit('请填写 ComfyUI 成片目录名')
+    file=MEDIA/name/'h3.mp4'
+    if file.resolve()!=file or not file.is_file() or file.stat().st_dev!=ROOT.stat().st_dev:
+        raise SystemExit('找不到项目盘中的原片')
+    return file
+
+def recut(original,insert,scene):
+    if MEDIA.resolve()!=MEDIA or ROOT.stat().st_dev == Path('/').stat().st_dev or MEDIA.stat().st_dev!=ROOT.stat().st_dev:
+        raise SystemExit('请检查数据盘挂载')
+    film,new=source(original),source(insert)
+    total=check(film)
+    if check(new)!=1 or not 1<=scene<=total:
+        raise SystemExit('替换素材必须为一场，场次应在原片范围内')
+    inputs,filters,parts=[],[],[]
+    for i in range(total):
+        change=i==scene-1
+        src=new if change else film
+        start=0 if change else i*15
+        inputs.extend(['-threads','2','-ss',str(start),'-t','15','-i',src])
+        filters.extend([f'[{i}:v]trim=end_frame=360,setpts=N/(24*TB),setsar=1[v{i}]',
+                        f'[{i}:a]aresample=48000,apad,atrim=end_sample=720000,asetpts=N/SR/TB[a{i}]'])
+        parts.append(dict(scene=i+1,source=src.parent.name,seconds=start))
+    filters.append(''.join(f'[v{i}][a{i}]' for i in range(total))+f'concat=n={total}:v=1:a=1[v][a]')
+    out=Path(tempfile.mkdtemp(prefix='recut-',dir=MEDIA))
+    dest=out/'h3.mp4'
+    run('ffmpeg','-nostdin','-n','-xerror',*inputs,'-filter_complex_threads','2','-filter_complex',';'.join(filters),
+        '-map','[v]','-map','[a]','-r','24','-c:v','libx264','-threads','5','-crf','15','-preset','veryfast',
+        '-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',dest)
+    preview=out/'h3-vscode.mp4'
+    run('ffmpeg','-nostdin','-n','-xerror','-i',dest,'-c:v','copy','-c:a','libmp3lame','-b:a','192k','-movflags','+faststart',preview)
+    for f in (dest,preview):
+        if check(f)!=total:raise SystemExit('替换后时长异常')
+        run('ffmpeg','-nostdin','-xerror','-threads','4','-i',f,'-map','0','-f','null','-')
+    hashes={str(p.relative_to(MEDIA)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (film,new,dest,preview)}
+    (out/'edit.json').write_text(json.dumps(dict(scenes=parts,sha256=hashes),indent=2))
+    print(out)
+
+if __name__=='__main__':
+    os.umask(0o077)
+    parser=argparse.ArgumentParser(description='用单场视频替换 H3 成片中的指定场次，写入新目录，保留原片。')
+    parser.add_argument('original',help='原片目录名')
+    parser.add_argument('insert',help='新片目录名，时长 15 秒')
+    parser.add_argument('--scene',type=int,required=True,help='替换第几场，从 1 开始')
+    recut(**vars(parser.parse_args()))

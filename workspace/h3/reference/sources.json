@@ -1,0 +1,56 @@
+[
+  {
+    "file": "omni-v0.34.0-gpu-install.md",
+    "url": "https://raw.githubusercontent.com/vllm-project/vllm-omni/v0.34.0/docs/getting_started/installation/gpu.md",
+    "sha256": "60e431464b3da9e035e75fb60705a4adee7be5357c90fba40c9e99549e0256d0",
+    "bytes": 2924
+  },
+  {
+    "file": "omni-v0.34.0-h3-pro5000.md",
+    "url": "https://raw.githubusercontent.com/vllm-project/vllm-omni/v0.34.0/recipes/MiniMaxAI/MiniMax-H3-RTX-PRO-5000.md",
+    "sha256": "ce9a6487acee330fbf13a94fc702db60c474d20b5952c369487d1dabd5078314",
+    "bytes": 6860
+  },
+  {
+    "file": "omni-v0.34.0-h3.md",
+    "url": "https://raw.githubusercontent.com/vllm-project/vllm-omni/v0.34.0/recipes/MiniMaxAI/MiniMax-H3.md",
+    "sha256": "2eaf3533523287a3b21e67be83c1fef1e970dc8855f13fbc484995b0ccc16511",
+    "bytes": 99264
+  },
+  {
+    "file": "vllm-v0.34.0-cuda.txt",
+    "url": "https://raw.githubusercontent.com/vllm-project/vllm/v0.34.0/requirements/cuda.txt",
+    "sha256": "915e0cf85f2cf3a50e96bf546be5a98725706744c7390a40f7bccddbd849f497",
+    "bytes": 1099
+  },
+  {
+    "file": "omni-v0.34.0-cuda-runtime.txt",
+    "url": "https://raw.githubusercontent.com/vllm-project/vllm-omni/v0.34.0/requirements/cuda-runtime.txt",
+    "sha256": "4904338f7ebd0597af972f6885d8f65ea65d3eddff0053569e56c6981624085d",
+    "bytes": 1210
+  },
+  {
+    "file": "omni-v0.34.0-cudnn-runtime.txt",
+    "url": "https://raw.githubusercontent.com/vllm-project/vllm-omni/v0.34.0/requirements/cudnn-runtime.txt",
+    "sha256": "3262bd3429ead086b744970426614e43d01701312baa4f50b923e14415b4cf13",
+    "bytes": 198
+  },
+  {
+    "file": "h3-model-metadata.json",
+    "url": "https://huggingface.co/api/models/MiniMaxAI/MiniMax-H3",
+    "sha256": "5dde458374d933d2ceaa0cae03a5c76f25d7cdc82d3a40dce133843f9ad2afbc",
+    "bytes": 21243
+  },
+  {
+    "file": "pypi-vllm-0.34.0.json",
+    "url": "https://pypi.org/pypi/vllm/0.34.0/json",
+    "sha256": "660e394f119ba0ee8c615529aeebc2cd39343a16cf3f0c0b8afad4f788b499c4",
+    "bytes": 13399
+  },
+  {
+    "file": "pypi-vllm-omni-0.34.0.json",
+    "url": "https://pypi.org/pypi/vllm-omni/0.34.0/json",
+    "sha256": "58e8be3729af094f7d8d61d8621d783c164144bd869968af56312ff842ba8f2a",
+    "bytes": 16658
+  }
+]

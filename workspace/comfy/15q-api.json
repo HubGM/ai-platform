@@ -1,0 +1,341 @@
+{
+  "prompt": {
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-first.png"
+      }
+    },
+    "3": {
+      "class_type": "H3ReferenceTurbo",
+      "inputs": {
+        "references": [
+          "6",
+          0
+        ],
+        "preset": "4 步",
+        "audio_mode": "native",
+        "prompt": "参考图中雨后庭院的陶碗与绿叶，保持陶碗的质地与颜色，镜头从低处缓慢推近。枝叶轻轻摇动，几滴雨水落进碗里，水面反射出天空，传来水滴声和远处鸟鸣。自然光，写实风格，无人声，无音乐。",
+        "seed": 1209
+      }
+    },
+    "4": {
+      "class_type": "H3SaveClip",
+      "inputs": {
+        "video": [
+          "3",
+          0
+        ]
+      }
+    },
+    "6": {
+      "class_type": "VLLMOmniVideoReferences",
+      "inputs": {
+        "image_1": [
+          "5",
+          0
+        ]
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 6,
+        "last_link_id": 5,
+        "nodes": [
+          {
+            "id": 5,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              310,
+              400
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  3
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "参考图 1 · 可换图",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-first.png",
+              "image"
+            ]
+          },
+          {
+            "id": 6,
+            "type": "VLLMOmniVideoReferences",
+            "title": "参考素材 · 可追加图片、视频或音频",
+            "order": 1,
+            "flags": {},
+            "mode": 0,
+            "pos": [
+              360,
+              0
+            ],
+            "size": [
+              274,
+              390
+            ],
+            "inputs": [
+              {
+                "name": "image_1",
+                "type": "IMAGE",
+                "link": 3,
+                "shape": 7
+              },
+              {
+                "name": "image_2",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_1",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_2",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_1",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_2",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_3",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_4",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_5",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_6",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_7",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_8",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_9",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_3",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_3",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              }
+            ],
+            "outputs": [
+              {
+                "name": "references",
+                "type": "VIDEO_REFERENCES",
+                "links": [
+                  5
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VLLMOmniVideoReferences"
+            },
+            "widgets_values": []
+          },
+          {
+            "id": 3,
+            "type": "H3ReferenceTurbo",
+            "pos": [
+              713,
+              0
+            ],
+            "size": [
+              476,
+              425
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "references",
+                "type": "VIDEO_REFERENCES",
+                "link": 5
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "video",
+                "name": "video",
+                "type": "VIDEO",
+                "links": [
+                  4
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3ReferenceTurbo"
+            },
+            "widgets_values": [
+              "4 步",
+              "native",
+              "参考图中雨后庭院的陶碗与绿叶，保持陶碗的质地与颜色，镜头从低处缓慢推近。枝叶轻轻摇动，几滴雨水落进碗里，水面反射出天空，传来水滴声和远处鸟鸣。自然光，写实风格，无人声，无音乐。",
+              1209,
+              "fixed"
+            ],
+            "title": "15 Turbo 参考图有声视频"
+          },
+          {
+            "type": "H3SaveClip",
+            "flags": {},
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "link": 4
+              }
+            ],
+            "outputs": [],
+            "properties": {
+              "Node name for S&R": "H3SaveClip"
+            },
+            "id": 4,
+            "title": "成片 · 原片与有声预览",
+            "pos": [
+              1240,
+              0
+            ],
+            "size": [
+              485,
+              358
+            ],
+            "order": 3,
+            "widgets_values": []
+          }
+        ],
+        "links": [
+          [
+            3,
+            5,
+            0,
+            6,
+            0,
+            "IMAGE"
+          ],
+          [
+            4,
+            3,
+            0,
+            4,
+            0,
+            "VIDEO"
+          ],
+          [
+            5,
+            6,
+            0,
+            3,
+            0,
+            "VIDEO_REFERENCES"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.72,
+            "offset": [
+              129,
+              133
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

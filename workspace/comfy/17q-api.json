@@ -1,0 +1,366 @@
+{
+  "prompt": {
+    "5": {
+      "class_type": "LoadVideo",
+      "inputs": {
+        "file": "h3-ref-bowl-silent.mp4"
+      }
+    },
+    "3": {
+      "class_type": "H3ReferenceTurbo",
+      "inputs": {
+        "references": [
+          "6",
+          0
+        ],
+        "preset": "4 步",
+        "audio_mode": "lock_source",
+        "prompt": "保持参考视频里雨后庭院中陶碗的位置和水滴落入碗中时的运动，固定机位，连续镜头。在画面上方添一枚透明玻璃风铃，下面系着蓝色纸签。微风拂动纸签，风铃随着铃声轻轻摇摆，水面泛起涟漪。自然写实，柔和的清晨侧光。",
+        "seed": 121306
+      }
+    },
+    "4": {
+      "class_type": "H3SaveClip",
+      "inputs": {
+        "video": [
+          "3",
+          0
+        ]
+      }
+    },
+    "6": {
+      "class_type": "VLLMOmniVideoReferences",
+      "inputs": {
+        "video_1": [
+          "5",
+          0
+        ],
+        "audio_1": [
+          "7",
+          0
+        ]
+      }
+    },
+    "7": {
+      "class_type": "LoadAudio",
+      "inputs": {
+        "audio": "h3-ref-bell.wav"
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 7,
+        "last_link_id": 6,
+        "nodes": [
+          {
+            "id": 5,
+            "type": "LoadVideo",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              309,
+              313
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "VIDEO",
+                "type": "VIDEO",
+                "links": [
+                  3
+                ],
+                "slot_index": 0
+              }
+            ],
+            "title": "参考视频 · 无声庭院",
+            "properties": {
+              "Node name for S&R": "LoadVideo"
+            },
+            "widgets_values": [
+              "h3-ref-bowl-silent.mp4"
+            ]
+          },
+          {
+            "id": 7,
+            "type": "LoadAudio",
+            "pos": [
+              0,
+              395
+            ],
+            "size": [
+              309,
+              313
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "AUDIO",
+                "type": "AUDIO",
+                "links": [
+                  6
+                ],
+                "slot_index": 0
+              }
+            ],
+            "title": "独立音轨 · 风铃声",
+            "properties": {
+              "Node name for S&R": "LoadAudio"
+            },
+            "widgets_values": [
+              "h3-ref-bell.wav"
+            ]
+          },
+          {
+            "id": 6,
+            "type": "VLLMOmniVideoReferences",
+            "title": "参考素材 · 可追加图片、视频或音频",
+            "order": 2,
+            "flags": {},
+            "mode": 0,
+            "pos": [
+              360,
+              0
+            ],
+            "size": [
+              274,
+              390
+            ],
+            "inputs": [
+              {
+                "name": "image_1",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_2",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_1",
+                "type": "AUDIO",
+                "link": 6,
+                "shape": 7
+              },
+              {
+                "name": "audio_2",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_1",
+                "type": "VIDEO",
+                "link": 3,
+                "shape": 7
+              },
+              {
+                "name": "video_2",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_3",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_4",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_5",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_6",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_7",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_8",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_9",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_3",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_3",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              }
+            ],
+            "outputs": [
+              {
+                "name": "references",
+                "type": "VIDEO_REFERENCES",
+                "links": [
+                  5
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VLLMOmniVideoReferences"
+            },
+            "widgets_values": []
+          },
+          {
+            "id": 3,
+            "type": "H3ReferenceTurbo",
+            "pos": [
+              713,
+              0
+            ],
+            "size": [
+              476,
+              425
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "references",
+                "type": "VIDEO_REFERENCES",
+                "link": 5
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "video",
+                "name": "video",
+                "type": "VIDEO",
+                "links": [
+                  4
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3ReferenceTurbo"
+            },
+            "widgets_values": [
+              "4 步",
+              "lock_source",
+              "保持参考视频里雨后庭院中陶碗的位置和水滴落入碗中时的运动，固定机位，连续镜头。在画面上方添一枚透明玻璃风铃，下面系着蓝色纸签。微风拂动纸签，风铃随着铃声轻轻摇摆，水面泛起涟漪。自然写实，柔和的清晨侧光。",
+              121306,
+              "fixed"
+            ],
+            "title": "17 Turbo 参考视频与音频"
+          },
+          {
+            "type": "H3SaveClip",
+            "flags": {},
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "link": 4
+              }
+            ],
+            "outputs": [],
+            "properties": {
+              "Node name for S&R": "H3SaveClip"
+            },
+            "id": 4,
+            "title": "成片 · 原片与有声预览",
+            "pos": [
+              1240,
+              0
+            ],
+            "size": [
+              485,
+              358
+            ],
+            "order": 4,
+            "widgets_values": []
+          }
+        ],
+        "links": [
+          [
+            4,
+            3,
+            0,
+            4,
+            0,
+            "VIDEO"
+          ],
+          [
+            5,
+            6,
+            0,
+            3,
+            0,
+            "VIDEO_REFERENCES"
+          ],
+          [
+            3,
+            5,
+            0,
+            6,
+            4,
+            "VIDEO"
+          ],
+          [
+            6,
+            7,
+            0,
+            6,
+            2,
+            "AUDIO"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.72,
+            "offset": [
+              129,
+              133
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

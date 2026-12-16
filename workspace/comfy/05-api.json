@@ -1,0 +1,689 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "VLLMOmniDiffusionSampling",
+      "inputs": {
+        "n": 1,
+        "num_inference_steps": 50,
+        "guidance_scale": 1.0,
+        "true_cfg_scale": 1.0,
+        "vae_use_slicing": false,
+        "vae_use_tiling": false,
+        "seed": 121305
+      }
+    },
+    "2": {
+      "class_type": "VLLMOmniMiniMaxH3Params",
+      "inputs": {
+        "audio_flow_shift": 3.0,
+        "flow_shift": 12.0,
+        "audio_mode": "native",
+        "long_video": false,
+        "long_video_mode": "full",
+        "continuation_window_frames": 311,
+        "continuation_overlap_frames": 39,
+        "latent_upscale": 0.0
+      }
+    },
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-first.png"
+      }
+    },
+    "3": {
+      "class_type": "VLLMOmniGenerateVideo",
+      "inputs": {
+        "url": "http://127.0.0.1:8091/v1",
+        "model": "/lfs1/users/chyan/ai-platform/models/MiniMax-H3/Ref2VA",
+        "prompt": "固定机位，一个连贯的写实特写镜头。沿用图1中雨后庭院、绿叶和石台上的浅色陶碗，把图2中带蓝色纸签的透明玻璃风铃悬挂在陶碗的右上方。画面同时看见完整的风铃和碗。风吹动蓝色纸签，铃舌轻碰玻璃发出清脆铃声，一滴雨水落入碗中，水面泛起涟漪。自然环境音，无人声、无音乐。",
+        "negative_prompt": "",
+        "width": 1344,
+        "height": 768,
+        "fps": 24,
+        "duration": 5.0,
+        "sampling_params": [
+          "1",
+          0
+        ],
+        "model_params": [
+          "2",
+          0
+        ],
+        "references": [
+          "6",
+          0
+        ]
+      }
+    },
+    "4": {
+      "class_type": "H3SaveClip",
+      "inputs": {
+        "video": [
+          "3",
+          0
+        ]
+      }
+    },
+    "6": {
+      "class_type": "VLLMOmniVideoReferences",
+      "inputs": {
+        "image_1": [
+          "5",
+          0
+        ],
+        "image_2": [
+          "7",
+          0
+        ]
+      }
+    },
+    "7": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-ref-chime.png"
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 7,
+        "last_link_id": 6,
+        "nodes": [
+          {
+            "id": 1,
+            "type": "VLLMOmniDiffusionSampling",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              308,
+              265
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "diffusion sampling params",
+                "type": "SAMPLING_PARAMS",
+                "links": [
+                  1
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VLLMOmniDiffusionSampling"
+            },
+            "widgets_values": [
+              1,
+              50,
+              1.0,
+              1.0,
+              false,
+              false,
+              121305,
+              "fixed"
+            ],
+            "title": "采样步数与种子"
+          },
+          {
+            "id": 2,
+            "type": "VLLMOmniMiniMaxH3Params",
+            "pos": [
+              0,
+              340
+            ],
+            "size": [
+              308,
+              263
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "MiniMax-H3 video params",
+                "type": "VIDEO_PARAMS",
+                "links": [
+                  2
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VLLMOmniMiniMaxH3Params"
+            },
+            "widgets_values": [
+              3.0,
+              12.0,
+              "native",
+              false,
+              "full",
+              311,
+              39,
+              0.0
+            ],
+            "title": "原生声音与画面参数"
+          },
+          {
+            "id": 5,
+            "type": "LoadImage",
+            "pos": [
+              353,
+              0
+            ],
+            "size": [
+              309,
+              313
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  3
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "图 1 · 场景与陶碗",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-first.png",
+              "image"
+            ]
+          },
+          {
+            "id": 7,
+            "type": "LoadImage",
+            "pos": [
+              353,
+              370
+            ],
+            "size": [
+              309,
+              313
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  6
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "图 2 · 玻璃风铃",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-ref-chime.png",
+              "image"
+            ]
+          },
+          {
+            "id": 6,
+            "type": "VLLMOmniVideoReferences",
+            "title": "参考素材 · 可追加图片、视频或音频",
+            "order": 4,
+            "flags": {},
+            "mode": 0,
+            "pos": [
+              710,
+              75
+            ],
+            "size": [
+              274,
+              390
+            ],
+            "inputs": [
+              {
+                "name": "image_1",
+                "type": "IMAGE",
+                "link": 3,
+                "shape": 7
+              },
+              {
+                "name": "image_2",
+                "type": "IMAGE",
+                "link": 6,
+                "shape": 7
+              },
+              {
+                "name": "audio_1",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_2",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_1",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_2",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_3",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_4",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_5",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_6",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_7",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_8",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "image_9",
+                "type": "IMAGE",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "audio_3",
+                "type": "AUDIO",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "video_3",
+                "type": "VIDEO",
+                "link": null,
+                "shape": 7
+              }
+            ],
+            "outputs": [
+              {
+                "name": "references",
+                "type": "VIDEO_REFERENCES",
+                "links": [
+                  5
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VLLMOmniVideoReferences"
+            },
+            "widgets_values": []
+          },
+          {
+            "id": 3,
+            "type": "VLLMOmniGenerateVideo",
+            "pos": [
+              1030,
+              0
+            ],
+            "size": [
+              440,
+              633
+            ],
+            "flags": {},
+            "order": 5,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "frame",
+                "name": "frame",
+                "shape": 7,
+                "type": "IMAGE",
+                "link": null
+              },
+              {
+                "localized_name": "first_frame",
+                "name": "first_frame",
+                "shape": 7,
+                "type": "IMAGE",
+                "link": null
+              },
+              {
+                "localized_name": "last_frame",
+                "name": "last_frame",
+                "shape": 7,
+                "type": "IMAGE",
+                "link": null
+              },
+              {
+                "localized_name": "references",
+                "name": "references",
+                "shape": 7,
+                "type": "VIDEO_REFERENCES",
+                "link": 5
+              },
+              {
+                "localized_name": "sampling_params",
+                "name": "sampling_params",
+                "shape": 7,
+                "type": "SAMPLING_PARAMS",
+                "link": 1
+              },
+              {
+                "localized_name": "lora",
+                "name": "lora",
+                "shape": 7,
+                "type": "REMOTE_LORA",
+                "link": null
+              },
+              {
+                "localized_name": "model_params",
+                "name": "model_params",
+                "shape": 7,
+                "type": "VIDEO_PARAMS",
+                "link": 2
+              },
+              {
+                "localized_name": "fast_h3",
+                "name": "fast_h3",
+                "shape": 7,
+                "type": "FASTH3_DEPLOYMENT",
+                "link": null
+              },
+              {
+                "name": "latent_edit",
+                "type": "LATENT_MASK_EDITING",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "name": "timeline_guides",
+                "type": "H3_TIMELINE_GUIDES",
+                "link": null,
+                "shape": 7
+              },
+              {
+                "localized_name": "url",
+                "name": "url",
+                "type": "STRING",
+                "widget": {
+                  "name": "url"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "STRING",
+                "widget": {
+                  "name": "model"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "prompt",
+                "name": "prompt",
+                "type": "STRING",
+                "widget": {
+                  "name": "prompt"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "negative_prompt",
+                "name": "negative_prompt",
+                "type": "STRING",
+                "widget": {
+                  "name": "negative_prompt"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "width",
+                "name": "width",
+                "type": "INT",
+                "widget": {
+                  "name": "width"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "height",
+                "name": "height",
+                "type": "INT",
+                "widget": {
+                  "name": "height"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "fps",
+                "name": "fps",
+                "type": "INT",
+                "widget": {
+                  "name": "fps"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "duration",
+                "name": "duration",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "duration"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "video",
+                "name": "video",
+                "type": "VIDEO",
+                "links": [
+                  4
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VLLMOmniGenerateVideo"
+            },
+            "widgets_values": [
+              "http://127.0.0.1:8091/v1",
+              "/lfs1/users/chyan/ai-platform/models/MiniMax-H3/Ref2VA",
+              "固定机位，一个连贯的写实特写镜头。沿用图1中雨后庭院、绿叶和石台上的浅色陶碗，把图2中带蓝色纸签的透明玻璃风铃悬挂在陶碗的右上方。画面同时看见完整的风铃和碗。风吹动蓝色纸签，铃舌轻碰玻璃发出清脆铃声，一滴雨水落入碗中，水面泛起涟漪。自然环境音，无人声、无音乐。",
+              "",
+              1344,
+              768,
+              24,
+              5.0
+            ],
+            "title": "05 H3 双图参考生视频"
+          },
+          {
+            "type": "H3SaveClip",
+            "flags": {},
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "link": 4
+              }
+            ],
+            "outputs": [],
+            "properties": {
+              "Node name for S&R": "H3SaveClip"
+            },
+            "id": 4,
+            "title": "成片 · 原片与有声预览",
+            "pos": [
+              1540,
+              0
+            ],
+            "size": [
+              440,
+              338
+            ],
+            "order": 6,
+            "widgets_values": []
+          }
+        ],
+        "links": [
+          [
+            1,
+            1,
+            0,
+            3,
+            4,
+            "SAMPLING_PARAMS"
+          ],
+          [
+            2,
+            2,
+            0,
+            3,
+            6,
+            "VIDEO_PARAMS"
+          ],
+          [
+            4,
+            3,
+            0,
+            4,
+            0,
+            "VIDEO"
+          ],
+          [
+            5,
+            6,
+            0,
+            3,
+            3,
+            "VIDEO_REFERENCES"
+          ],
+          [
+            3,
+            5,
+            0,
+            6,
+            0,
+            "IMAGE"
+          ],
+          [
+            6,
+            7,
+            0,
+            6,
+            1,
+            "IMAGE"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.6,
+            "offset": [
+              115,
+              140
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

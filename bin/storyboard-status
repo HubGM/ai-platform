@@ -1,0 +1,22 @@
+#!/usr/bin/python3 -B
+from pathlib import Path
+import json,time
+p=Path(__file__).resolve().parents[1]/'logs/storyboard'
+s=json.loads((p/'status.json').read_text())
+def size(x):
+    return x['verified_bytes']+x.get('file_checkpoint_bytes',0)+x.get('file_in_flight_bytes',0)
+total=s['expected_bytes']
+print('FLUX.2 Klein 4B',s['state'],s.get('file',''))
+print('%.2f / %.2f GiB  %.1f%%  已校验 %.2f GiB'%(size(s)/2**30,total/2**30,100*size(s)/total,s['verified_bytes']/2**30))
+if s['state']!='complete':
+    for l in (p/'sync.log').open():
+        if l.startswith('{'):
+            try: j=json.loads(l)
+            except ValueError:continue
+            dt=s['updated_epoch']-j['updated_epoch'] if 'updated_epoch' in j else -1
+            if j.get('event')=='progress' and 10<dt<=1800 and size(s)>size(j):
+                v=(size(s)-size(j))/dt
+                print('最近 %.1f 分钟平均 %.2f MiB/s，预计剩余 %.0f 分钟'%(dt/60,v/2**20,(total-size(s))/v/60))
+                break
+    print('距上次更新 %.0f 秒'%(time.time()-s['updated_epoch']))
+if (p/'test.json').exists():print('ComfyUI',json.loads((p/'test.json').read_text()))

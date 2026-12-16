@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd "$(dirname -- "$0")/.."
+export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 TMPDIR="$PWD/tmp/comfy"
+exec "$PWD/envs/comfyui/bin/python" -I -B "$PWD/workspace/h3/review/review.py" "$@"

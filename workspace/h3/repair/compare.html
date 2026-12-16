@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 @@SHOT@@ 镜 · 版本对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1740px;background:#f2f3ee;color:#18322e;font:16px/1.6 system-ui,sans-serif}small{color:#51635c}h1,h2{margin:5px 0}h2{font-size:19px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin:24px 0}article{background:white;padding:16px;border-radius:14px;border:1px solid #dae2da}video{display:block;width:100%;margin:12px 0;aspect-ratio:7/4;background:#142820;border-radius:6px}button{background:#175d52;color:white;font-size:15px;padding:9px 18px;border:none;border-radius:24px;cursor:pointer}article button{color:#134c43;background:#e6f0ed}article button.active{color:white;background:#175d52}p{margin:8px 0}nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}input{flex:1;accent-color:#175d52}
+</style>
+<small>H3　/　镜头版本对照</small><h1>第 @@SHOT@@ 镜</h1><p>@@WHY@@。原片与候选均保留。</p>
+<nav><button id="replay">从头对照</button><button id="stop">全部暂停</button><input aria-label="共同播放位置" type="range" min="0" max="4.99" step=".01" value="0"></nav>
+<section>@@CARDS@@</section>
+<small>默认静音，点「试听此版」可单独听这一版的原声。页面内为压缩预览，检测结果来自原片。外观、动作和机位由抽帧模型评估，可能误判。</small>
+<script>
+const videos=[...document.querySelectorAll('video')], slider=document.querySelector('input')
+function seek(t){videos.forEach(v=>v.currentTime=t)}
+function play(){videos.forEach(v=>v.play().catch(()=>{}))}
+document.querySelector('#replay').onclick=()=>{seek(0);play()}
+document.querySelector('#stop').onclick=()=>videos.forEach(v=>v.pause())
+slider.oninput=()=>seek(+slider.value)
+videos[0].ontimeupdate=()=>{if(!videos[0].paused)slider.value=videos[0].currentTime}
+const buttons=[...document.querySelectorAll('article button')]
+buttons.forEach((b,i)=>b.onclick=()=>{videos.forEach((v,j)=>v.muted=i!==j);buttons.forEach((el,j)=>el.classList.toggle('active',i===j));seek(videos[0].ended?0:videos[0].currentTime);play()})
+</script></html>

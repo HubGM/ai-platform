@@ -1,0 +1,117 @@
+{
+  "last_node_id": 7,
+  "last_link_id": 0,
+  "nodes": [
+    {
+      "id": 7,
+      "type": "KleinStory",
+      "title": "Klein · 分镜草图",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        640,
+        865
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "scene",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "scene"
+          }
+        },
+        {
+          "name": "next_scene",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "next_scene"
+          }
+        },
+        {
+          "name": "final_scene",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "final_scene"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "size",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "size"
+          }
+        },
+        {
+          "name": "gpu",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "gpu"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "首帧",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "第二张",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "尾帧",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KleinStory"
+      },
+      "widgets_values": [
+        "A single vivid yellow origami paper boat floating on a still blue-green garden pond, positioned in the left third of the frame, with open water on its right. The whole boat is visible with crisp folds and a triangular center peak, about one quarter the width of the image. A few soft out-of-focus green reed leaves near the top left, warm flecks of early sunlight reflected on the water. Low camera at water level, live action cinematic close-up, quiet and poetic, soft morning haze, natural film grain. No writing, no people.",
+        "Show this same yellow paper boat from directly overhead. Its bright folds and a few radiating ripples stand out against the deep teal water of the same pond. Keep the full boat in frame.",
+        "Keep exactly the same wide camera framing, pond, sunlight and background as the original photo. Move the single yellow origami paper boat from the left third to the right third of the pond, leaving empty water on the left, and add a subtle trailing wake. Keep its size and folds unchanged.",
+        121307,
+        "fixed",
+        "1344x768",
+        "7"
+      ]
+    }
+  ],
+  "links": [],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.78,
+      "offset": [
+        525,
+        128
+      ]
+    }
+  },
+  "version": 0.4
+}

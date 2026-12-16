@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+app="$root/workspace/comfy"
+log="$root/logs/comfy/ui.log"
+sock="$root/tmp/comfy/tmux.sock"
+session=personal-h3
+tm() { tmux -f /dev/null -S "$sock" "$@"; }
+alive() { tm has-session -t "=$session" 2>/dev/null; }
+case "${1:-status}" in
+  password)
+    cat "$app/private/password" ;;
+  status)
+    if alive; then echo "ComfyUI: http://127.0.0.1:8188/  user: chyan"
+    else echo "ComfyUI: stopped"; fi
+    ss -ltn | grep -E '127\.0\.0\.1:(8188|8091)[[:space:]]' || true
+    echo "GPU usage (MiB):"
+    nvidia-smi --query-gpu=index,memory.used --format=csv,noheader ;;
+  start)
+    case "${2:-numa1}" in numa0|numa1|lab0123) ;; *) exit 2;; esac
+    if ! alive; then
+      if ss -ltnH 'sport = :8188' | grep -q .; then echo 'Port 8188 in use' >&2; exit 1; fi
+      tm new-session -d -s "$session" -c "$root" "exec '$root/bin/h3-comfy' run ${2:-numa1}"
+    fi
+    for i in {1..90}; do
+      if ! alive; then tail -30 "$log"; exit 1; fi
+      if [[ $(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 2 http://127.0.0.1:8188/ || true) == 401 ]]; then
+        echo 'ComfyUI ready on http://127.0.0.1:8188/ (chyan). Run bin/h3-comfy password to view the password.'; exit 0
+      fi
+      sleep 1
+    done
+    echo "Startup timeout: $log" >&2; exit 1 ;;
+  stop)
+    if alive; then
+      tm send-keys -t "=$session:" C-c
+      for i in {1..100}; do if ! alive; then exit 0; fi; sleep 1; done
+      echo "Check $log, shutdown still pending." >&2; exit 1
+    fi ;;
+  run)
+    exec >>"$log" 2>&1
+    date -u
+    [[ "$(stat -c %d "$root")" != "$(stat -c %d /)" ]]
+    case "${2:-numa1}" in numa0|numa1|lab0123) export H3_GPU_GROUP="${2:-numa1}";; *) exit 2;; esac
+    unset AI_PLATFORM_ROOT VIRTUAL_ENV PYTHONHOME PYTHONPATH LD_LIBRARY_PATH CUDA_HOME VLLM_API_KEY
+    unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
+    export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=4
+    export HF_HOME="$root/cache/comfy/huggingface" HF_HUB_OFFLINE=1 TORCH_HOME="$root/cache/comfy/torch"
+    export XDG_CACHE_HOME="$root/cache/comfy" TMPDIR="$root/tmp/comfy" TEMP="$root/tmp/comfy" TMP="$root/tmp/comfy"
+    export PYTHONPYCACHEPREFIX="$root/cache/comfy/pyc" PATH="$root/bin:$root/envs/comfyui/bin:$PATH"
+    cd "$app/ComfyUI-0.48.0"
+    exec "$root/envs/comfyui/bin/python" -s main.py --cpu --offline --disable-auto-launch --disable-product-tips \
+      --listen 127.0.0.1 --port 8188 --user-directory "$app/user" --input-directory "$app/input" \
+      --output-directory "$root/outputs/h3/comfyui" --temp-directory "$root/tmp/comfy/ui" \
+      --cache-none --disable-all-custom-nodes --whitelist-custom-nodes ComfyUI-vLLM-Omni h3_save h3_storyboard ;;
+  *) echo "Usage: $0 {start [numa1|numa0]|stop|status|password}" >&2; exit 2;;
+esac

@@ -1,0 +1,352 @@
+{
+  "prompt": {
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-cast-191cf061a164e1b6.png"
+      }
+    },
+    "2": {
+      "class_type": "H3CharacterBoard",
+      "inputs": {
+        "reference": [
+          "5",
+          0
+        ],
+        "name": "守塔人",
+        "description": "One East Asian woman lighthouse keeper, short black bob with bangs, rust knit hat, ivory knitted scarf, navy peacoat. Cinematic realism, cool dawn shadows and warm amber highlights.",
+        "scenes": "Inside a white stone lighthouse stairwell at dawn, tall arched windows, black iron spiral stairs. Full body side view from below, the woman walking naturally up the steps toward the right. Both hands tucked in her coat pockets. She wears dark trousers and black leather ankle boots, left foot on the higher stair. | Low close-up from the side of the woman's two black leather ankle boots on different levels of the black cast iron steps as she climbs upwards. Frame only feet, lower legs and the hem of her navy coat. | Cut to a tight cinematic portrait of her face filling the frame, in three-quarter profile. She is looking up into the light at the top of the stairs. A blurred arched window glows behind her. Crop at the shoulders. Only her face, scarf and hat are visible.",
+        "seed": 88115,
+        "reuse": true,
+        "profile": [
+          "6",
+          0
+        ]
+      }
+    },
+    "3": {
+      "class_type": "H3StoryFilm",
+      "inputs": {
+        "board": [
+          "2",
+          0
+        ],
+        "length": "全部场次",
+        "subject": "同一位成年女守塔人，黑色齐刘海短发、铁锈橙针织帽、米白围巾和藏蓝大衣。写实电影，清晨柔光。保留环境原声，无人声、对白、配乐或字幕。",
+        "script": "侧面跟拍，她双手插在大衣口袋里，沿旋梯向右上方连续迈上三阶，身体随脚步升高，清晰的金属脚步声回响。|低机位近景跟随靴子，后脚抬起越过前脚踩上更高的台阶，两脚交替向上，鞋底踏在铸铁梯上的声音。|她迈上最后一级台阶后停下，抬头望向右边的光，呼吸渐缓，远处响起汽笛。",
+        "seed": 215263,
+        "reuse": true,
+        "mode": "独立首帧"
+      }
+    },
+    "4": {
+      "class_type": "H3SaveClip",
+      "inputs": {
+        "video": [
+          "3",
+          0
+        ]
+      }
+    },
+    "6": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-cast-191b27653fbcbbe1.png"
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 6,
+        "last_link_id": 5,
+        "nodes": [
+          {
+            "id": 5,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              30
+            ],
+            "size": [
+              310,
+              307
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  1
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "主图 · 正面或四分之三侧面",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-cast-191cf061a164e1b6.png",
+              "image"
+            ]
+          },
+          {
+            "id": 6,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              435
+            ],
+            "size": [
+              310,
+              307
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  5
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "第二角度 · 同一角色侧面",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-cast-191b27653fbcbbe1.png",
+              "image"
+            ]
+          },
+          {
+            "id": 2,
+            "type": "H3CharacterBoard",
+            "title": "角色分镜 · 每行三幅构图，用 | 分隔",
+            "pos": [
+              370,
+              30
+            ],
+            "size": [
+              635,
+              855
+            ],
+            "mode": 0,
+            "order": 2,
+            "flags": {},
+            "inputs": [
+              {
+                "name": "reference",
+                "type": "IMAGE",
+                "link": 1
+              },
+              {
+                "name": "profile",
+                "type": "IMAGE",
+                "link": 5
+              }
+            ],
+            "outputs": [
+              {
+                "name": "角色分镜",
+                "type": "H3_BOARD",
+                "links": [
+                  2
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3CharacterBoard"
+            },
+            "widgets_values": [
+              "守塔人",
+              "One East Asian woman lighthouse keeper, short black bob with bangs, rust knit hat, ivory knitted scarf, navy peacoat. Cinematic realism, cool dawn shadows and warm amber highlights.",
+              "Inside a white stone lighthouse stairwell at dawn, tall arched windows, black iron spiral stairs. Full body side view from below, the woman walking naturally up the steps toward the right. Both hands tucked in her coat pockets. She wears dark trousers and black leather ankle boots, left foot on the higher stair. | Low close-up from the side of the woman's two black leather ankle boots on different levels of the black cast iron steps as she climbs upwards. Frame only feet, lower legs and the hem of her navy coat. | Cut to a tight cinematic portrait of her face filling the frame, in three-quarter profile. She is looking up into the light at the top of the stairs. A blurred arched window glows behind her. Crop at the shoulders. Only her face, scarf and hat are visible.",
+              88115,
+              "fixed",
+              true
+            ]
+          },
+          {
+            "id": 3,
+            "type": "H3StoryFilm",
+            "title": "分镜动作 · 独立首帧适合切换机位",
+            "pos": [
+              1050,
+              30
+            ],
+            "size": [
+              635,
+              733
+            ],
+            "mode": 0,
+            "order": 3,
+            "flags": {},
+            "inputs": [
+              {
+                "name": "board",
+                "type": "H3_BOARD",
+                "link": 2
+              }
+            ],
+            "outputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "links": [
+                  4
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3StoryFilm"
+            },
+            "widgets_values": [
+              "全部场次",
+              "同一位成年女守塔人，黑色齐刘海短发、铁锈橙针织帽、米白围巾和藏蓝大衣。写实电影，清晨柔光。保留环境原声，无人声、对白、配乐或字幕。",
+              "侧面跟拍，她双手插在大衣口袋里，沿旋梯向右上方连续迈上三阶，身体随脚步升高，清晰的金属脚步声回响。|低机位近景跟随靴子，后脚抬起越过前脚踩上更高的台阶，两脚交替向上，鞋底踏在铸铁梯上的声音。|她迈上最后一级台阶后停下，抬头望向右边的光，呼吸渐缓，远处响起汽笛。",
+              215263,
+              "fixed",
+              true,
+              "独立首帧"
+            ]
+          },
+          {
+            "type": "H3SaveClip",
+            "flags": {},
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "video",
+                "type": "VIDEO",
+                "link": 4
+              }
+            ],
+            "outputs": [],
+            "properties": {
+              "Node name for S&R": "H3SaveClip"
+            },
+            "id": 4,
+            "title": "03 成片 · 有声预览",
+            "pos": [
+              1750,
+              30
+            ],
+            "size": [
+              500,
+              360
+            ],
+            "order": 4,
+            "widgets_values": []
+          }
+        ],
+        "links": [
+          [
+            1,
+            5,
+            0,
+            2,
+            0,
+            "IMAGE"
+          ],
+          [
+            2,
+            2,
+            0,
+            3,
+            0,
+            "H3_BOARD"
+          ],
+          [
+            4,
+            3,
+            0,
+            4,
+            0,
+            "VIDEO"
+          ],
+          [
+            5,
+            6,
+            0,
+            2,
+            1,
+            "IMAGE"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.62,
+            "offset": [
+              104,
+              106
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Report the last 20/21 dual-GPU validation without submitting any jobs."""
+import json
+import re
+import sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'tmp/comfy'))
+from check import call
+jobs = root/'logs/comfy/accept-h3'
+long = root/'logs/h3/longform'
+try:
+    queue = call('/api/queue')
+    running = {j[1] for j in queue['queue_running']}
+    pending = {j[1] for j in queue['queue_pending']}
+except OSError:
+    running = pending = set()
+    print('界面离线，仅显示磁盘记录。')
+
+for key, sec in [('20pair',30),('21pair',60)]:
+    print(f'{key[:2]}　{sec} 秒　',end='')
+    submit = jobs/(key+'.submit.json')
+    accepted = jobs/(key+'.acceptance.json')
+    if not submit.exists():
+        print('尚未提交')
+        continue
+    job_id = json.loads(submit.read_text())['prompt_id']
+    if accepted.exists():
+        data = json.loads(accepted.read_text())
+        if data['prompt_id']==job_id:
+            playback=long/(key+'.playback')
+            played=playback.exists() and playback.read_text().count("'status': 'ended'")==2
+            print(f"已完成，用时 {data['elapsed_seconds']:.0f} 秒，"+('双版本播放通过' if played else '查看播放检查日志'))
+            print(Path(data['folder'])/'h3-vscode.mp4')
+            continue
+    if job_id in pending:
+        print('等待队列')
+    elif job_id in running:
+        with (root/'logs/comfy/h3.log').open('rb') as f:
+            f.seek(int((long/(key+'.offset')).read_text()))
+            text=f.read().decode(errors='replace')
+        windows=re.findall(r'continuation window (\d+/\d+)',text)
+        if 'OmniTiming' in text:
+            print('正在导出成片')
+        elif windows:
+            print('正在生成第 '+windows[-1]+' 段')
+        elif 'Video sampling params' in text:
+            print('正在编码提示词和参考图')
+        else:
+            print('正在启动引擎或读取权重')
+    else:
+        history=jobs/(key+'.history.json')
+        print('任务状态 '+json.loads(history.read_text())['status']['status_str'] if history.exists() else '队列中未找到，见 logs/h3/dual/test.log')

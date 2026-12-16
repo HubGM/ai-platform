@@ -1,0 +1,259 @@
+{
+  "last_node_id": 7,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        30
+      ],
+      "size": [
+        310,
+        307
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "主图 · 正面或四分之三侧面",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "h3-cast-191cf061a164e1b6.png",
+        "image"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        435
+      ],
+      "size": [
+        310,
+        307
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "第二角度 · 同一角色侧面",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "h3-cast-191b27653fbcbbe1.png",
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "H3Director",
+      "title": "故事与角色 · 每场三镜 · 单卡拆镜",
+      "pos": [
+        370,
+        30
+      ],
+      "size": [
+        640,
+        910
+      ],
+      "mode": 0,
+      "order": 2,
+      "flags": {},
+      "inputs": [
+        {
+          "name": "reference",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "profile",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "角色分镜",
+          "type": "H3_BOARD",
+          "links": []
+        },
+        {
+          "name": "人物与声场",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "三镜动作",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "镜头表",
+          "type": "STRING",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3Director"
+      },
+      "widgets_values": [
+        "守塔人",
+        "成年女守塔人，黑色齐刘海短发，锈橙针织帽、米白围巾和藏蓝大衣",
+        "清晨，灯塔外的木栈桥上，女守塔人独自迎着海风，围巾轻轻飘动。她听到一声汽笛，转头望向右侧。她望向白茫茫的海面，神情专注。\n清晨，女守塔人站在海边木栈桥左侧。雾气散开，一艘白色小帆船张着鲜红的三角帆（a small white sailboat with a bright red triangular sail），出现在海湾右边。她看见那片红帆，露出安心的微笑。",
+        2,
+        14502,
+        true
+      ]
+    },
+    {
+      "id": 7,
+      "type": "PreviewAny",
+      "title": "镜头表 · 时间、动作与环境声",
+      "mode": 0,
+      "flags": {},
+      "order": 3,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "pos": [
+        1090,
+        30
+      ],
+      "size": [
+        620,
+        745
+      ],
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      5,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      6,
+      0,
+      2,
+      1,
+      "IMAGE"
+    ],
+    [
+      8,
+      2,
+      3,
+      7,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7,
+      "offset": [
+        99,
+        102
+      ]
+    }
+  },
+  "version": 0.4
+}

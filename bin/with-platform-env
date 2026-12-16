@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+platform_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ "$(stat -c %d "$platform_root")" == "$(stat -c %d /)" ]]; then
+  printf 'Refusing to use the system filesystem for the AI platform.\n' >&2
+  exit 1
+fi
+export AI_PLATFORM_ROOT="$platform_root"
+export HF_HOME="$platform_root/cache/huggingface"
+export HF_HUB_CACHE="$HF_HOME/hub"
+export HUGGINGFACE_HUB_CACHE="$HF_HUB_CACHE"
+export HF_ASSETS_CACHE="$HF_HOME/assets"
+export UV_CACHE_DIR="$platform_root/cache/uv"
+export UV_PYTHON_INSTALL_DIR="$platform_root/envs/python"
+export PIP_CACHE_DIR="$platform_root/cache/pip"
+export TORCH_HOME="$platform_root/cache/torch"
+export TORCH_EXTENSIONS_DIR="$platform_root/cache/torch/extensions"
+export TORCHINDUCTOR_CACHE_DIR="$platform_root/cache/torch/inductor"
+export TRITON_CACHE_DIR="$platform_root/cache/triton"
+export FLASHINFER_WORKSPACE_BASE="$platform_root/cache/flashinfer"
+export NUMBA_CACHE_DIR="$platform_root/cache/numba"
+export CUDA_CACHE_PATH="$platform_root/cache/cuda"
+export VLLM_CACHE_ROOT="$platform_root/cache/vllm"
+export XDG_CACHE_HOME="$platform_root/cache/xdg"
+export GRADIO_TEMP_DIR="$platform_root/tmp/gradio"
+export TMPDIR="$platform_root/tmp"
+export TMP="$TMPDIR"
+export TEMP="$TMPDIR"
+export PYTHONNOUSERSITE=1
+if [[ -d "$platform_root/envs/python-dev/usr/include/python3.12" ]]; then
+  export CPATH="$platform_root/envs/python-dev/usr/include/python3.12:$platform_root/envs/python-dev/usr/include"
+fi
+export PATH="$platform_root/bin:$PATH"
+# Select the deployment environment without loading another project's Python,
+# CUDA runtime, or the standalone NCCL benchmark's LD_LIBRARY_PATH overrides.
+unset PYTHONPATH PYTHONHOME VIRTUAL_ENV LD_LIBRARY_PATH CUDA_HOME CUDA_PATH
+unset NCCL_P2P_LEVEL NCCL_P2P_DISABLE NCCL_ALGO NCCL_PROTO
+unset NCCL_MIN_CTAS NCCL_MAX_CTAS NCCL_MIN_NCHANNELS NCCL_MAX_NCHANNELS
+unset NCCL_P2P_READ_ENABLE NCCL_P2P_USE_CUDA_MEMCPY NCCL_SHM_USE_CUDA_MEMCPY
+unset NCCL_SHM_DISABLE NCCL_SHM_MEMCPY_MODE NCCL_SHM_LOCALITY
+unset NCCL_DEBUG_FILE NCCL_DEBUG_SUBSYS
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
+if [[ -d "$platform_root/envs/h3/bin" ]]; then
+  export VIRTUAL_ENV="$platform_root/envs/h3"
+  export PATH="$VIRTUAL_ENV/bin:$PATH"
+  platform_cuda="$VIRTUAL_ENV/lib/python3.12/site-packages/nvidia/cu13"
+  if [[ -x "$platform_cuda/bin/nvcc" ]]; then
+    export CUDA_HOME="$platform_cuda"
+    export PATH="$platform_cuda/bin:$PATH"
+  fi
+fi
+exec "$@"

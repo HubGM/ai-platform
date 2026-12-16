@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐镜审片 · @@SRC@@</title><style>
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:4vw 3%;font:16px/1.6 system-ui,sans-serif;background:#eff2f1;color:#192f31}
+header,.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0 0 8px}h2{font-size:21px}small{letter-spacing:.12em}p,small{color:#506264}
+article{background:white;border:1px solid #dae3e1;border-radius:14px;padding:2%;margin:18px 0}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}button{padding:0;border:0;cursor:zoom-in;background:none;color:#506264}
+img{display:block;width:100%;border-radius:6px}button span{display:block;text-align:left;margin-top:4px}
+.line{display:grid;grid-template-columns:52px 60px 1fr;gap:6px;padding:5px 0}
+.通过{color:#176657}.异常{color:#b02927}.待核{color:#915003}.hint{padding-top:10px;border-top:1px solid #dde4e2;margin-top:9px}
+a{color:#006054;text-decoration:none;background:#e5f4ee;border-radius:8px;padding:7px 14px}
+dialog{border:0;background:#122526;padding:10px;max-width:95vw;cursor:zoom-out}dialog img{width:min(90vw,1000px)}
+dialog::backdrop{background:#0c1826c9}.head img{width:180px}label{cursor:pointer}input{accent-color:#006054}
+@media(max-width:690px){.strip{grid-template-columns:repeat(2,1fr)}body{font-size:14px}.line{grid-template-columns:34px 36px 1fr}article{padding:12px}.head img{width:145px}}
+</style><div class="head"><div><small>H3　/　@@ID@@</small><h1>角色与动作审片</h1>
+<p>@@SRC@@　·　@@COUNT@@ 镜　·　每镜抽取 5 帧</p></div><div><img src="@@REF@@" alt="角色参考"><small>角色参考</small></div></div>
+<p>点画面放大。模型可能误判细微表情和短暂动作，声音需另行试听。将下载的 JSON 拖入原服务器的 ComfyUI，检查提示后运行。每次生成一个新版本。</p>
+<label><input type="checkbox"> 仅显示待核或异常</label><p hidden id="empty">没有需要复核的镜头。</p>
+@@CARDS@@
+<dialog aria-label="采样帧预览"><img alt="放大采样帧"></dialog>
+<script>
+const dialog=document.querySelector('dialog')
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{dialog.firstChild.src=b.firstChild.src;dialog.showModal()})
+dialog.onclick=()=>dialog.close()
+document.querySelector('input').onchange=e=>{
+ document.querySelectorAll('article').forEach(a=>a.hidden=e.target.checked&&a.dataset.check==='0')
+ document.querySelector('#empty').hidden=!!document.querySelector('article:not([hidden])')
+}
+</script></html>

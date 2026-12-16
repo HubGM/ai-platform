@@ -1,0 +1,95 @@
+{
+  "last_node_id": 7,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 2,
+      "type": "H3QualityReview",
+      "title": "成片检查 · 填目录编号，或 latest 取最新记录",
+      "order": 0,
+      "mode": 0,
+      "flags": {},
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "检查结果",
+          "type": "STRING",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3QualityReview"
+      },
+      "pos": [
+        0,
+        35
+      ],
+      "size": [
+        710,
+        690
+      ],
+      "widgets_values": [
+        "成片",
+        "20261215T170004Z-ebbe9386"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "PreviewAny",
+      "title": "检查结果 · 末行是离线报告路径",
+      "mode": 0,
+      "flags": {},
+      "order": 1,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "pos": [
+        820,
+        35
+      ],
+      "size": [
+        590,
+        680
+      ],
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      8,
+      2,
+      0,
+      7,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.82,
+      "offset": [
+        96,
+        108
+      ]
+    }
+  },
+  "version": 0.4
+}

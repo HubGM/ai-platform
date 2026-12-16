@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniMax H3 · 个人视频工作流与推理实验</title>
+<style>
+:root{--fg:#142f31;--sub:#466369;--accent:#09675d;--paper:#f6f7f3;--line:#ccd8d4;--mint:#d4f2e5;--warm:#f8e5cc}
+*{box-sizing:border-box}
+body{font:16px/1.8 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--fg);background:var(--paper);margin:0}
+main{max-width:1050px;margin:auto;padding:clamp(15px,4vw,44px)}
+header{background:#113937;border-radius:20px;color:#fff;padding:clamp(20px,4vw,44px)}
+header small{color:#a2decb;letter-spacing:.08em;font-weight:600}
+h1,h2,h3,p{margin:0 0 16px}
+h1{font-size:clamp(25px,4vw,42px);line-height:1.4;letter-spacing:-.035em;margin-top:18px}
+h1 span{font-size:.6em;letter-spacing:0;display:block;margin-top:5px}
+header p{color:#d7ece7;margin:0;max-width:50em}
+header strong{color:white}
+h2{font-size:clamp(22px,3vw,29px);letter-spacing:-.025em;margin-top:40px;padding-top:10px;border-top:1px solid var(--line)}
+h3{margin-top:24px;font-size:20px}
+a{color:var(--accent);text-underline-offset:4px}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin:18px 0 30px}
+nav a{font-size:.925rem;text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+strong{font-weight:680}
+section,article,figure{margin:16px 0 22px}
+section,article{background:white;border:1px solid var(--line);padding:clamp(14px,2.5vw,24px);border-radius:15px}
+section h3,article h3{margin-top:0}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:.94rem;line-height:1.7;background:white}
+th,td{padding:13px 16px;vertical-align:top;border-bottom:1px solid #e0e6e3}
+th{background:#e2ebe7;font-weight:650}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:650;width:16%}td:nth-child(2){width:40%}
+figure{overflow:auto;border:1px solid var(--line);border-radius:12px}
+figure table{min-width:640px}
+code,pre{font: .91em/1.65 ui-monospace,monospace;overflow-wrap:anywhere}
+code{color:var(--accent);background:#e6efeb;padding:1px 4px;border-radius:4px}
+pre{color:#e1f9f2;background:#143432;border-radius:12px;padding:18px;overflow:auto}
+pre code{color:inherit;background:transparent;padding:0}
+ol,ul{padding-left:1.4em}
+li{padding-left:5px;margin-bottom:10px}li::marker{font-weight:700;color:var(--accent)}
+details{border:1px solid var(--line);padding:12px 18px;border-radius:12px;background:#fff}
+summary{font-weight:650;cursor:pointer}
+.groups{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.group{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.group>div{border-radius:9px;padding:10px 2px;text-align:center;background:#f1f3f3;color:var(--sub);font-size:13px}
+.group b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.group .a{color:#075043;background:var(--mint)}.group .b{color:#753d0b;background:var(--warm)}
+.note,article p,section p{font-size:.92rem;color:var(--sub);line-height:1.65}
+article p{margin:10px 0 0}
+.inputs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+input,button{font:inherit;padding:6px 10px;border:1px solid #a5bcb6;background:#fff;color:var(--fg);border-radius:7px}
+input{width:100%;font-size:17px;font-variant-numeric:tabular-nums}
+label{font-size:14px;font-weight:600}
+button{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}
+button:hover{background:var(--mint)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#calc table{border-top:1px solid var(--line);font-variant-numeric:tabular-nums;margin-top:18px}
+#calc td,#calc th{width:25%;padding:10px 5px;text-align:right;vertical-align:middle}
+#calc td:first-child,#calc th:first-child{text-align:left}
+#calc i{display:block;background:#749b96;height:4px;margin-left:auto;border-radius:4px}
+#calc .winner i{background:var(--accent)}.winner{background:#e8f6ef;font-weight:bold}
+#tip{margin:15px 0 0}#warning{color:#943917;margin:12px 0 0}
+footer{font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:700px){.groups{grid-template-columns:1fr;gap:12px}.inputs{grid-template-columns:repeat(2,1fr)}label:first-child{grid-column:1/-1}nav{gap:4px 13px}#calc table{font-size:13px}th,td{padding:10px}body{font-size:15px}figure table{min-width:0;font-size:.89rem}figure td:first-child{width:18%}figure td:nth-child(2){width:39%}td{overflow-wrap:anywhere}figure td,figure th{padding:10px 7px}}
+@media print{body{font-size:11pt;background:#fff}main{padding:0}nav,button,.actions{display:none}header{padding:8px}header,header p,header small,header strong{background:#fff;color:#111}h2,h3{break-after:avoid}tr,article,section{break-inside:avoid}table{font-size:10pt}pre{white-space:pre-wrap}figure{overflow:visible}figure table{min-width:0}}
+</style></head><body><main id="start">
+<header><small>个人版 &nbsp; / &nbsp; 2026.12.12 &nbsp; / &nbsp; v1.2</small>
+<h1>MiniMax H3<span>个人视频工作流与推理实验</span></h1>
+<p><strong>日常只开一个四卡 H3 实例。</strong> 创作时用 ComfyUI 调镜头，做实验时用 Python 重放同一组参数。两种用法分时复用推理服务和模型文件，结束后释放显卡。</p></header>
+<nav><a href="COMFYUI.html">使用指南</a><a href="#s1">个人使用</a><a href="#s2">分卡策略</a><a href="#s3">首片验收</a><a href="#s4">分镜工作流</a><a href="#s5">科研实验</a><a href="#calc">可选估算</a><a href="#s6">存储与隔离</a></nav>
+<article><h3>四卡选择 · 日常只启用一组</h3>
+<div class="groups"><div><strong>NUMA 0　·　B 组备用</strong>
+<div class="group"><div class="b">GPU 0<b>B0</b></div><div class="b">GPU 1<b>B2</b></div><div>GPU 2<b>留空</b></div><div class="b">GPU 3<b>B1</b></div><div class="b">GPU 4<b>B3</b></div></div></div>
+<div><strong>NUMA 1　·　A 组首选</strong>
+<div class="group"><div class="a">GPU 5<b>A0</b></div><div class="a">GPU 6<b>A2</b></div><div>GPU 7<b>留空</b></div><div class="a">GPU 8<b>A1</b></div><div class="a">GPU 9<b>A3</b></div></div></div></div>
+<p>优先使用 A 组。A0 → A1 → A2 → A3 对应 GPU 5、8、6、9。备用 B 组与 A 组共用同一个端口，按实验室资源分配二选一。</p>
+</article><h2 id="s1">01　个人使用方式</h2>
+<figure><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>操作</th>
+<th>保留的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先出一条片</td>
+<td>直接请求本机 vLLM-Omni，生成约 5 秒的带声视频</td>
+<td>MP4、实际请求、耗时和显存记录</td>
+</tr>
+<tr>
+<td>日常创作</td>
+<td>用独立环境的 ComfyUI 连接 H3，先调好一镜，再排下一个镜头</td>
+<td>工作流 JSON、各镜头原片、剪辑版</td>
+</tr>
+<tr>
+<td>比较推理方案</td>
+<td>暂停创作任务，由 Python 逐条提交固定样本，每轮改一个变量</td>
+<td>每次运行的参数、原片、指标和对照表</td>
+</tr>
+</tbody>
+</table></figure>
+<p>个人版直接使用 ComfyUI 的界面和队列。第一版省去独立 Web 前端、账户系统、任务后端和数据库。若日后需要无人值守批量出片，再给脚本增加任务清单和断点恢复。</p>
+<p><strong>现有基础。</strong> 10 张 RTX PRO 5000 72 GB，双 NUMA，系统可见内存约 1.05 TiB。独立环境 <code>envs/h3</code> 已安装 PyTorch 2.14.0+cu130、vLLM 与 vLLM-Omni 0.34.0、NCCL 2.30.7。FL2VA 与根元数据共 84 个文件、134.16 GiB，下载记录显示全部校验通过。数据盘项目根目录为 <code>/lfs1/users/chyan/ai-platform</code>。</p>
+<p><strong>四卡首片已通过验收。</strong> <a href="../../outputs/h3/first-fl2va-20261212T045051Z/courtyard-vscode.mp4">雨后庭院 · 观看版</a>使用 MP3 音轨，另存有 <a href="../../outputs/h3/first-fl2va-20261212T045051Z/courtyard.mp4">H3 原片</a> 和 <a href="../../outputs/h3/first-fl2va-20261212T045051Z/validation.json">检测结果</a>。GPU 5、8、6、9 首次启动约 78 秒，首条请求用时 355.82 秒，包含首次编译。1344×768、124 帧、24 fps、32 kHz 双声道音频，完整解码通过。<a href="COMFYUI.html">ComfyUI 使用指南</a>提供登录、生成和资源释放步骤。四卡文生视频已跑通，科研批量脚本留待后续。下载记录见 <code>logs/setup/model-download-status.json</code>，固定权重版本 <code>12253298adb81e36757eabebb81d2ba1c0cc70cc</code>。</p>
+<h2 id="s2">02　双卡与四卡按需使用</h2>
+<figure><table>
+<thead>
+<tr>
+<th>选择</th>
+<th>物理卡顺序</th>
+<th>使用方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首选 A</td>
+<td>NUMA 1，<code>5,8,6,9</code></td>
+<td><code>H3_GPU_GROUP=numa1</code>。本机节点 1 的内存带宽较高，先在这一组建立基线</td>
+</tr>
+<tr>
+<td>备选 B</td>
+<td>NUMA 0，<code>0,3,1,4</code></td>
+<td><code>H3_GPU_GROUP=numa0</code>。仅在该组获分配且空闲时替代 A。复用 8091 端口</td>
+</tr>
+<tr>
+<td>双卡</td>
+<td>NUMA 1，<code>8,9</code></td>
+<td><code>bin/h3-comfy start pair89</code>。使用已有机位图，无需额外分镜卡。切换组前等队列清空并停止个人界面</td>
+</tr>
+<tr>
+<td>其余卡</td>
+<td>不预占</td>
+<td>不给 ComfyUI 或科研脚本固定分卡。正式测量时记录同机负载，尤其是共享 PCIe 上行的相邻卡</td>
+</tr>
+</tbody>
+</table></figure>
+<p>每次只启动一组。四卡配置使用 BF16、TP2 × Ulysses2、文本编码器 TP4 和 VAE 四卡分块。双卡已实测工作流 20、21 的连续镜头和 22 的三机位短片，使用 TP2、文本编码器 TP2 按层卸载和 VAE 双卡分块。两种配置都使用 cuDNN Attention、默认 NCCL 和单请求。仅分配 GPU 8、9 时请使用 pair89 模式。长镜头首次启动前可手动预读 Ref2VA，详见 ComfyUI 使用指南。</p>
+<p><a href="https://github.com/vllm-project/vllm-omni/blob/v0.34.0/recipes/MiniMaxAI/MiniMax-H3-RTX-PRO-5000.md#target-hardware-validation">vLLM-Omni 同型号硬件测试</a>中，四卡生成 1344×768、124 帧、请求 50 步的文生视频约需 284 秒，单卡峰值显存约 67.6 GiB。该结果只供规划，实际等待时间还包括本机加载和编译。</p>
+<h2 id="s3">03　第一条样片与验收</h2>
+<ol>
+<li>按实验室的 GPU 分配情况选一组。检查显卡、节点内存、端口与数据盘。两个启动选项都使用 <code>127.0.0.1:8091</code>，切换前先关闭自己之前启动的实例。项目锁只约束本项目。</li>
+<li>只加载数据盘上的 <code>models/MiniMax-H3/FL2VA</code>。先通过本机接口验证生成，分别记录加载、首次编译和热态耗时。</li>
+<li>用 <a href="#sample">baseline.json</a> 发送庭院水滴场景。按 <code>multipart/form-data</code> 提交 <code>fields</code>，其中 <code>extra_params</code> 序列化成 JSON 字符串。每次只取一个输出。固定种子 1101、5 秒、24 fps、1344×768、Euler 50 步、视频/音频 shift 12/3。<code>quality=lossless</code> 选择参考计算路径，MP4 本身仍有编码压缩。</li>
+<li>对照 <a href="https://github.com/vllm-project/vllm-omni/blob/v0.34.0/recipes/MiniMaxAI/MiniMax-H3.md#http-api-examples">H3 接口与参数</a>验证首帧和首尾帧。图片按顺序上传，双帧参数 <code>frame_indices=[0,-1]</code>。尺寸跟随首张图。用有权使用的原始素材，先固定同一画幅。</li>
+<li><strong>首片验收。</strong> 用 ffprobe 检查分辨率、24 fps 和双声道 32 kHz 音轨，用 FFmpeg 全量解码，再播放检查水滴与声音是否同步。5 秒请求按 <code>17n+5</code> 规则预计为 124 帧，约 5.17 秒。按实际帧数剪辑。通过后再接图形界面，无需先完成大批量压测。</li>
+</ol>
+<details id="sample"><summary>基准请求 · baseline.json</summary><pre>{
+  &quot;name&quot;: &quot;fl2va-t2va-bf16-euler50-v1&quot;,
+  &quot;model_revision&quot;: &quot;12253298adb81e36757eabebb81d2ba1c0cc70cc&quot;,
+  &quot;partition&quot;: &quot;FL2VA&quot;,
+  &quot;transport&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;endpoint&quot;: &quot;http://127.0.0.1:8091/v1/videos/sync&quot;,
+    &quot;encoding&quot;: &quot;multipart/form-data&quot;,
+    &quot;json_encoded_fields&quot;: [&quot;extra_params&quot;],
+    &quot;outputs_per_request&quot;: 1
+  },
+  &quot;fields&quot;: {
+    &quot;prompt&quot;: &quot;固定机位，中景。雨后的庭院里，一颗水滴从绿色叶尖落入浅色陶碗，碗中水面荡开圆形波纹。自然光，浅景深。环境中有轻微的风声，水滴触水瞬间有一声清晰的滴答声，没有音乐。&quot;,
+    &quot;width&quot;: 1344,
+    &quot;height&quot;: 768,
+    &quot;aspect_ratio&quot;: &quot;16:9&quot;,
+    &quot;fps&quot;: 24,
+    &quot;num_inference_steps&quot;: 50,
+    &quot;flow_shift&quot;: 12,
+    &quot;quality&quot;: &quot;lossless&quot;,
+    &quot;seed&quot;: 1101,
+    &quot;extra_params&quot;: {
+      &quot;task&quot;: &quot;t2va&quot;,
+      &quot;duration&quot;: 5.0,
+      &quot;audio_flow_shift&quot;: 3.0,
+      &quot;sampler&quot;: &quot;euler&quot;
+    }
+  },
+  &quot;expected_media&quot;: {
+    &quot;container&quot;: &quot;mp4&quot;,
+    &quot;planned_frames&quot;: 124,
+    &quot;audio_sample_rate_hz&quot;: 32000,
+    &quot;audio_channels&quot;: 2,
+    &quot;require_full_decode&quot;: true
+  }
+}
+</pre><a download="baseline.json" href="data:application/json;base64,ewogICJuYW1lIjogImZsMnZhLXQydmEtYmYxNi1ldWxlcjUwLXYxIiwKICAibW9kZWxfcmV2aXNpb24iOiAiMTIyNTMyOThhZGI4MWUzNjc1N2VhYmViYjgxZDJiYTFjMGNjNzBjYyIsCiAgInBhcnRpdGlvbiI6ICJGTDJWQSIsCiAgInRyYW5zcG9ydCI6IHsKICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAiZW5kcG9pbnQiOiAiaHR0cDovLzEyNy4wLjAuMTo4MDkxL3YxL3ZpZGVvcy9zeW5jIiwKICAgICJlbmNvZGluZyI6ICJtdWx0aXBhcnQvZm9ybS1kYXRhIiwKICAgICJqc29uX2VuY29kZWRfZmllbGRzIjogWyJleHRyYV9wYXJhbXMiXSwKICAgICJvdXRwdXRzX3Blcl9yZXF1ZXN0IjogMQogIH0sCiAgImZpZWxkcyI6IHsKICAgICJwcm9tcHQiOiAi5Zu65a6a5py65L2N77yM5Lit5pmv44CC6Zuo5ZCO55qE5bqt6Zmi6YeM77yM5LiA6aKX5rC05ru05LuO57u/6Imy5Y+25bCW6JC95YWl5rWF6Imy6Zm256KX77yM56KX5Lit5rC06Z2i6I2h5byA5ZyG5b2i5rOi57q544CC6Ieq54S25YWJ77yM5rWF5pmv5rex44CC546v5aKD5Lit5pyJ6L275b6u55qE6aOO5aOw77yM5rC05ru06Kem5rC0556s6Ze05pyJ5LiA5aOw5riF5pmw55qE5ru0562U5aOw77yM5rKh5pyJ6Z+z5LmQ44CCIiwKICAgICJ3aWR0aCI6IDEzNDQsCiAgICAiaGVpZ2h0IjogNzY4LAogICAgImFzcGVjdF9yYXRpbyI6ICIxNjo5IiwKICAgICJmcHMiOiAyNCwKICAgICJudW1faW5mZXJlbmNlX3N0ZXBzIjogNTAsCiAgICAiZmxvd19zaGlmdCI6IDEyLAogICAgInF1YWxpdHkiOiAibG9zc2xlc3MiLAogICAgInNlZWQiOiAxMTAxLAogICAgImV4dHJhX3BhcmFtcyI6IHsKICAgICAgInRhc2siOiAidDJ2YSIsCiAgICAgICJkdXJhdGlvbiI6IDUuMCwKICAgICAgImF1ZGlvX2Zsb3dfc2hpZnQiOiAzLjAsCiAgICAgICJzYW1wbGVyIjogImV1bGVyIgogICAgfQogIH0sCiAgImV4cGVjdGVkX21lZGlhIjogewogICAgImNvbnRhaW5lciI6ICJtcDQiLAogICAgInBsYW5uZWRfZnJhbWVzIjogMTI0LAogICAgImF1ZGlvX3NhbXBsZV9yYXRlX2h6IjogMzIwMDAsCiAgICAiYXVkaW9fY2hhbm5lbHMiOiAyLAogICAgInJlcXVpcmVfZnVsbF9kZWNvZGUiOiB0cnVlCiAgfQp9Cg==">保存请求文件</a></details><h3>现有启动入口</h3>
+<p>下方为独立实验示例。使用 ComfyUI 时跳过此步骤，由界面按需启动 H3。单独运行前先停掉个人界面，最后一行会实际占用四张卡。现有模板会在加载前调用预检。切换到 B 组时把 <code>numa1</code> 改为 <code>numa0</code>，并确认分配对应物理卡。首片验收后已关闭本次服务。</p>
+<pre><code class="language-bash">cd /lfs1/users/chyan/ai-platform
+umask 077
+export VLLM_OMNI_SERVER_STORAGE__PATH=&quot;$PWD/tmp/omni/personal&quot;
+export CUDA_DEVICE_ORDER=PCI_BUS_ID
+H3_GPU_GROUP=numa1 H3_NCCL_PROFILE=default workspace/h3/serve_fl2va_4gpu.sh --run
+</code></pre>
+<p>Omni 的异步文件目录默认在 <code>/tmp/storage</code>，示例将它改到数据盘。模型、缓存和临时文件继续通过 <code>bin/with-platform-env</code> 管理。结束时在前台服务终端用 Ctrl+C 关闭自己的实例，用 <code>nvidia-smi</code> 确认进程已退出。</p>
+<h2 id="s4">04　个人分镜工作流</h2>
+<p><strong>创作路径</strong>　个人电脑浏览器 → SSH 隧道 → 服务器 ComfyUI → 本机 H3 → 保存原片 → FFmpeg 剪辑。</p>
+<p><strong>科研路径</strong>　Python 脚本 → 同一 H3 接口 → 视频、参数与指标。切换到实验前先让 ComfyUI 队列跑完，避免两个入口同时提交，影响计时和显存。</p>
+<figure><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>怎么做</th>
+<th>何时算完成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模板</td>
+<td>在独立的 ComfyUI 环境导入 <a href="https://github.com/vllm-project/vllm-omni/blob/v0.34.0/apps/ComfyUI-vLLM-Omni/docs/minimax-h3-t2v.md">H3 远程工作流模板</a>。指向 <code>http://127.0.0.1:8091/v1</code>，模型名与服务一致。ComfyUI 不重复加载 H3</td>
+<td>保存能重新导入的工作流 JSON，导出文件有声音</td>
+</tr>
+<tr>
+<td>分镜</td>
+<td>每镜写明主体、动作、机位、时长、环境声、对白、首尾帧。先用一个种子看构图，满意后再排多个种子</td>
+<td>能单独重做某一镜，并保留其他镜头和之前的版本</td>
+</tr>
+<tr>
+<td>存档</td>
+<td>在选定的输出根目录下按 <code>&lt;project&gt;/&lt;shot&gt;/&lt;run_id&gt;/</code> 保存原片、提示词、种子、素材摘要和工作流。剪辑版另存</td>
+<td>换参数重跑不覆盖旧片，能从成片找到原始输入</td>
+</tr>
+<tr>
+<td>剪辑</td>
+<td>按实际帧数拼接镜头，处理声音过渡、字幕和导出</td>
+<td>画面连贯，音轨完整，能回溯镜头版本</td>
+</tr>
+</tbody>
+</table></figure>
+<p><strong>首个可交付工作流</strong>用三个镜头讲一个事件。庭院全景 → 水滴落碗特写 → 水面恢复平静。第一镜文生，第二镜用指定首帧，第三镜试用上一镜末帧接续。每镜可以单独重抽。保留原始音轨与剪辑版，检查镜头间动作、光线和声音是否连贯。</p>
+<p><strong>能力边界。</strong> <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3#system-overview">MiniMax 模型卡</a>区分本地 H3-Base、托管 Context-IR 和 2K 重生成。第一版用本地分镜提示词模板，素材留在实验室。Ref2VA 四卡已验证单图、双图、无声视频与独立音频联合输入。人物一致性和口型同步尚未验证。额外的超分或托管处理单独标记。</p>
+<h2 id="s5">05　推理优化实验</h2>
+<p><strong>先回答一个问题。</strong> 同样四张卡、相同模型和相同输入，把相邻 GPU 分给不同通信操作，能否缩短单条成片的等待时间？</p>
+<p><strong>卡的顺序影响通信。</strong> 本机 <code>tp-sp</code> 排列下，A 组把序列并行的 All-to-All 放在 5/6 和 8/9 两对 PIX 近邻上。换成 <code>5,6,8,9</code> 后，近邻给了张量并行的 AllReduce。先核对各进程实际看到的 GPU UUID、PCI 地址和通信组，再比较两种顺序。遇到调度器重编号时使用分配范围内的映射。</p>
+<figure><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>对照</th>
+<th>记录与判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E0 基线</td>
+<td>默认 NCCL、BF16、Euler 50 步、<code>quality=lossless</code></td>
+<td>分开看文本编码、逐步去噪、VAE 解码和 MP4 编码。独立采集 profiler，不计入正式耗时</td>
+</tr>
+<tr>
+<td>E1 卡序与通信</td>
+<td>同一组卡，<code>5,8,6,9</code> 和 <code>5,6,8,9</code> 各测 default 与 LOC</td>
+<td>配对比较时只改变一项。核对通信路径、有效等待、峰值显存和端到端耗时</td>
+</tr>
+<tr>
+<td>E2 速度与质量</td>
+<td>单测 <code>lossless → high</code> 的 Cache-DiT 效果。恢复后比较 Euler 50 步与 20 步，再同为 20 步测 RES。FP8 单开实验</td>
+<td>相同提示词、输入和种子，记录实际前向次数、速度、画面稳定性、首尾吻合和音画同步</td>
+</tr>
+<tr>
+<td>E3 可选扩展</td>
+<td>有完整八卡时，比较单八卡生成一个镜头与两组四卡批量出片</td>
+<td>只在单条延迟或批量出片成为瓶颈后投入。记录含启动时间的整批耗时和每条合格视频的 GPU 分钟</td>
+</tr>
+</tbody>
+</table></figure>
+<p><strong>先量瓶颈。</strong> 旧 NCCL 2.27.7 下十卡 1 GiB AllReduce 用 LOC 约快 2.22 倍，近邻双卡反而有变慢记录。H3 环境是 2.30.7，消息大小和通信算子也不同。只给候选进程设 <code>NCCL_P2P_LEVEL=LOC</code>。抓路径时开 INFO 日志，正式计时恢复低日志级别。</p>
+<p><strong>小规模筛选。</strong> 各配置同形状预热 2 次，随后对相同 3 组提示词与种子进行配对测量，交替顺序。E1 共 4 × (2 + 3) = 20 条。按每条 284 秒估算约 95 分钟，即 6.3 GPU 小时，另计启动与编译。只报告逐条结果和中位数，小样本不估计可靠 P95。</p>
+<p><strong>正式评测。</strong> 筛选后再扩展至 12 个场景 × 3 个种子。包含静物、运动、运镜、对白、图像约束和声画同步。打乱文件名后做配对盲评，统计失败率和耗时差异，保留负结果。若通信优化收益小，转向去噪计算、缓存或采样实验。</p>
+<h3>八卡扩展仅供实验估算</h3>
+<p>当前 H3 有 56 个注意力头，无法直接按 TP10 均分。八卡可测 TP4 × Ulysses2。双四卡需要另设第二端口、独立缓存与临时目录，现有启动模板只适合一次运行一组。八卡对比使用同一批镜头，加载和预热另计。不要为此长期保留第二个实例。</p>
+<section id="calc">
+<h3>可选研究 · 估算不同卡数下的完成时间</h3>
+<p>初始值来自第二节同型号硬件的参考测试。双实例默认假定没有互相干扰。分别填入独占和同时运行时的热态平均秒数，结果会在本页更新。只做本地计算。</p>
+<div class="actions"><button type="button" id="text">套用文生视频参考值</button><button type="button" id="image">套用首帧参考值</button></div>
+<div class="inputs">
+<label>同规格任务数<input type="number" id="count" min="1" max="10000" step="1" value="1"></label>
+<label>四卡独占 · 秒<input type="number" id="solo" min="1" max="86400" step="any" value="284.01"></label>
+<label>并行 A 组 · 秒<input type="number" id="left" min="1" max="86400" step="any" value="284.01"></label>
+<label>并行 B 组 · 秒<input type="number" id="right" min="1" max="86400" step="any" value="284.01"></label>
+<label>单八卡 · 秒<input type="number" id="eight" min="1" max="86400" step="any" value="163.20"></label>
+</div>
+<noscript>开启 JavaScript 可调整估算参数，上方正文可直接阅读。</noscript>
+<p id="warning" role="alert" hidden>请填入 1 至 10000 之间的整数任务数，每条用时填 1 至 86400 秒。</p>
+<div id="results" aria-live="polite" hidden>
+<table><thead><tr><th>排法</th><th>稳态条/小时</th><th>整批分钟</th><th>GPU 分钟/条</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="tip"></p><p style="margin:6px 0 0">绿色行表示整批最早完成。按整批保留全部申请的卡计费，包含尾批空闲。忽略加载、排队、重试与质量淘汰，实际决策以合格成片为准。</p>
+</div></section><h2 id="s6">06　存储、隔离与回退</h2>
+<p><strong>默认使用 <code>/lfs1</code>，大批量生成优先分流到 <code>/lfs3</code>。</strong> 项目排除 <code>/lfs2</code>，也不向系统盘写入模型和生成文件。</p>
+<figure><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型、环境、代码、缓存和日志</td>
+<td>保留在 <code>/lfs1/users/chyan/ai-platform/</code></td>
+</tr>
+<tr>
+<td>日常样片与小规模实验</td>
+<td><code>/lfs1/users/chyan/ai-platform/outputs/h3/</code></td>
+</tr>
+<tr>
+<td>大批量视频、逐帧导出和大型实验产物</td>
+<td><code>/lfs3/users/chyan/ai-platform/outputs/h3/</code>，个人目录已通过读写测试</td>
+</tr>
+</tbody>
+</table></figure>
+<p>开始一批任务前，按样片体积、镜头数量、候选版本数和中间文件估算占用，检查目标盘的实际挂载和可用空间。大任务把整批产物及相关运行记录放在同一个输出根目录。若目标盘不可用，先暂停该批写入，避免误写到未挂载的路径。此规则用于后续工作流选址，当前没有启用自动迁移或删除。</p>
+<h3>环境隔离与实验记录</h3>
+<ul>
+<li>保持 <code>envs/h3</code> 和 <code>logs/setup/requirements.lock.txt</code> 为稳定参考。ComfyUI 使用独立环境。只有需要改推理代码、换依赖或编译算子时才建立 <code>envs/h3-research</code>，独立日志与编译缓存，共用只读的原始权重。</li>
+<li>个人使用仍需遵守实验室的资源分配。只在使用期间启动服务，模型和输出留在数据盘。两个服务均只监听回环地址，个人电脑仅转发 ComfyUI 端口。个人界面启用了登录验证，按需启动的 H3 使用临时密钥。</li>
+<li>科研脚本串行调用 <code>POST /v1/videos/sync</code>，逐次保存请求、依赖版本、GPU UUID 和顺序、实测参数、原片及结果。采集 <code>X-Request-Id</code>、<code>X-Inference-Time-S</code>、<code>X-Stage-Durations</code> 和 <code>X-Peak-Memory-MB</code>，另记客户端总耗时及逐卡峰值。</li>
+<li>发布研究成果前核对 <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE">H3 社区许可</a>。实验有问题时保留日志，切回稳定环境和原始 BF16 配置。</li>
+</ul>
+<p><strong>实施顺序</strong>　四卡文生、首帧、首尾帧（已完成） → Ref2VA 单图、双图、视频与独立音频（已完成） → 三镜头短片 → 四卡通信与质量对照 → 按需测试八卡。</p>
+<footer>个人方案 v1.2 · 硬件与环境快照截至 2026-12-12　<a href="#start">返回页首 ↑</a></footer></main><script>function plan(n,a,b,c,d){
+  const vals=[a,b,c,d];
+  if(!Number.isInteger(n)||n<1||n>10000||!vals.every(v=>Number.isFinite(v)&&v>=1&&v<=86400))return null;
+  let best=Infinity, split=0;
+  for(const k of [Math.floor(n*c/(b+c)),Math.ceil(n*c/(b+c))]){
+    const finish=Math.max(k*b,(n-k)*c);
+    if(finish<best){best=finish;split=k;}
+  }
+  const seconds=[a*n,best,d*n], rates=[3600/a,3600/b+3600/c,3600/d];
+  return {seconds,rates,split,breakEven:2*d};
+}
+const byId=id=>document.getElementById(id);
+function refresh(){
+  const ids=['count','solo','left','right','eight'];
+  const n=Number(byId('count').value);
+  const data=plan(...ids.map(id=>Number(byId(id).value)));
+  byId('results').hidden=!data;
+  byId('warning').hidden=!!data;
+  if(!data)return;
+  const {seconds,rates,split,breakEven}=data;
+  const label=['四卡单实例','两组四卡','单八卡'];
+  byId('rows').replaceChildren();
+  seconds.forEach((s,i)=>{
+    const tr=document.createElement('tr');
+    const cells=[label[i],rates[i].toFixed(1),(s/60).toFixed(1),((i?8:4)*s/60/n).toFixed(1)];
+    for(const v of cells){const td=document.createElement('td');td.textContent=v;tr.appendChild(td);}
+    const bar=document.createElement('i');bar.style.width=(s/Math.max(...seconds)*100)+'%';tr.cells[2].appendChild(bar);
+    if(s===Math.min(...seconds))tr.className='winner';
+    byId('rows').appendChild(tr);
+  });
+  byId('tip').textContent='双实例最短排程为 A 组 '+split+' 条、B 组 '+(n-split)+' 条。两组若等速，每条低于 '+Number(breakEven.toFixed(2))+' 秒时，双实例稳态吞吐超过单八卡。';
+}
+function choose(img){
+  const [a,b]=img?[305.72,171.62]:[284.01,163.20];
+  for(const id of ['solo','left','right'])byId(id).value=a;
+  byId('eight').value=b;refresh();
+}
+byId('calc').addEventListener('input',refresh);
+byId('text').onclick=()=>choose(false);
+byId('image').onclick=()=>choose(true);
+refresh();</script></body></html>

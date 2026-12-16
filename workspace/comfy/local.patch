@@ -1,0 +1,1006 @@
+--- a/default_workflow.json
++++ b/default_workflow.json
+@@ -1,406 +1,333 @@
+ {
+-  "last_node_id": 71,
+-  "last_link_id": 82,
++  "last_node_id": 4,
++  "last_link_id": 3,
+   "nodes": [
+     {
+-      "id": 9,
+-      "type": "SaveImage",
+-      "pos": [1279.9999726783708, 319.9999392082668],
+-      "size": [300, 420],
+-      "flags": {},
+-      "order": 9,
+-      "mode": 0,
+-      "inputs": [
+-        {
+-          "name": "images",
+-          "type": "IMAGE",
+-          "link": 80
+-        }
+-      ],
+-      "outputs": [],
+-      "properties": {
+-        "Node name for S&R": "SaveImage",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.64",
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
+-      },
+-      "widgets_values": ["ComfyUI"]
+-    },
+-    {
+-      "id": 62,
+-      "type": "CLIPLoader",
+-      "pos": [-239.9999987113997, 420.0000536491848],
+-      "size": [340, 169.3125],
++      "id": 1,
++      "type": "VLLMOmniDiffusionSampling",
++      "pos": [
++        0,
++        0
++      ],
++      "size": [
++        308,
++        265
++      ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "inputs": [],
+       "outputs": [
+         {
+-          "name": "CLIP",
+-          "type": "CLIP",
+-          "links": [79, 81]
++          "name": "diffusion sampling params",
++          "type": "SAMPLING_PARAMS",
++          "links": [
++            1
++          ],
++          "slot_index": 0
+         }
+       ],
+       "properties": {
+-        "Node name for S&R": "CLIPLoader",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.73",
+-        "models": [
+-          {
+-            "name": "qwen_3_4b.safetensors",
+-            "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+-            "directory": "text_encoders"
+-          }
+-        ],
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
++        "Node name for S&R": "VLLMOmniDiffusionSampling"
+       },
+-      "widgets_values": ["qwen_3_4b.safetensors", "lumina2", "default"]
++      "widgets_values": [
++        1,
++        50,
++        1.0,
++        1.0,
++        false,
++        false,
++        1209,
++        "fixed"
++      ],
++      "title": "采样步数与种子"
+     },
+     {
+-      "id": 63,
+-      "type": "VAELoader",
+-      "pos": [659.9998200904802, 699.9998629143215],
+-      "size": [320, 106.65625],
++      "id": 2,
++      "type": "VLLMOmniMiniMaxH3Params",
++      "pos": [
++        0,
++        340
++      ],
++      "size": [
++        308,
++        263
++      ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "inputs": [],
+       "outputs": [
+         {
+-          "name": "VAE",
+-          "type": "VAE",
+-          "links": [74]
++          "name": "MiniMax-H3 video params",
++          "type": "VIDEO_PARAMS",
++          "links": [
++            2
++          ],
++          "slot_index": 0
+         }
+       ],
+       "properties": {
+-        "Node name for S&R": "VAELoader",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.73",
+-        "models": [
+-          {
+-            "name": "ae.safetensors",
+-            "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors",
+-            "directory": "vae"
+-          }
+-        ],
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
++        "Node name for S&R": "VLLMOmniMiniMaxH3Params"
+       },
+-      "widgets_values": ["ae.safetensors"]
++      "widgets_values": [
++        3.0,
++        12.0,
++        "native",
++        false,
++        "full",
++        311,
++        39,
++        0.0
++      ],
++      "title": "原生声音与画面参数"
+     },
+     {
+-      "id": 65,
+-      "type": "VAEDecode",
+-      "pos": [1019.9998200904802, 319.9999392082668],
+-      "size": [225, 96],
+-      "flags": {},
+-      "order": 8,
+-      "mode": 0,
+-      "inputs": [
+-        {
+-          "name": "samples",
+-          "type": "LATENT",
+-          "link": 73
+-        },
+-        {
+-          "name": "vae",
+-          "type": "VAE",
+-          "link": 74
+-        }
+-      ],
+-      "outputs": [
+-        {
+-          "name": "IMAGE",
+-          "type": "IMAGE",
+-          "slot_index": 0,
+-          "links": [80]
+-        }
+-      ],
+-      "properties": {
+-        "Node name for S&R": "VAEDecode",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.64",
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
+-      },
+-      "widgets_values": []
+-    },
+-    {
+-      "id": 66,
+-      "type": "UNETLoader",
+-      "pos": [-239.9999987113997, 110.00000596546897],
+-      "size": [380, 134.65625],
++      "id": 3,
++      "type": "VLLMOmniGenerateVideo",
++      "pos": [
++        370,
++        0
++      ],
++      "size": [
++        440,
++        633
++      ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+-      "inputs": [],
++      "inputs": [
++        {
++          "localized_name": "frame",
++          "name": "frame",
++          "shape": 7,
++          "type": "IMAGE",
++          "link": null
++        },
++        {
++          "localized_name": "first_frame",
++          "name": "first_frame",
++          "shape": 7,
++          "type": "IMAGE",
++          "link": null
++        },
++        {
++          "localized_name": "last_frame",
++          "name": "last_frame",
++          "shape": 7,
++          "type": "IMAGE",
++          "link": null
++        },
++        {
++          "localized_name": "references",
++          "name": "references",
++          "shape": 7,
++          "type": "VIDEO_REFERENCES",
++          "link": null
++        },
++        {
++          "localized_name": "sampling_params",
++          "name": "sampling_params",
++          "shape": 7,
++          "type": "SAMPLING_PARAMS",
++          "link": 1
++        },
++        {
++          "localized_name": "lora",
++          "name": "lora",
++          "shape": 7,
++          "type": "REMOTE_LORA",
++          "link": null
++        },
++        {
++          "localized_name": "model_params",
++          "name": "model_params",
++          "shape": 7,
++          "type": "VIDEO_PARAMS",
++          "link": 2
++        },
++        {
++          "localized_name": "fast_h3",
++          "name": "fast_h3",
++          "shape": 7,
++          "type": "FASTH3_DEPLOYMENT",
++          "link": null
++        },
++        {
++          "name": "latent_edit",
++          "type": "LATENT_MASK_EDITING",
++          "link": null,
++          "shape": 7
++        },
++        {
++          "name": "timeline_guides",
++          "type": "H3_TIMELINE_GUIDES",
++          "link": null,
++          "shape": 7
++        },
++        {
++          "localized_name": "url",
++          "name": "url",
++          "type": "STRING",
++          "widget": {
++            "name": "url"
++          },
++          "link": null
++        },
++        {
++          "localized_name": "model",
++          "name": "model",
++          "type": "STRING",
++          "widget": {
++            "name": "model"
++          },
++          "link": null
++        },
++        {
++          "localized_name": "prompt",
++          "name": "prompt",
++          "type": "STRING",
++          "widget": {
++            "name": "prompt"
++          },
++          "link": null
++        },
++        {
++          "localized_name": "negative_prompt",
++          "name": "negative_prompt",
++          "type": "STRING",
++          "widget": {
++            "name": "negative_prompt"
++          },
++          "link": null
++        },
++        {
++          "localized_name": "width",
++          "name": "width",
++          "type": "INT",
++          "widget": {
++            "name": "width"
++          },
++          "link": null
++        },
++        {
++          "localized_name": "height",
++          "name": "height",
++          "type": "INT",
++          "widget": {
++            "name": "height"
++          },
++          "link": null
++        },
++        {
++          "localized_name": "fps",
++          "name": "fps",
++          "type": "INT",
++          "widget": {
++            "name": "fps"
++          },
++          "link": null
++        },
++        {
++          "localized_name": "duration",
++          "name": "duration",
++          "type": "FLOAT",
++          "widget": {
++            "name": "duration"
++          },
++          "link": null
++        }
++      ],
+       "outputs": [
+         {
+-          "name": "MODEL",
+-          "type": "MODEL",
+-          "links": [72]
++          "localized_name": "video",
++          "name": "video",
++          "type": "VIDEO",
++          "links": [
++            3
++          ]
+         }
+       ],
+       "properties": {
+-        "Node name for S&R": "UNETLoader",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.73",
+-        "models": [
+-          {
+-            "name": "z_image_turbo_bf16.safetensors",
+-            "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors",
+-            "directory": "diffusion_models"
+-          }
+-        ],
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
++        "Node name for S&R": "VLLMOmniGenerateVideo"
+       },
+-      "widgets_values": ["z_image_turbo_bf16.safetensors", "default"]
++      "widgets_values": [
++        "http://127.0.0.1:8091/v1",
++        "/lfs1/users/chyan/ai-platform/models/MiniMax-H3/FL2VA",
++        "微距特写，木质窗檐下垂着一枚透明的玻璃风铃，蓝色纸签被夏日微风吹动，玻璃铃舌轻碰铃壁，发出两声清亮的叮铃声，远处有轻微蝉鸣。背景是虚化的绿叶，阳光透过树叶形成金色光斑，固定镜头，写实自然光，无音乐、无人声。",
++        "",
++        1344,
++        768,
++        24,
++        5.0
++      ],
++      "title": "01 H3 文生视频"
+     },
+     {
+-      "id": 67,
+-      "type": "CLIPTextEncode",
+-      "pos": [170.00001082534345, 290.0000536491848],
+-      "size": [410, 160],
++      "type": "H3SaveClip",
+       "flags": {},
+-      "order": 4,
+       "mode": 0,
+       "inputs": [
+         {
+-          "name": "clip",
+-          "type": "CLIP",
+-          "link": 79
+-        }
+-      ],
+-      "outputs": [
+-        {
+-          "name": "CONDITIONING",
+-          "type": "CONDITIONING",
+-          "links": [76]
+-        }
+-      ],
++          "name": "video",
++          "type": "VIDEO",
++          "link": 3
++        }
++      ],
++      "outputs": [],
+       "properties": {
+-        "Node name for S&R": "CLIPTextEncode",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.73",
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
++        "Node name for S&R": "H3SaveClip"
+       },
+-      "widgets_values": [
+-        "anime RPG game style, cute anime girl with gigantic fennec ears and a big fluffy fox tail with long wavy blonde hair and large blue eyes blonde colored eyelashes wearing a pink sweater a large oversized gold trimmed black winter coat and a long blue maxi skirt and a red scarf, she is sitting beside a campfire in the wilderness at night playing guitar with a milky way galaxy sky"
+-      ]
+-    },
+-    {
+-      "id": 68,
+-      "type": "EmptySD3LatentImage",
+-      "pos": [310.0000489723161, 700.0000155022121],
+-      "size": [260, 168],
+-      "flags": {},
++      "id": 4,
++      "title": "成片 · 原片与有声预览",
++      "pos": [
++        880,
++        0
++      ],
++      "size": [
++        440,
++        338
++      ],
+       "order": 3,
+-      "mode": 0,
+-      "inputs": [],
+-      "outputs": [
+-        {
+-          "name": "LATENT",
+-          "type": "LATENT",
+-          "slot_index": 0,
+-          "links": [78]
+-        }
+-      ],
+-      "properties": {
+-        "Node name for S&R": "EmptySD3LatentImage",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.64",
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
+-      },
+-      "widgets_values": [1024, 1024, 1]
+-    },
+-    {
+-      "id": 69,
+-      "type": "ModelSamplingAuraFlow",
+-      "pos": [220.00001082534345, 110.00000596546897],
+-      "size": [310, 104],
+-      "flags": {},
+-      "order": 6,
+-      "mode": 0,
+-      "inputs": [
+-        {
+-          "name": "model",
+-          "type": "MODEL",
+-          "link": 72
+-        }
+-      ],
+-      "outputs": [
+-        {
+-          "name": "MODEL",
+-          "type": "MODEL",
+-          "slot_index": 0,
+-          "links": [75]
+-        }
+-      ],
+-      "properties": {
+-        "Node name for S&R": "ModelSamplingAuraFlow",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.64",
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
+-      },
+-      "widgets_values": [3]
+-    },
+-    {
+-      "id": 70,
+-      "type": "KSampler",
+-      "pos": [659.9998200904802, 319.9999392082668],
+-      "size": [315, 341.3125],
+-      "flags": {},
+-      "order": 7,
+-      "mode": 0,
+-      "inputs": [
+-        {
+-          "name": "model",
+-          "type": "MODEL",
+-          "link": 75
+-        },
+-        {
+-          "name": "positive",
+-          "type": "CONDITIONING",
+-          "link": 76
+-        },
+-        {
+-          "name": "negative",
+-          "type": "CONDITIONING",
+-          "link": 82
+-        },
+-        {
+-          "name": "latent_image",
+-          "type": "LATENT",
+-          "link": 78
+-        }
+-      ],
+-      "outputs": [
+-        {
+-          "name": "LATENT",
+-          "type": "LATENT",
+-          "slot_index": 0,
+-          "links": [73]
+-        }
+-      ],
+-      "properties": {
+-        "Node name for S&R": "KSampler",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.64",
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
+-      },
+-      "widgets_values": [42, "fixed", 8, 1, "res_multistep", "simple", 1]
+-    },
+-    {
+-      "id": 71,
+-      "type": "CLIPTextEncode",
+-      "pos": [170.00001082534345, 520.0000536491848],
+-      "size": [405.46875, 140],
+-      "flags": {},
+-      "order": 5,
+-      "mode": 0,
+-      "inputs": [
+-        {
+-          "name": "clip",
+-          "type": "CLIP",
+-          "link": 81
+-        }
+-      ],
+-      "outputs": [
+-        {
+-          "name": "CONDITIONING",
+-          "type": "CONDITIONING",
+-          "links": [82]
+-        }
+-      ],
+-      "properties": {
+-        "Node name for S&R": "CLIPTextEncode",
+-        "cnr_id": "comfy-core",
+-        "ver": "0.3.73",
+-        "enableTabs": false,
+-        "tabWidth": 65,
+-        "tabXOffset": 10,
+-        "hasSecondTab": false,
+-        "secondTabText": "Send Back",
+-        "secondTabOffset": 80,
+-        "secondTabWidth": 65
+-      },
+-      "widgets_values": [
+-        "low quality, bad anatomy, extra digits, missing digits, extra limbs, missing limbs"
+-      ]
++      "widgets_values": []
+     }
+   ],
+   "links": [
+-    [72, 66, 0, 69, 0, "MODEL"],
+-    [73, 70, 0, 65, 0, "LATENT"],
+-    [74, 63, 0, 65, 1, "VAE"],
+-    [75, 69, 0, 70, 0, "MODEL"],
+-    [76, 67, 0, 70, 1, "CONDITIONING"],
+-    [78, 68, 0, 70, 3, "LATENT"],
+-    [79, 62, 0, 67, 0, "CLIP"],
+-    [80, 65, 0, 9, 0, "IMAGE"],
+-    [81, 62, 0, 71, 0, "CLIP"],
+-    [82, 71, 0, 70, 2, "CONDITIONING"]
++    [
++      1,
++      1,
++      0,
++      3,
++      4,
++      "SAMPLING_PARAMS"
++    ],
++    [
++      2,
++      2,
++      0,
++      3,
++      6,
++      "VIDEO_PARAMS"
++    ],
++    [
++      3,
++      3,
++      0,
++      4,
++      0,
++      "VIDEO"
++    ]
+   ],
+   "groups": [],
+   "config": {},
+   "extra": {
+     "ds": {
+-      "scale": 0.9,
+-      "offset": [416, 110]
++      "scale": 0.78,
++      "offset": [
++        112,
++        174
++      ]
+     }
+   },
+   "version": 0.4
+-}
++}
+\ No newline at end of file
+--- a/server.py
++++ b/server.py
+@@ -293,6 +293,8 @@
+             middlewares.append(comfyui_manager.create_middleware())
+ 
+         max_upload_size = round(args.max_upload_size * 1024 * 1024)
++        from h3_local import personal_access
++        middlewares.insert(0, personal_access)
+         self.app = web.Application(client_max_size=max_upload_size, middlewares=middlewares)
+         self.sockets = dict()
+         self.sockets_metadata = dict()
+--- a/custom_nodes/ComfyUI-vLLM-Omni/comfyui_vllm_omni/routes.py
++++ b/custom_nodes/ComfyUI-vLLM-Omni/comfyui_vllm_omni/routes.py
+@@ -24,14 +24,10 @@
+ 
+ async def fetch_served_models(base_url: str) -> list[str]:
+     """GET ``{base_url}/models`` and return the served model ids."""
+-    url = base_url.rstrip("/") + "/models"
+-    async with aiohttp.ClientSession(timeout=_TIMEOUT) as session, session.get(url) as response:
+-        if not response.ok:
+-            raise RuntimeError(f"GET {url} -> {response.status}: {await response.text()}")
+-        data = await response.json(content_type=None)
+-    if not isinstance(data, dict) or not isinstance(data.get("data"), list):
+-        raise RuntimeError(f"malformed model list payload: {data}")
+-    return [str(model["id"]) for model in data["data"]]
++    # The local service starts on demand. Listing models must not allocate GPUs.
++    import h3_local
++    h3_local.auth_headers(base_url)
++    return [h3_local.MODEL]
+ 
+ 
+ async def models_proxy_response(base_url: str) -> tuple[int, dict]:
+--- a/custom_nodes/ComfyUI-vLLM-Omni/comfyui_vllm_omni/utils/api_client.py
++++ b/custom_nodes/ComfyUI-vLLM-Omni/comfyui_vllm_omni/utils/api_client.py
+@@ -15,6 +15,7 @@
+ from typing import Any
+ 
+ import aiohttp
++import h3_local
+ import av.error
+ import torch
+ from comfy_api.input import AudioInput, VideoInput
+@@ -199,7 +200,8 @@
+         poll_interval: float = 5.0,
+         max_poll_duration: float = 60 * 30,
+     ):
+-        self.base_url = base_url
++        h3_local.auth_headers(base_url)
++        self.base_url = base_url.rstrip("/")
+         self.timeout = aiohttp.ClientTimeout(total=timeout)
+         self.poll_interval = poll_interval
+         self.max_poll_duration = max_poll_duration
+@@ -234,7 +236,7 @@
+         logger.debug("img gen payload: %s", payload)
+ 
+         url = self.base_url + "/images/generations"
+-        async with aiohttp.ClientSession(timeout=self.timeout) as session:
++        async with aiohttp.ClientSession(timeout=self.timeout, headers=h3_local.auth_headers(self.base_url)) as session:
+             try:
+                 async with session.post(
+                     url,
+@@ -317,7 +319,7 @@
+             )
+ 
+         url = self.base_url + "/images/edits"
+-        async with aiohttp.ClientSession(timeout=self.timeout) as session:
++        async with aiohttp.ClientSession(timeout=self.timeout, headers=h3_local.auth_headers(self.base_url)) as session:
+             try:
+                 async with session.post(url, data=form) as response:
+                     if not response.ok:
+@@ -385,6 +387,7 @@
+ 
+         return torch.stack(image_tensors, dim=0)
+ 
++    @h3_local.managed
+     async def generate_video(
+         self,
+         *,
+@@ -618,7 +621,10 @@
+             if extra_params:
+                 form.add_field("extra_params", json.dumps(extra_params, ensure_ascii=False))
+ 
+-        return bytes_to_video(await self._submit_video_job(form))
++        payload = await self._submit_video_job(form)
++        video = bytes_to_video(payload)
++        video.h3_native_mp4 = payload
++        return video
+ 
+     async def restore_video(
+         self,
+@@ -660,7 +666,7 @@
+         return bytes_to_restored_video(await self._submit_video_job(form), frame_rate)
+ 
+     async def _submit_video_job(self, form: aiohttp.FormData) -> bytes:
+-        async with aiohttp.ClientSession(timeout=self.timeout) as session:
++        async with aiohttp.ClientSession(timeout=self.timeout, headers=h3_local.auth_headers(self.base_url)) as session:
+             # Start the video generation job
+             url = f"{self.base_url}/videos"
+             try:
+@@ -782,7 +788,7 @@
+         logger.debug("Omni TTS payload: %s", pretty_printer.pformat(payload))
+ 
+         url = self.base_url + "/audio/speech"
+-        async with aiohttp.ClientSession(timeout=self.timeout) as session:
++        async with aiohttp.ClientSession(timeout=self.timeout, headers=h3_local.auth_headers(self.base_url)) as session:
+             try:
+                 async with session.post(
+                     url,
+@@ -817,7 +823,7 @@
+         await self._check_model_exist(model)
+ 
+         url = self.base_url + "/chat/completions"
+-        async with aiohttp.ClientSession(timeout=self.timeout) as session:
++        async with aiohttp.ClientSession(timeout=self.timeout, headers=h3_local.auth_headers(self.base_url)) as session:
+             try:
+                 async with session.post(
+                     url,
+@@ -850,7 +856,7 @@
+ 
+     async def _check_model_exist(self, model: str):
+         url = self.base_url + "/models"
+-        async with aiohttp.ClientSession(timeout=self.timeout) as session:
++        async with aiohttp.ClientSession(timeout=self.timeout, headers=h3_local.auth_headers(self.base_url)) as session:
+             try:
+                 async with session.get(
+                     url,
+--- a/custom_nodes/ComfyUI-vLLM-Omni/web/main.js
++++ b/custom_nodes/ComfyUI-vLLM-Omni/web/main.js
+@@ -76,15 +76,7 @@
+             this.debounceTimer = setTimeout(() => this.refreshModels(), URL_CHANGE_DEBOUNCE_MS);
+         };
+ 
+-        const refreshButton = this.node.addWidget("button", "↻ refresh models", null, () => this.refreshModels());
+-        refreshButton.serialize = false;
+-        // addWidget appends; move the button right after the model widget.
+-        const widgets = this.node.widgets;
+-        widgets.splice(widgets.indexOf(this.modelWidget) + 1, 0, widgets.pop());
+-        this.node.setSize([this.node.size[0], Math.max(this.node.size[1], this.node.computeSize()[1])]);
+-
+-        // Defer past onConfigure so a value restored from a saved workflow is
+-        // the one merged into the fetched list.
++        // The local deployment has one fixed model, no refresh widget.
+         setTimeout(() => this.refreshModels(), 0);
+     }
+ 
+--- /dev/null
++++ b/h3_local.py
+@@ -0,0 +1,121 @@
++"""Local-only bridge for this user's ComfyUI. No credentials in workflows."""
++import asyncio
++import atexit
++import base64
++import functools
++import logging
++import os
++from pathlib import Path
++import secrets
++import signal
++import socket
++import subprocess
++import threading
++import time
++import urllib.request
++import json
++from aiohttp import web
++
++ROOT = Path(__file__).resolve().parents[3]
++BASE = "http://127.0.0.1:8091/v1"
++MODEL = str(ROOT / "models/MiniMax-H3/FL2VA")
++PASSWORD = (ROOT / "workspace/comfy/private/password").read_text().strip()
++if len(PASSWORD) < 20:
++    raise RuntimeError("Missing ComfyUI password")
++AUTH = "Basic " + base64.b64encode(("chyan:" + PASSWORD).encode()).decode()
++KEY = secrets.token_hex(32)
++IDLE_SECONDS = 600
++LOG = ROOT / "logs/comfy/h3.log"
++guard = threading.RLock()
++child = None
++active = 0
++last_used = 0.0
++
++@web.middleware
++async def personal_access(request, handler):
++    if not secrets.compare_digest(request.headers.get("Authorization","").encode(), AUTH.encode()):
++        return web.Response(status=401, headers={"WWW-Authenticate": 'Basic realm="Personal ComfyUI"'})
++    return await handler(request)
++
++def auth_headers(url):
++    if url.rstrip("/") != BASE:
++        raise ValueError("此工作流只连接本机 H3，请使用 " + BASE)
++    return {"Authorization": "Bearer " + KEY}
++
++def _stop():
++    global child
++    with guard:
++        if child is not None and child.poll() is None:
++            logging.info("Releasing the ComfyUI H3 backend, PID %d", child.pid)
++            child.send_signal(signal.SIGINT)
++            try:
++                child.wait(timeout=60)
++            except subprocess.TimeoutExpired:
++                child.terminate()
++                child.wait(timeout=30)
++        child = None
++
++def _watch():
++    while True:
++        time.sleep(10)
++        with guard:
++            if child is not None and not active and time.monotonic() - last_used >= IDLE_SECONDS:
++                _stop()
++
++def _start():
++    global child
++    with guard:
++        if child is None or child.poll() is not None:
++            with socket.socket() as sock:
++                if sock.connect_ex(("127.0.0.1",8091)) == 0:
++                    raise RuntimeError("端口 8091 已被占用。未连接或关闭其他服务。")
++            env = os.environ.copy()
++            for name in ("AI_PLATFORM_ROOT","CUDA_VISIBLE_DEVICES","PYTHONPATH","VIRTUAL_ENV",
++                         "OMP_NUM_THREADS","CUDA_HOME","LD_LIBRARY_PATH","TORCH_HOME"):
++                env.pop(name,None)
++            env.update(CUDA_DEVICE_ORDER="PCI_BUS_ID", H3_NCCL_PROFILE="default",
++                       HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", VLLM_NO_USAGE_STATS="1",
++                       VLLM_API_KEY=KEY, VLLM_OMNI_SERVER_STORAGE__PATH=str(ROOT/"tmp/comfy/omni"))
++            with LOG.open("a") as log:
++                print(time.strftime("%F %T"),"H3 startup",env.get("H3_GPU_GROUP","numa1"),file=log,flush=True)
++                child = subprocess.Popen([ROOT/"workspace/h3/serve_fl2va_4gpu.sh","--run"],
++                    stdout=log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,
++                    env=env,cwd=ROOT,start_new_session=True)
++        proc=child
++    op=urllib.request.build_opener(urllib.request.ProxyHandler({}))
++    for i in range(360):
++        if proc.poll() is not None:
++            raise RuntimeError("四卡 H3 未能启动，请检查 GPU 占用和预检日志 " + str(LOG))
++        try:
++            req=urllib.request.Request(BASE+"/models",headers=auth_headers(BASE))
++            with op.open(req,timeout=3) as r:
++                models=json.load(r)["data"]
++            if not any(m["id"]==MODEL for m in models):
++                raise RuntimeError(f"Unexpected H3 model list: {models}")
++            logging.info("H3 FL2VA is ready")
++            return
++        except OSError:
++            time.sleep(2)
++    _stop()
++    raise TimeoutError("H3 startup timeout. See "+str(LOG))
++
++def managed(func):
++    @functools.wraps(func)
++    async def generate(self,*args,**kwargs):
++        global active,last_used
++        auth_headers(self.base_url)
++        if kwargs.get("model")!=MODEL:
++            raise ValueError("请选择本机 MiniMax-H3/FL2VA")
++        with guard:
++            active+=1
++        try:
++            await asyncio.to_thread(_start)
++            return await func(self,*args,**kwargs)
++        finally:
++            with guard:
++                active-=1
++                last_used=time.monotonic()
++    return generate
++
++atexit.register(_stop)
++threading.Thread(target=_watch,daemon=True,name="h3-idle").start()
+--- /dev/null
++++ b/custom_nodes/h3_save/__init__.py
+@@ -0,0 +1,47 @@
++"""Keep the native H3 response, plus a VS Code preview and a replayable prompt."""
++import datetime
++import json
++import os
++from pathlib import Path
++import subprocess
++import uuid
++
++import folder_paths
++from h3_local import ROOT
++
++
++class SaveH3:
++    @classmethod
++    def INPUT_TYPES(cls):
++        return {"required":{"video":("VIDEO",)},
++                "hidden":{"prompt":"PROMPT","extra_pnginfo":"EXTRA_PNGINFO"}}
++
++    RETURN_TYPES=()
++    OUTPUT_NODE=True
++    FUNCTION="save"
++    CATEGORY="vLLM-Omni"
++
++    def save(self, video, prompt=None, extra_pnginfo=None):
++        root=Path(folder_paths.get_output_directory()).resolve()
++        if root.stat().st_dev==os.stat('/').st_dev:
++            raise RuntimeError("H3 output must be on a data disk.")
++        name=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+uuid.uuid4().hex[:8]
++        folder=root/name
++        folder.mkdir(mode=0o700)
++        original=folder/'h3.mp4'
++        preview=folder/'h3-vscode.mp4'
++        if hasattr(video,"h3_native_mp4"):
++            original.write_bytes(video.h3_native_mp4)
++        else:
++            video.save_to(str(original))
++        metadata={"prompt":prompt,"extra_data":{"extra_pnginfo":extra_pnginfo or {}}}
++        (folder/"api.json").write_text(json.dumps(metadata,ensure_ascii=False,indent=2))
++        if (extra_pnginfo or {}).get('workflow'):
++            (folder/"workflow.json").write_text(json.dumps(extra_pnginfo["workflow"],ensure_ascii=False,indent=2))
++        subprocess.run([ROOT/"bin/ffmpeg","-nostdin","-n","-v","error","-xerror","-i",original,
++                        "-map","0:v:0","-map","0:a:0","-c:v","copy","-af","loudnorm=I=-18:TP=-2:LRA=7,aresample=48000",
++                        "-c:a","libmp3lame","-b:a","192k","-movflags","+faststart",preview],check=True)
++        return {"ui":{"images":[{"filename":preview.name,"subfolder":name,"type":"output"}],"animated":[True]}}
++
++NODE_CLASS_MAPPINGS={"H3SaveClip":SaveH3}
++NODE_DISPLAY_NAME_MAPPINGS={"H3SaveClip":"保存 H3 原片和有声预览"}

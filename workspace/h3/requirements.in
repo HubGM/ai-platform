@@ -1,0 +1,6 @@
+vllm==0.34.0
+vllm-omni==0.34.0
+nvidia-cuda-nvcc==13.0.88
+nvidia-cuda-crt==13.0.88
+nvidia-nvvm==13.0.88
+nvidia-nvjitlink==13.0.88

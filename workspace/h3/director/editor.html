@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>H3 · 分镜编辑台</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101719;--paper:#182225;--line:#304044;--mint:#a1eed0;--dim:#abbdbf;--ink:#f1f4ed;--sun:#ffbe7d}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft Yahei",sans-serif}
+main,nav{width:min(1420px,94%);margin:auto}
+nav,header,.controls,.bar,aside{display:flex;align-items:center;gap:14px}
+header{position:sticky;top:0;z-index:1;background:#101719f7;border-bottom:1px solid var(--line)}
+nav{min-height:76px;justify-content:space-between;padding:10px 0}
+.logo{font:600 20px system-ui;letter-spacing:.04em}
+em{font:700 17px monospace;color:#102420;background:var(--mint);padding:6px 8px;border-radius:7px;margin-right:10px}
+button,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#10191c}
+button,select{padding:8px 14px;cursor:pointer}
+button:hover,select:hover,textarea:focus{border-color:var(--mint)}
+button.primary{background:var(--mint);color:#10221f;font-weight:700}
+button.primary:hover{background:#c4ffe7}
+.small,small{font-size:13px;color:var(--dim)}
+.intro{padding:26px 0 10px;display:flex;justify-content:space-between;align-items:start;gap:28px}
+h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:.04em}h2{font-size:18px}
+#story{white-space:pre-line;color:#c3d1d0;margin-top:8px;max-width:920px}
+header .small{margin-left:12px}
+aside{border:1px solid var(--line);border-radius:12px;min-width:255px;padding:14px;flex-direction:column;align-items:start;gap:4px;background:var(--paper)}
+#stats{color:var(--mint);font-weight:600}
+.bar{margin:24px 0 12px;gap:12px}.bar:after{content:"";height:1px;flex:1;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+article{overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+figure{margin:0;position:relative}img{width:100%;display:block;aspect-ratio:7/4}
+figcaption{position:absolute;bottom:10px;left:12px;font:600 13px ui-monospace,monospace;font-variant-numeric:tabular-nums;background:#0b1012dc;padding:5px 9px;border-radius:5px}
+label,details{display:block;padding:12px 14px 0;font-size:13px;color:var(--dim)}summary{cursor:pointer}
+textarea{margin-top:7px;width:100%;padding:9px 11px;resize:vertical;display:block;color:var(--ink);font-size:15px;line-height:1.65;min-height:94px}details textarea{min-height:150px;font-size:14px}
+article.changed{border-color:var(--sun)}
+footer{margin:12px 14px;display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:13px}footer button{padding:3px 10px}
+.changed footer span{color:var(--sun)}
+#notice{margin-top:15px;color:var(--mint)}#notice.err{color:var(--sun)}
+.bottom{padding:20px 0 40px}
+@media(max-width:950px){.intro{display:block}aside{margin-top:16px}header .small{display:none}.grid{gap:8px}nav,.controls{gap:8px}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}nav{align-items:stretch;flex-direction:column}.controls{justify-content:space-between}.logo{font-size:17px}h1{font-size:24px}button,select{font-size:14px;padding:7px 10px}}
+</style>
+<header><nav><div class="logo"><em>H3</em>分镜编辑台<span class="small">离线 · 仅本地编辑</span></div>
+<div class="controls"><select id="which" aria-label="导出范围"><option value="0">全部场次</option></select><button id="restore">全部还原</button><button id="save" class="primary">导出工作流 ↓</button></div></nav></header>
+<main>
+<div class="intro"><div><h1 id="title"></h1><p id="story"></p></div>
+<aside><div id="stats"></div><small id="status"></small><small id="id"></small></aside></div>
+<div id="notice" role="status">改动作与声音可复用分镜。改首帧会重画该场三幅图。导出后把 JSON 拖入 ComfyUI 运行。</div>
+<div id="boards"></div>
+<p class="bottom small">预览图来自原始分镜。编辑不会自动保存，也不会启动推理。导出的 JSON 依赖这台服务器上的角色图片和 H3 节点。</p>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), d=JSON.parse($('data').textContent), rows=[];
+function add(tag,parent,text=''){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+const pad=n=>String(n).padStart(2,'0'),time=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+$('title').textContent=d.name+' · '+d.count+' 场故事';
+$('story').textContent=d.story;
+$('stats').textContent=d.count*3+' 个镜头  /  '+d.count*15+' 秒  /  24 fps';
+$('id').textContent=d.folder;
+function say(s,err=false){$('notice').className=err?'err':'';$('notice').textContent=s}
+function refresh(){
+ let total=0;
+ for(const r of rows){
+  let a=r.a.value!==r.action,b=r.b.value!==r.image;
+  r.card.classList.toggle('changed',a||b);r.tag.textContent=b?'将重画本场分镜':a?'将更新此镜动作':'原始镜头';
+  if(a||b)total++;
+ }
+ $('status').textContent=total?'已修改 '+total+' 个镜头，请导出保存':'当前为原始分镜';
+}
+for(let s=0;s<d.count;s++){
+ let choice=add('option',$('which'),'仅第 '+(s+1)+' 场');choice.value=s+1;
+ let band=add('div',$('boards'));band.className='bar';add('h2',band,'第 '+(s+1)+' 场');add('small',band,time(15*s)+' – '+time(15*s+15));
+ let grid=add('div',$('boards'));grid.className='grid';
+ for(let j=0;j<3;j++){
+  let i=3*s+j,card=add('article',grid),figure=add('figure',card),img=add('img',figure);
+  img.src=d.frames[i];img.alt='镜头 '+(i+1);
+  add('figcaption',figure,pad(i+1)+'　'+time(i*5)+' – '+time(i*5+5));
+  let a=add('textarea',add('label',card,'动作与声音'));a.value=d.actions[i];a.setAttribute('aria-label','动作 '+(i+1));
+  let detail=add('details',card);add('summary',detail,'编辑首帧画面');
+  let b=add('textarea',detail);b.value=d.images[i];b.setAttribute('aria-label','首帧 '+(i+1));
+  let bar=add('footer',card),tag=add('span',bar),reset=add('button',bar,'还原');
+  reset.onclick=()=>{a.value=d.actions[i];b.value=d.images[i];refresh()};
+  a.oninput=b.oninput=refresh;
+  rows.push({card,a,b,tag,image:b.value,action:a.value,reset});
+ }
+}
+refresh();
+$('restore').onclick=()=>{if(rows.some(r=>r.a.value!==r.action||r.b.value!==r.image)&&confirm('放弃本页的全部修改？')){rows.forEach(r=>r.reset.click());say('已还原原始分镜。')}};
+$('save').onclick=()=>{
+ let index=Number($('which').value),g=structuredClone(d.graph),node=id=>g.nodes.find(n=>n.id===id).widgets_values;
+ let first=index?index-1:0,end=index||d.count,scenes=[],scripts=[];
+ for(let s=first;s<end;s++){
+  let part=rows.slice(s*3,s*3+3);
+  for(let r of part)for(let el of [r.a,r.b]){
+   if(!el.value.trim()||/[\r\n|｜]/.test(el.value)||el.value.length>1500){
+    say('每镜请填写 1–1500 字，勿输入换行或竖线。',true);
+    if(el===r.b)el.parentElement.open=true;
+    el.focus();return;
+   }
+  }
+  scenes.push(part.map(r=>r.b.value).join(' | '));scripts.push(part.map(r=>r.a.value).join(' | '));
+ }
+ node(2)[2]=scenes.join('\n');node(2)[3]=(node(2)[3]+first*3)%4294967296;
+ node(3)[0]='全部场次';node(3)[2]=scripts.join('\n');node(3)[3]+=first*3;
+ if(node(3)[3]>4294967284){say('单场种子超过上限，请导出全部场次。',true);return}
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(g,null,2)],{type:'application/json'}));
+ link.download=d.folder+'-'+(index?'scene-'+index:'full')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+ say('已导出 '+link.download+'。拖入 ComfyUI 后检查两张参考图，再点击运行。');
+};
+</script>
+</html>

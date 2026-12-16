@@ -1,0 +1,156 @@
+{
+  "prompt": {
+    "5": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "h3-cast-191cf061a164e1b6.png"
+      }
+    },
+    "2": {
+      "class_type": "H3CharacterBoard",
+      "inputs": {
+        "reference": [
+          "5",
+          0
+        ],
+        "name": "守塔人",
+        "description": "One East Asian woman lighthouse keeper, short black bob with bangs, rust knit hat, ivory knitted scarf, navy peacoat. Cinematic realism, cool dawn shadows and warm amber highlights.",
+        "scenes": "Inside the lighthouse chart room at first light. She looks down at an unfolded paper sea chart on an oak desk, beside a small brass lamp, a foggy window behind her.\nInside a white stone lighthouse stairwell, standing on a curved black spiral staircase looking upwards toward the light, tall windows and iron railings.\nInside the lantern room, her face beside an enormous glowing amber glass Fresnel lens with concentric prisms and brass fittings. Pale fog outside wraparound windows.\nOn the outdoor balcony of the lighthouse above the sea, looking right over a white railing toward a small white fishing boat emerging from the morning mist. | A close-up of her relieved smile as she looks across the sea, a strand of hair blowing in the wind. | Wide side view of the same woman on the left, white railing in front, a single small white fishing boat on the right, sunlight breaking through the mist.",
+        "seed": 121528,
+        "reuse": true
+      }
+    }
+  },
+  "extra_data": {
+    "extra_pnginfo": {
+      "workflow": {
+        "last_node_id": 5,
+        "last_link_id": 1,
+        "nodes": [
+          {
+            "id": 5,
+            "type": "LoadImage",
+            "pos": [
+              0,
+              30
+            ],
+            "size": [
+              310,
+              307
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  1
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": []
+              }
+            ],
+            "title": "角色母图 · 单张参考图",
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "h3-cast-191cf061a164e1b6.png",
+              "image"
+            ]
+          },
+          {
+            "id": 2,
+            "type": "H3CharacterBoard",
+            "title": "01 角色与分镜 · 每行一场 · 新图用 GPU 8",
+            "pos": [
+              370,
+              30
+            ],
+            "size": [
+              620,
+              860
+            ],
+            "mode": 0,
+            "order": 1,
+            "flags": {},
+            "inputs": [
+              {
+                "name": "reference",
+                "type": "IMAGE",
+                "link": 1
+              }
+            ],
+            "outputs": [
+              {
+                "name": "角色分镜",
+                "type": "H3_BOARD",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "H3CharacterBoard"
+            },
+            "widgets_values": [
+              "守塔人",
+              "One East Asian woman lighthouse keeper, short black bob with bangs, rust knit hat, ivory knitted scarf, navy peacoat. Cinematic realism, cool dawn shadows and warm amber highlights.",
+              "Inside the lighthouse chart room at first light. She looks down at an unfolded paper sea chart on an oak desk, beside a small brass lamp, a foggy window behind her.\nInside a white stone lighthouse stairwell, standing on a curved black spiral staircase looking upwards toward the light, tall windows and iron railings.\nInside the lantern room, her face beside an enormous glowing amber glass Fresnel lens with concentric prisms and brass fittings. Pale fog outside wraparound windows.\nOn the outdoor balcony of the lighthouse above the sea, looking right over a white railing toward a small white fishing boat emerging from the morning mist. | A close-up of her relieved smile as she looks across the sea, a strand of hair blowing in the wind. | Wide side view of the same woman on the left, white railing in front, a single small white fishing boat on the right, sunlight breaking through the mist.",
+              121528,
+              "fixed",
+              true
+            ]
+          }
+        ],
+        "links": [
+          [
+            1,
+            5,
+            0,
+            2,
+            0,
+            "IMAGE"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.82,
+            "offset": [
+              104,
+              106
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  }
+}
