@@ -48,9 +48,19 @@ def stop(proc):
             os.killpg(proc.pid,signal.SIGTERM)
             proc.wait(timeout=45)
 
-def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False,qk_study=False,tp_study=None):
+def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False,qk_study=False,tp_study=None,e9=None):
     order,policy=variant.split('-')
     override={}
+    if e9 is not None:
+        import e9_overlay
+        if (group != 'numa0' or variant != folder.name or not e9 or len(e9) != len(data)
+                or any((diagnose,eager,trace,protocol,compile_study,precision,qk_study,tp_study))):
+            raise ValueError('invalid E9 study')
+        e9_overlay.require_research()
+        planned=e9_overlay.schedule(folder)
+        if planned is not None and planned != tuple(s['mode'] for s in e9):
+            raise ValueError('E9 schedule mismatch')
+        policy='default'
     if tp_study:
         import tp_overlay
         tp_overlay.schedule('A-'+tp_study)
@@ -104,7 +114,7 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         cmd[cmd.index('--usp')+1]='2'
     if precision and variant=='A-fp8':
         cmd.extend(['--diffusion-quantization-config',FP8_CONFIG])
-    if trace or protocol or compile_study or precision or qk_study or tp_study:
+    if trace or protocol or compile_study or precision or qk_study or tp_study or e9:
         node='0' if group=='pair34' else group[-1]
         if cmd[1:3]!=['--cpunodebind='+node,'--membind='+node]:
             raise RuntimeError('incorrect NUMA binding')
@@ -129,6 +139,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         qk_overlay.configure(folder,env)
     if tp_study:
         tp_overlay.configure(folder,env)
+    if e9:
+        e9_overlay.configure(folder,env)
     with requests.Session() as session,log.open('wb') as fp,(folder/'telemetry.csv').open('w') as tele:
         session.trust_env=False
         session.headers['Authorization']='Bearer '+env['VLLM_API_KEY']
@@ -144,6 +156,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
             meta['qk_study']=True
         if tp_study:
             meta['tp_study']=tp_study
+        if e9:
+            meta['e9']=e9
         write(folder/'config.json',meta)
         note('starting',variant,folder)
         fields='timestamp,index,memory.used,utilization.gpu,power.draw,temperature.gpu,clocks.current.sm,pcie.link.gen.current,pcie.link.width.current'
@@ -177,6 +191,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
                 qk_overlay.verify(folder)
             if tp_study:
                 tp_overlay.verify(folder)
+            if e9:
+                e9_overlay.verify(folder)
             client.measure(folder,session,BASE,meta,data)
         finally:
             try:

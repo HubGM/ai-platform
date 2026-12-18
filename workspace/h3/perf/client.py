@@ -145,6 +145,11 @@ def measure(folder, session, base, meta, inputs):
                       extra_params=json.dumps(dict(task='fl2va',frame_indices=[0],
                                                    audio_flow_shift=3.0,latent_upscale=False)),
                       return_stage_metrics='true')
+        if meta.get('e9'):
+            spec = meta['e9'][idx]
+            if name != spec['name'] or name.startswith('warm') != spec['warmup']:
+                raise ValueError('unexpected E9 request order')
+            fields.update({k:str(spec[k]) for k in ('width','height','num_frames')})
         save(dest/'request.json',dict(fields=fields,image=path,sha256=hashlib.sha256(image).hexdigest()))
         offset = log.stat().st_size
         capture = meta.get('trace') and name == 'bowl'

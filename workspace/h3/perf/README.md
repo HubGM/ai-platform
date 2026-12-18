@@ -270,6 +270,36 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/tp_timeline.py \
   --output tmp/h3-research/e78/timeline.html
 ```
 
+### E9
+
+[整片消融与多形状结果](../../../docs/h3/E9.md)使用独立的离线研究环境。下列回放在项目根目录执行，物理卡序为 0、3、1、4。需有该卡组的实验时段、已校验的 FrameTurbo4 适配器，以及五条输入完整的 E1 回放目录。脚本在每次启动前核对 GPU 占用、源码指纹与 NUMA 绑定。仅实验子进程加载替换模块。
+
+```bash
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+replay=outputs/h3/experiments/perf-20261216T131231Z
+"${research[@]}" workspace/h3/perf/e9_run.py --gpu-group numa0 --replay "$replay" &&
+  e9="outputs/h3/experiments/$(cat logs/h3/perf/e9-latest)" &&
+  CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/e9_compare.py "$e9"
+```
+
+- 整轮 42 条请求，按 A、B、C 至 G 分三次启动。C 至 G 的调度表在加载模块时固定。每卡执行 4 步 × 50 层后切换到下一项，要求单请求串行。实验服务只监听本机 18091。需要提前结束时，在当前实验目录创建 `STOP` 文件。中断的数据不参与完整统计。
+- [实验计划](e9_run.py)保留原图、提示词和种子。C 至 G 共用同一进程组，每个模式先预热一次，正式镜头按 CDEFG、GFEDC、EFGCD 顺序交替。短片和低分辨率仅比较 A 与 G，每个规格先预热一条，再测两条。动态输入以每卡回执和成片解码尺寸为准。
+- [离线分析](e9_compare.py)复查三次启动、卡序、通信环境、进程加载凭证、每层调用计数、逐请求耗时、遥测及 MP4。输出 `e9.json`、`e9-samples.csv`、`e9-pairs.csv`。音画差异保留在数据中，统计成功仅代表证据完整。正式配对按同一镜头核对，节省比例以对照组总时间为分母。原版无插桩，token 列留空。
+
+**独立 BF16 诊断**也会占用四卡。先从核验后的样本获取实际每卡行数，使用 E7/E8 的真实权重和合成激活做独立检查。诊断仅接受 32 的倍数且不超过 19,904 行。复现其他实验时，按实际的 `tokens_per_rank` 列调整以下参数。
+
+```bash
+"${research[@]}" workspace/h3/perf/tp_bench.py --gpu-group numa0 --e9-tokens 8992 17344 17376 19904
+```
+
+输出目录以 `e9-check-` 开头。`precision.csv` 中的 `first_N` 和 `different_N` 分别表示 N 分块在归约 A 之后首次出现位差的局部计算阶段及该阶段差异元素数。`split_*` 表示整块同步与四分块串行的差异元素数。单侧和双侧分别与相同四分块串行结果比对，涵盖 A、残差、B、末尾门控四个张量。
+
+**仅用仓库内的 CSV 复核候选资格**　这一步可在没有模型和 GPU 的电脑上用 Python 标准库运行。相同分辨率、帧数与实际行数合并成一组。要求该组有预热、至少两条正式样本，每条的 API 和模型耗时都低于原版，所有音画比较相同，且三个层、四个进程的四分块检查均无位差。`next_trial` 只供下一轮研究筛选，未写入线上策略。
+
+```bash
+python3 -I -B workspace/h3/perf/e9_review.py docs/h3/E9-samples.csv docs/h3/E9-precision.csv
+```
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。

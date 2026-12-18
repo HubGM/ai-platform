@@ -161,7 +161,10 @@ def worker(folder,rank):
                 pg = group
         check(dist.get_process_group_ranks(pg) == GROUPS[rank//2], 'TP group mismatch')
         with torch.no_grad():
-            if plan['locate']:
+            if plan.get('e9_tokens'):
+                import e9_precision
+                run.write(folder/f'rank{rank}.json', e9_precision.diagnose(torch,pg,rank,plan['e9_tokens']))
+            elif plan['locate']:
                 run.write(folder/f'rank{rank}.json', diagnose(torch,dist,pg,rank))
             else:
                 experiment(torch,dist,folder,plan,pg,rank)
@@ -215,6 +218,7 @@ def arguments():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--layer',type=int,choices=range(50),default=0)
     mode.add_argument('--locate',action='store_true',help='diagnose arithmetic on layers 0,24,49 without timings')
+    mode.add_argument('--e9-tokens',type=int,nargs='+',help='check E9 activation prefixes on layers 0,24,49')
     parser.add_argument('--warmup',type=int,default=3)
     parser.add_argument('--iters',type=int,default=26)
     parser.add_argument('--timeout',type=int,default=300)
@@ -228,6 +232,9 @@ def arguments():
 def main():
     os.umask(0o077)
     args = arguments()
+    if args.e9_tokens:
+        import e9_precision
+        e9_precision.validate(args.e9_tokens)
     output = ROOT/'outputs/h3/experiments'
     check(Path.cwd() == ROOT and ROOT.stat().st_dev != Path('/').stat().st_dev and
           output.resolve() == output and output.stat().st_dev == ROOT.stat().st_dev, 'check data disk')
@@ -243,7 +250,8 @@ def main():
         env.update(CUDA_VISIBLE_DEVICES=','.join(map(str,DEVICES)),OMP_NUM_THREADS='1',
                    FLASHINFER_WORKSPACE_BASE=os.environ['FLASHINFER_WORKSPACE_BASE'])
         devices = run.GROUPS[args.gpu_group]['B']
-        folder = output/(('tp-locate-' if args.locate else 'tp-')+run.stamp())
+        prefix = 'e9-check-' if args.e9_tokens else 'tp-locate-' if args.locate else 'tp-'
+        folder = output/(prefix+run.stamp())
         folder.mkdir()
         print(folder,flush=True)
         with (folder/'preflight.json').open('w') as out:
@@ -253,7 +261,10 @@ def main():
         scripts = folder/'scripts'
         scripts.mkdir()
         sources = {}
-        for name in ('tp_pipeline.py','tp_bench.py','tp_profile.py','tp_layer.py','tp_diagnose.py'):
+        files = ['tp_pipeline.py','tp_bench.py','tp_profile.py','tp_layer.py','tp_diagnose.py']
+        if args.e9_tokens:
+            files.extend(['e9_pipeline.py','e9_precision.py'])
+        for name in files:
             src = (HERE/name).read_bytes()
             (scripts/name).write_bytes(src)
             sources[name] = hashlib.sha256(src).hexdigest()
@@ -274,8 +285,12 @@ def main():
                     monitor.wait(timeout=15)
             rows = [json.loads((folder/f'rank{i}.json').read_text()) for i in range(4)]
             check(all((HERE/k).read_bytes()==(scripts/k).read_bytes() for k in sources),'worker source changed')
-            tables = ({'diagnosis':[x for rank in rows for x in rank]} if args.locate
-                      else summarize(rows,args.iters))
+            if args.e9_tokens:
+                tables = {'precision':e9_precision.checked_table([x for rank in rows for x in rank],args.e9_tokens)}
+            elif args.locate:
+                tables = {'diagnosis':[x for rank in rows for x in rank]}
+            else:
+                tables = summarize(rows,args.iters)
             for name,table in tables.items():
                 with (folder/(name+'.csv')).open('x',newline='') as stream:
                     writer = csv.DictWriter(stream,fieldnames=table[0],lineterminator='\n')
@@ -284,7 +299,10 @@ def main():
         except BaseException as exc:
             run.write(folder/'summary.json',dict(status='failed',reason=type(exc).__name__))
             raise
-        if args.locate:
+        if args.e9_tokens:
+            run.write(folder/'summary.json',dict(status='checked',rows=len(tables['precision'])))
+            print('checked',len(tables['precision']),'E9 layer/rank/shape combinations')
+        elif args.locate:
             run.write(folder/'summary.json',dict(status='diagnosed',rows=len(tables['diagnosis'])))
             print('located',[(r['layer'],r['chunks'],r['stage']) for r in tables['diagnosis']
                              if r['first_difference'] and r['rank']==0])

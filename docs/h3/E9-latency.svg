@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="607" viewBox="0 0 960 607" role="img" aria-labelledby="title desc">
+<title id="title">H3 FrameTurbo4 · E9 API latency by shot</title>
+<desc id="desc">End-to-end API time in seconds. Lower values are faster. Native averages 34.97 seconds. Compiler boundary averages 34.98 seconds. External reductions averages 35.17 seconds. PyTorch AllReduce averages 35.12 seconds. Serial · 4 chunks averages 34.81 seconds. Single · 4 chunks averages 33.42 seconds. Dual · 4 chunks averages 32.47 seconds.</desc>
+<rect width="960" height="607" rx="14" fill="#101c30"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="31.00" y="40" font-size="23" fill="#f1f5fb" text-anchor="start" font-weight="600">H3 · End-to-end API latency</text>
+<text x="928.00" y="39" font-size="15" fill="#c4d2e7" text-anchor="end" font-weight="400">FrameTurbo4 · BF16 · 4 GPUs · 1344 × 768 · 124 frames</text>
+<text x="32.00" y="76" font-size="15" fill="#c4d2e7" text-anchor="start" font-weight="400">Three matched shots after warmup</text>
+<g transform="translate(344.00 71)"><circle cx="0" cy="0" r="4.4" fill="#62dcca"/></g>
+<text x="357.00" y="76" font-size="15" fill="#c4d2e7" text-anchor="start" font-weight="400">Bowl</text>
+<g transform="translate(438.00 71)"><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#7cafff"/></g>
+<text x="451.00" y="76" font-size="15" fill="#c4d2e7" text-anchor="start" font-weight="400">Aerial</text>
+<g transform="translate(538.00 71)"><path d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" fill="#c3a6ff"/></g>
+<text x="551.00" y="76" font-size="15" fill="#c4d2e7" text-anchor="start" font-weight="400">Keeper</text>
+<path d="M702 71h32" stroke="#e1efff" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="747.00" y="76" font-size="15" fill="#c4d2e7" text-anchor="start" font-weight="400">Native mean   34.97 s</text>
+<path d="M24 94H936" stroke="#34455b"/>
+<text x="32.00" y="122" font-size="15" fill="#f1f5fb" text-anchor="start" font-weight="600">Block configuration</text>
+<text x="830.00" y="122" font-size="15" fill="#f1f5fb" text-anchor="end" font-weight="600">Mean</text>
+<text x="930.00" y="122" font-size="14" fill="#f1f5fb" text-anchor="end" font-weight="600">Saved vs A</text>
+<rect x="16" y="363" width="928" height="168" fill="#152c3e" rx="9"/>
+<text x="335.00" y="122" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">32 s</text>
+<path d="M335.00 139V531" stroke="#35465f"/>
+<text x="430.75" y="122" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">33 s</text>
+<path d="M430.75 139V531" stroke="#35465f"/>
+<text x="526.50" y="122" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">34 s</text>
+<path d="M526.50 139V531" stroke="#35465f"/>
+<text x="622.25" y="122" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">35 s</text>
+<path d="M622.25 139V531" stroke="#35465f"/>
+<text x="718.00" y="122" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">36 s</text>
+<path d="M718.00 139V531" stroke="#35465f"/>
+<path d="M619.83 139V531" stroke="#e1efff" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="32" y="153" width="28" height="28" rx="7" fill="#a9bfd9" fill-opacity=".11"/>
+<text x="46.00" y="173" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="600">A</text>
+<text x="74.00" y="164" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="600">Native</text>
+<text x="74.00" y="183" font-size="13" fill="#c4d2e7" text-anchor="start" font-weight="400">Original H3 block</text>
+<g transform="translate(618.06 155)"><title>default · bowl · 34.9562 s</title><circle cx="0" cy="0" r="4.4" fill="#62dcca"/></g>
+<g transform="translate(619.49 167)"><title>default · aerial · 34.9712 s</title><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#7cafff"/></g>
+<g transform="translate(621.93 179)"><title>default · keeper · 34.9967 s</title><path d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" fill="#c3a6ff"/></g>
+<text x="830.00" y="173" font-size="17" fill="#f1f5fb" text-anchor="end" font-weight="600">34.97 s</text>
+<text x="930.00" y="173" font-size="15" fill="#a9bfd9" text-anchor="end" font-weight="600">—</text>
+<path d="M32 195H928" stroke="#2a4054"/>
+<rect x="32" y="209" width="28" height="28" rx="7" fill="#a9bfd9" fill-opacity=".11"/>
+<text x="46.00" y="229" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="600">B</text>
+<text x="74.00" y="220" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="600">Compiler boundary</text>
+<text x="74.00" y="239" font-size="13" fill="#c4d2e7" text-anchor="start" font-weight="400">Native reductions</text>
+<g transform="translate(622.56 211)"><title>boundary · bowl · 35.0032 s</title><circle cx="0" cy="0" r="4.4" fill="#62dcca"/></g>
+<g transform="translate(626.65 223)"><title>boundary · aerial · 35.0460 s</title><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#7cafff"/></g>
+<g transform="translate(610.74 235)"><title>boundary · keeper · 34.8798 s</title><path d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" fill="#c3a6ff"/></g>
+<text x="830.00" y="229" font-size="17" fill="#f1f5fb" text-anchor="end" font-weight="600">34.98 s</text>
+<text x="930.00" y="229" font-size="15" fill="#a9bfd9" text-anchor="end" font-weight="600">0.00%</text>
+<path d="M32 251H928" stroke="#2a4054"/>
+<rect x="32" y="265" width="28" height="28" rx="7" fill="#a9bfd9" fill-opacity=".11"/>
+<text x="46.00" y="285" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="600">C</text>
+<text x="74.00" y="276" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="600">External reductions</text>
+<text x="74.00" y="295" font-size="13" fill="#c4d2e7" text-anchor="start" font-weight="400">vLLM AllReduce</text>
+<g transform="translate(626.92 267)"><title>moved · bowl · 35.0488 s</title><circle cx="0" cy="0" r="4.4" fill="#62dcca"/></g>
+<g transform="translate(632.10 279)"><title>moved · aerial · 35.1029 s</title><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#7cafff"/></g>
+<g transform="translate(656.54 291)"><title>moved · keeper · 35.3581 s</title><path d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" fill="#c3a6ff"/></g>
+<text x="830.00" y="285" font-size="17" fill="#f1f5fb" text-anchor="end" font-weight="600">35.17 s</text>
+<text x="930.00" y="285" font-size="15" fill="#ffbb97" text-anchor="end" font-weight="600">−0.56%</text>
+<path d="M32 307H928" stroke="#2a4054"/>
+<rect x="32" y="321" width="28" height="28" rx="7" fill="#a9bfd9" fill-opacity=".11"/>
+<text x="46.00" y="341" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="600">D</text>
+<text x="74.00" y="332" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="600">PyTorch AllReduce</text>
+<text x="74.00" y="351" font-size="13" fill="#c4d2e7" text-anchor="start" font-weight="400">One full tensor at a time</text>
+<g transform="translate(637.26 323)"><title>torch · bowl · 35.1568 s</title><circle cx="0" cy="0" r="4.4" fill="#62dcca"/></g>
+<g transform="translate(635.06 335)"><title>torch · aerial · 35.1338 s</title><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#7cafff"/></g>
+<g transform="translate(629.35 347)"><title>torch · keeper · 35.0741 s</title><path d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" fill="#c3a6ff"/></g>
+<text x="830.00" y="341" font-size="17" fill="#f1f5fb" text-anchor="end" font-weight="600">35.12 s</text>
+<text x="930.00" y="341" font-size="15" fill="#ffbb97" text-anchor="end" font-weight="600">−0.42%</text>
+<path d="M32 363H928" stroke="#2a4054"/>
+<rect x="32" y="377" width="28" height="28" rx="7" fill="#62dcca" fill-opacity=".11"/>
+<text x="46.00" y="397" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">E</text>
+<text x="74.00" y="388" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="600">Serial · 4 chunks</text>
+<text x="74.00" y="407" font-size="13" fill="#c4d2e7" text-anchor="start" font-weight="400">Wait after each reduction</text>
+<g transform="translate(607.07 379)"><title>serial4 · bowl · 34.8415 s</title><circle cx="0" cy="0" r="4.4" fill="#62dcca"/></g>
+<g transform="translate(610.42 391)"><title>serial4 · aerial · 34.8764 s</title><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#7cafff"/></g>
+<g transform="translate(594.20 403)"><title>serial4 · keeper · 34.7071 s</title><path d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" fill="#c3a6ff"/></g>
+<text x="830.00" y="397" font-size="17" fill="#f1f5fb" text-anchor="end" font-weight="600">34.81 s</text>
+<text x="930.00" y="397" font-size="15" fill="#62dcca" text-anchor="end" font-weight="600">+0.48%</text>
+<path d="M32 419H928" stroke="#2a4054"/>
+<rect x="32" y="433" width="28" height="28" rx="7" fill="#62dcca" fill-opacity=".11"/>
+<text x="46.00" y="453" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">F</text>
+<text x="74.00" y="444" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="600">Single · 4 chunks</text>
+<text x="74.00" y="463" font-size="13" fill="#c4d2e7" text-anchor="start" font-weight="400">Defer FFN waits</text>
+<g transform="translate(466.15 435)"><title>single4 · bowl · 33.3697 s</title><circle cx="0" cy="0" r="4.4" fill="#62dcca"/></g>
+<g transform="translate(472.88 447)"><title>single4 · aerial · 33.4400 s</title><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#7cafff"/></g>
+<g transform="translate(473.18 459)"><title>single4 · keeper · 33.4431 s</title><path d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" fill="#c3a6ff"/></g>
+<text x="830.00" y="453" font-size="17" fill="#f1f5fb" text-anchor="end" font-weight="600">33.42 s</text>
+<text x="930.00" y="453" font-size="15" fill="#62dcca" text-anchor="end" font-weight="600">+4.45%</text>
+<path d="M32 475H928" stroke="#2a4054"/>
+<rect x="32" y="489" width="28" height="28" rx="7" fill="#62dcca" fill-opacity=".11"/>
+<text x="46.00" y="509" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">G</text>
+<text x="74.00" y="500" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="600">Dual · 4 chunks</text>
+<text x="74.00" y="519" font-size="13" fill="#c4d2e7" text-anchor="start" font-weight="400">Defer attention and FFN waits</text>
+<g transform="translate(378.78 491)"><title>dual4 · bowl · 32.4572 s</title><circle cx="0" cy="0" r="4.4" fill="#62dcca"/></g>
+<g transform="translate(382.24 503)"><title>dual4 · aerial · 32.4934 s</title><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#7cafff"/></g>
+<g transform="translate(379.73 515)"><title>dual4 · keeper · 32.4672 s</title><path d="M0 -5.4 L5.4 0 L0 5.4 L-5.4 0 Z" fill="#c3a6ff"/></g>
+<text x="830.00" y="509" font-size="17" fill="#f1f5fb" text-anchor="end" font-weight="600">32.47 s</text>
+<text x="930.00" y="509" font-size="15" fill="#62dcca" text-anchor="end" font-weight="600">+7.15%</text>
+<text x="32.00" y="565" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="600">Mean time saved</text>
+<text x="32.00" y="585" font-size="13" fill="#c4d2e7" text-anchor="start" font-weight="400">Same four chunks</text>
+<path d="M233 550v35" stroke="#34455b"/>
+<text x="257.00" y="574" font-size="16" fill="#c4d2e7" text-anchor="start" font-weight="600">E → F</text>
+<text x="428.00" y="575" font-size="19" fill="#62dcca" text-anchor="end" font-weight="600">+1.39 s</text>
+<path d="M463 550v35" stroke="#34455b"/>
+<text x="487.00" y="574" font-size="16" fill="#c4d2e7" text-anchor="start" font-weight="600">F → G</text>
+<text x="658.00" y="575" font-size="19" fill="#62dcca" text-anchor="end" font-weight="600">+0.95 s</text>
+<path d="M693 550v35" stroke="#34455b"/>
+<text x="717.00" y="574" font-size="16" fill="#c4d2e7" text-anchor="start" font-weight="600">E → G</text>
+<text x="888.00" y="575" font-size="19" fill="#62dcca" text-anchor="end" font-weight="600">+2.34 s</text>
+</g></svg>
