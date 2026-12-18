@@ -1,4 +1,4 @@
-"""Build the private, offline HTML companion from verified E1, E2 or E3 results."""
+"""Build the private, offline HTML companion from verified E1 through E4 results."""
 import argparse
 import base64
 import hashlib
@@ -22,14 +22,18 @@ def add_clip(copies, sample, meta, path):
     sample['rms'] = meta['audio']['rms_dbfs']
 
 
-def build_protocol(root, compile_study=False):
-    stem = 'compile' if compile_study else 'protocol'
+def build_protocol(root, compile_study=False, precision=False):
+    stem = 'precision' if precision else 'compile' if compile_study else 'protocol'
     result = load(root/(stem+'.json'))
     base, test = result['base'], result['test']
     ensure(result['ok'] and base=='A-default' and test!=base and
            set(result['launch_order'])=={base, test}, 'expected verified protocol results')
     order = '、'.join(result['order'].split(','))
-    if compile_study:
+    if precision:
+        ensure(test=='A-fp8', 'expected E4 results')
+        change = ('A-default 使用 BF16，A-fp8 对 Transformer 启用在线 FP8。'
+                  'AdaLN 权重驻留位置也随配置变化。')
+    elif compile_study:
         ensure(test=='A-guard', 'expected E3 guard results')
         a,b = [result['summary'][k] for k in (base,test)]
         change = (f"A-guard 仅在参考 KV 缓存启用时读取层号。四卡重编译上限警告次数"
@@ -38,7 +42,8 @@ def build_protocol(root, compile_study=False):
         variable, = result['override'].items()
         change = f"仅 {test} 设置 {'='.join(variable)}。"
     stats = dict(version=root.name, labels=LABELS, choices=[test], summary=[], samples=[],
-                 series='E3' if compile_study else 'E2', protocol=f"物理卡序 {order}。{change}"
+                 cards=len(result['order'].split(',')), series='E4' if precision else 'E3' if compile_study else 'E2',
+                 protocol=f"物理卡序 {order}。{change}"
                           f"启动顺序为 {' → '.join(result['launch_order'])}，第二组倒序生成三个镜头。")
     copies = {}
     for name in (base, test):
@@ -50,6 +55,9 @@ def build_protocol(root, compile_study=False):
                                       first_s=rows['warm1']['api_s'],warm2_s=rows['warm2']['api_s'],
                                       three_api_s=group['totals']['api_s'],peak_mib=group['peak_mib'],
                                       max_c=group['max_c']))
+        if precision:
+            stats['summary'][-1].update(to_first_s=group['launch_to_first_download_s'],
+                                        to_fifth_s=group['launch_to_fifth_download_s'])
         for shot in SCENES:
             r = rows[shot]
             ensure(r['variant']==name and r['shot']==shot and not r['warmup'], shot)
@@ -66,7 +74,10 @@ def build_protocol(root, compile_study=False):
                               frame=diff['ssim_min_frame'],audio_equal=diff['audio_equal'],
                               video_equal=diff['video_equal'])
             stats['samples'].append(sample)
-    render(root,stats,copies,[(stem,'逐镜配对')])
+    tables = [(stem,'逐镜配对')]
+    if precision:
+        tables.append(('startup','启动与显存'))
+    render(root,stats,copies,tables)
 
 
 def build(root, eager=None):
@@ -111,6 +122,9 @@ def build(root, eager=None):
 
 def render(root, stats, copies, tables, eager=None):
     tpl = Path(__file__).with_name('report.html').read_text()
+    count = stats.get('cards', 4)
+    tpl = tpl.replace('{{cards}}', {2:'双卡', 4:'四卡'}[count]).replace('{{count}}', str(count))
+    tpl = tpl.replace('{{precision}}', 'BF16 与在线 FP8' if stats.get('series') == 'E4' else 'BF16')
     downloads = []
     for name,label in tables:
         b64 = base64.b64encode((root/(name+'.csv')).read_bytes()).decode()
@@ -140,8 +154,9 @@ if __name__=='__main__':
     mode.add_argument('--eager',type=Path)
     mode.add_argument('--protocol',action='store_true',help='read paired protocol.json instead of E1')
     mode.add_argument('--compile-study',action='store_true',help='read paired compile.json instead of E1')
+    mode.add_argument('--precision',action='store_true',help='read paired precision.json instead of E1')
     args = parser.parse_args()
-    if args.protocol or args.compile_study:
-        build_protocol(args.root,args.compile_study)
+    if args.protocol or args.compile_study or args.precision:
+        build_protocol(args.root,args.compile_study,args.precision)
     else:
         build(args.root,args.eager)

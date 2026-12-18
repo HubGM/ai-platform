@@ -24,7 +24,7 @@ def read(path, expected=(5,6,8,9)):
             if series and series[-1][0] >= values[0]:
                 raise ValueError('non-monotonic sampling')
             series.append(values)
-    if len(set(expected)) != 4 or set(devices) != set(expected):
+    if len(expected) not in (2, 4) or len(set(expected)) != len(expected) or set(devices) != set(expected):
         raise ValueError('incomplete device set')
     return devices
 

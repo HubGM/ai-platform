@@ -1,0 +1,3 @@
+launch,variant,ready_s,first_api_s,second_api_s,launch_to_first_download_s,launch_to_fifth_download_s,loading_peak_mib,hot_peak_mib,session_peak_mib
+1,A-fp8,115.467,76.0736,53.0154,192.0291,404.8813,36926,35508,36926
+2,A-default,97.352,75.1069,61.2524,172.9449,418.68,32228,41462,41462

@@ -53,9 +53,15 @@ def check(condition, reason):
 
 def environment(parent, gpu):
     check(gpu == 0, 'this probe is restricted to GPU 0')
+    return isolated_environment(parent,gpu)
+
+
+def isolated_environment(parent, gpu):
+    """Prepare a single-device probe subprocess after the experiment selects its card."""
+    check(type(gpu) is int and gpu >= 0, 'expected one physical GPU index')
     env = {k:v for k,v in parent.items() if not k.startswith(('NCCL_', 'NSYS_', 'KINETO_', 'CUPTI_',
            'VLLM_TORCH_PROFILER', 'CUDA_INJECTION')) and k not in ('CUDA_LAUNCH_BLOCKING', 'VLLM_API_KEY')}
-    env.update(CUDA_VISIBLE_DEVICES='0', CUDA_DEVICE_ORDER='PCI_BUS_ID',
+    env.update(CUDA_VISIBLE_DEVICES=str(gpu), CUDA_DEVICE_ORDER='PCI_BUS_ID',
                OMP_NUM_THREADS='2', MAX_JOBS='2', OPENBLAS_NUM_THREADS='1',
                VLLM_NO_USAGE_STATS='1', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',
                FLASHINFER_NO_DOWNLOAD='1', FLASHINFER_WORKSPACE_BASE=str(ROOT/'cache/flashinfer-probe'))

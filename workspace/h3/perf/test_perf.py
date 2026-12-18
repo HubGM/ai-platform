@@ -87,6 +87,23 @@ class Harness(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_ranks(logs,devices,pids[:-1],expected)
 
+    def test_tp_pair_needs_explicit_order_and_singleton_sp(self):
+        devices = ['3,GPU-a,41:00.0','4,GPU-b,42:00.0']
+        pids = ['GPU-a,10','GPU-b,11']
+        logs = []
+        for rank in (0,1):
+            logs += [f'(DiffusionWorker pid={10+rank}) SP group details for rank {rank}: '
+                     f'sp_group=[{rank}], ulysses_group=[{rank}], ring_group=[{rank}]',
+                     f'(DiffusionWorker_TP{rank} pid={10+rank}) Worker {rank}: Initialization complete.']
+        ranks = verify_ranks(logs,devices,pids,'3,4')
+        self.assertEqual(ranks['tp_groups'], [[3,4]])
+        self.assertEqual(ranks['sp_groups'], [[3],[4]])
+        for order in (None, '4,3', '0,3,1,4'):
+            with self.assertRaises(ValueError):
+                verify_ranks(logs,devices,pids,order)
+        with self.assertRaises(ValueError):
+            verify_ranks([logs[0].replace('[0]', '[0, 1]'),*logs[1:]],devices,pids,'3,4')
+
 
 if __name__=='__main__':
     unittest.main()

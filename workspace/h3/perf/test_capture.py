@@ -162,6 +162,32 @@ class CaptureTest(unittest.TestCase):
             self.assertEqual(preflight.call_args.args[0][-2:],['--gpus',devices])
             server.assert_not_called()
 
+    def test_precision_isolated_pair(self):
+        self.assertNotIn('pair34',run.GROUPS)
+        for args in [['--precision'], ['--precision','--trace','--gpu-group','pair34'],
+                     ['--gpu-group','pair34','--control'], ['--gpu-group','pair34','--protocol','Tree'],
+                     ['--precision','--gpu-group','pair34','A-LOC']]:
+            with patch.object(sys,'argv',['run.py',*args]),redirect_stderr(StringIO()),self.assertRaises(SystemExit):
+                run.main()
+        self.assertTrue(set(run.lock_names('numa0')) < set(run.lock_names('pair34')))
+        for variant in ('A-default','A-fp8'):
+            folder = self.folder/variant
+            folder.mkdir()
+            cmd = 'numactl --cpunodebind=0 --membind=0 vllm serve model --omni --host 127.0.0.1 --port 8091'
+            with (patch.object(run.socket,'socket',MagicMock()),
+                  patch.object(run.subprocess,'check_output',return_value=cmd),
+                  patch.object(run.subprocess,'run') as preflight,
+                  patch.object(run.subprocess,'Popen',side_effect=[MagicMock(),RuntimeError('no GPU')]) as launch,
+                  self.assertRaisesRegex(RuntimeError,'no GPU')):
+                run.run(folder,variant,[],False,False,group='pair34',precision=True)
+            self.assertEqual(preflight.call_args.args[0][-2:],['--gpus','3,4'])
+            self.assertEqual(launch.call_args.kwargs['env']['CUDA_VISIBLE_DEVICES'],'3,4')
+            cfg = json.loads((folder/'config.json').read_text())
+            self.assertEqual(cfg['cmd'],launch.call_args.args[0])
+            self.assertTrue(cfg['precision_study'])
+            options = ['--diffusion-quantization-config',run.FP8_CONFIG] if variant=='A-fp8' else []
+            self.assertEqual(cfg['cmd'],cmd.replace('8091','18091').split()+options)
+
     @unittest.skipUnless(find_spec('PIL'),'run this test in envs/comfyui for PNG validation')
     def test_frame(self):
         from PIL import Image

@@ -1,4 +1,4 @@
-# H3 四卡推理实验
+# H3 推理实验
 
 在 `/lfs1/users/chyan/ai-platform` 执行。测试专用实例绑定本机 18091，使用独立的随机密钥、作业目录与进程组。模型与缓存复用数据盘上的隔离环境。E1 默认使用 GPU 5、6、8、9。时间线采集、无采集对照和 E2 通信实验可显式选择 GPU 0、1、3、4。运行前确认该组的使用权，运行中避免在 ComfyUI 中提交同卡作业。脚本通过项目锁和逐组预检检查冲突，不会抢占其他任务。项目锁无法替代实验室调度器。
 
@@ -179,6 +179,33 @@ bin/with-platform-env envs/h3/bin/python -I -B -u workspace/h3/perf/ulysses_prob
 ```
 
 计时前后各用一组随机输入逐元素验证两种路径，并核对反向交换复原本地 Q。脚本只终止本轮子进程组。检查 `outputs/h3/experiments/ulysses-时间戳/summary.json` 中状态为 `verified` 后再使用 `trials.csv`。显存列只覆盖单次调用的 PyTorch 分配器增量，常驻对称内存工作区单列。
+
+### E4　双卡首帧推理与在线 FP8
+
+[本轮结果](../../../docs/h3/E4.md) 使用物理 GPU 3、4。以下第一条服务命令会占用这两张卡。它要求显式选择卡组，先跑在线 FP8，再释放显存并独立启动 BF16。去掉 `--reverse-groups` 可交换顺序。每组预热两条，再按相反顺序生成三个正式镜头。两组均使用默认 NCCL、默认编译、TP2、Ulysses 1、文本编码器 TP2 逐层卸载、双卡 VAE 和同一份 FrameTurbo4 适配器。
+
+```bash
+d=outputs/h3/experiments/perf-20261216T131231Z
+bin/h3-perf --precision --gpu-group pair34 --reverse-groups --replay "$d"
+e="outputs/h3/experiments/$(cat logs/h3/perf/precision-latest)"
+CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
+  workspace/h3/perf/precision_compare.py "$e"
+```
+
+- `pair34` 仅供本实验准备命令。普通服务不读取这个实验的量化配置。卡组为 `numa0` 或 `numa1` 时会启用原四卡并行方式，需重新测两组，不能跨卡组配对。
+- `A-fp8` 只向启动命令追加 `--diffusion-quantization-config '{"transformer":{"method":"fp8","activation_scheme":"dynamic"}}'`。当前框架随之改变 AdaLN 权重的驻留位置。原始 BF16 权重不变。独立实验期间不要在同组提交其他任务。
+- 最后一条命令仅用 CPU，重新核对卡序、设备身份、通信环境、量化与适配器日志、逐镜请求、媒体、功率和显存。输出 `precision.json`、`precision.csv`、`startup.csv` 与内嵌六条视频的 `compare.html`。本地页面包含私人视频，请留在项目数据盘。表中正的耗时节省量表示 FP8 更快，音量差使用 FP8 减 BF16。
+
+以下微基准每次只占用一张物理卡，等整片实验结束后再执行。`--sp` 决定每个进程的合成输入行数。1 对应双卡的 39,808 行，2 对应四卡的 19,904 行。程序切出真实权重的 TP 第 0 份，比较 BF16、提前量化输入的 FP8 和计入动态量化的 FP8。每种路径预热 4 次，正式测试 18 次，轮换三种路径的执行顺序。单独采集内核名，核验通过后导出 `outputs/h3/experiments/fp8-*/trials.csv`。
+
+```bash
+for sp in 1 2; do
+  bin/with-platform-env envs/h3/bin/python -I -B -u workspace/h3/perf/fp8_probe.py \
+    --gpu 1 --backend cutlass --sp "$sp" || break
+done
+```
+
+`cutlass` 路径调用本机 vLLM 的在线 FP8 线性层实现，使用跨 TP 权重尺度和逐 token 激活尺度。`--backend torch` 另测本地权重分片与激活分别使用单一尺度的 PyTorch 路径。两者均省略 LoRA、偏置、通信和完整网络。内核名称和日志验证针对本机安装版本，更换依赖后需要重新核对。
 
 ### 离线验证 ComfyUI 保存路径
 

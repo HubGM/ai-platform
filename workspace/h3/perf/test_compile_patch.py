@@ -114,6 +114,7 @@ class TestCompilePatch(unittest.TestCase):
             ('numa0','eager','FrameTurbo4','default',False,False),
             ('numa1','eager','FrameTurbo4','default',False,True),
             ('pair89','guard','FrameTurbo4','default',False,False),
+            ('pair34','guard','FrameTurbo4','default',False,False),
             ('numa0','guard','FL2VA','default',False,False),
             ('numa0','guard','Ref2VA','default',False,False),
             ('numa0','guard','FrameTurbo4','throughput',False,False),
@@ -125,6 +126,11 @@ class TestCompilePatch(unittest.TestCase):
                 self.assertEqual(str(study.ROOT/'workspace/h3/perf/compile_patch.py') in cmd,guard)
                 self.assertEqual('--enforce-eager' in cmd,eager)
                 self.assertEqual(cmd[cmd.index('--host')+1],'127.0.0.1')
+                if group == 'pair34':
+                    self.assertEqual(cmd[1:3],['--cpunodebind=0','--membind=0'])
+                    self.assertEqual(cmd[cmd.index('--num-gpus')+1],'2')
+                    self.assertEqual(cmd[cmd.index('--usp')+1],'1')
+                    self.assertEqual(subprocess.run([launch,'--run'],env=env).returncode,2)
 
     def test_guard_refuses_wrong_service(self):
         with patch.dict(os.environ,H3_PARTITION='Ref2VA'),patch.object(os,'execvpe') as execute, \

@@ -2,7 +2,7 @@
 
 本仓库保存服务器上的平台脚本、工作流、ComfyUI 本地改动和文档。入口见 [ComfyUI 使用指南](docs/h3/COMFYUI.md) 和 [服务器硬件与性能](docs/server-hardware.md)。
 
-四卡 H3 首帧推理的实测与复现见 [E1 卡序](docs/h3/PERFORMANCE.md)、[E2 NCCL 与注意力](docs/h3/E2.md)、[E3 首次请求优化与 guard 模式](docs/h3/E3.md)。
+H3 首帧推理的实测与复现见 [E1 四卡卡序](docs/h3/PERFORMANCE.md)、[E2 NCCL 与注意力](docs/h3/E2.md)、[E3 首次请求优化与 guard 模式](docs/h3/E3.md)、[E4 双卡 BF16 与在线 FP8](docs/h3/E4.md)。
 
 - `bin/` 包含启动、状态查询和运维脚本。
 - `workspace/` 包含 H3、分镜、ComfyUI 工作流及自定义节点、性能测试代码。

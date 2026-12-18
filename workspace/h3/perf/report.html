@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data: blob:">
-<title>MiniMax H3 · 四卡首帧推理对照</title>
+<title>MiniMax H3 · {{cards}}首帧推理对照</title>
 <style>
 :root{color-scheme:light dark;--paper:#f6f6f2;--ink:#202825;--dim:#586761;--line:#dadfd9;--accent:#096554;--alt:#4e6794;--bg:#fff;--track:#eaeeea}
 @media(prefers-color-scheme:dark){:root{--paper:#151a19;--ink:#e8f0ea;--dim:#adbbb6;--line:#404d48;--accent:#68c8ae;--alt:#90aee3;--bg:#1d2522;--track:#343e3a}}
@@ -49,16 +49,16 @@ summary{cursor:pointer;font-weight:600}
 </style>
 <main>
 <header>
-<div class="kicker">MINIMAX H3　/　<span id="series">E1</span>　·　RTX PRO 5000 × 4</div>
-<h1>四卡生成一条有声视频需要多久？</h1>
-<p>FL2VA · FrameTurbo4 · BF16 · 1344 × 768 · 124 帧 · 24 fps · 32 kHz 双声道</p>
+<div class="kicker">MINIMAX H3　/　<span id="series">E1</span>　·　RTX PRO 5000 × {{count}}</div>
+<h1>{{cards}}生成一条有声视频需要多久？</h1>
+<p>FL2VA · FrameTurbo4 · {{precision}} · 1344 × 768 · 124 帧 · 24 fps · 32 kHz 双声道</p>
 <p id="run"></p>
 </header>
 <section>
 <div class="head"><h2>预热后表现</h2>
 <div class="controls">
 <label>镜头<select id="scene"><option value="all">三镜汇总</option></select></label>
-<label>指标<select id="metric"><option value="api_s">请求耗时</option><option value="engine_s">引擎耗时</option><option value="gpu_wh">四卡能耗</option><option value="peak_mib">单卡显存峰值</option></select></label>
+<label>指标<select id="metric"><option value="api_s">请求耗时</option><option value="engine_s">引擎耗时</option><option value="gpu_wh">{{cards}}能耗</option><option value="peak_mib">单卡显存峰值</option></select></label>
 </div></div>
 <div id="bars" aria-live="polite"></div>
 <p id="basis"></p>
@@ -87,7 +87,7 @@ summary{cursor:pointer;font-weight:600}
 </section>
 <section>
 <details><summary>采样方法和逐镜耗时</summary>
-<div class="scroll"><table><thead><tr><th>配置</th><th>场景</th><th>种子</th><th>引擎</th><th>MP4 编码</th><th>完整请求</th><th>四卡能耗</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>配置</th><th>场景</th><th>种子</th><th>引擎</th><th>MP4 编码</th><th>完整请求</th><th>{{cards}}能耗</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p>每个场景只测一次。轮询间隔 0.2 秒，未包含 ComfyUI 排队和制作预览。能耗按每张卡的实际功率采样时刻做梯形积分，包含请求期间显卡的空闲功耗，不含整机其余部件。</p>
 </details></section>
 <footer>CSV 文件 <!--downloads--></footer>
@@ -118,6 +118,11 @@ function row(parent,values) {
   for (const value of values) tr.insertCell().textContent = value
 }
 for (const r of summary) row('cold',[r.variant,sec(r.ready_s),sec(r.first_s),sec(r.warm2_s),sec(r.three_api_s),mem(r.peak_mib),r.max_c+' °C'])
+if(data.series==='E4'){
+  const [base,fp8]=summary
+  el('extra').textContent='从启动到取回首片，BF16 用时 '+sec(base.to_first_s)+'，FP8 用时 '+sec(fp8.to_first_s)+
+    '。连续生成五片（含两片预热），BF16 共用 '+sec(base.to_fifth_s)+'，FP8 共用 '+sec(fp8.to_fifth_s)+'。'
+}
 if(data.eager){
   const r=data.eager
   row('cold',[r.variant,sec(r.ready_s),sec(r.first_s),sec(r.warm2_s),sec(r.three_api_s),mem(r.peak_mib),r.max_c+' °C'])

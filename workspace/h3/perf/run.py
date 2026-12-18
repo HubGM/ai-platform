@@ -1,4 +1,4 @@
-"""H3 E1, hot CUDA traces, NCCL and compilation comparisons. Run via bin/h3-perf."""
+"""H3 timing, CUDA traces, NCCL, compilation and precision comparisons. Run via bin/h3-perf."""
 from pathlib import Path
 import argparse, datetime, fcntl, json, os, secrets, shlex, signal, socket, subprocess, sys, time
 import requests
@@ -10,6 +10,8 @@ BASE=f'http://127.0.0.1:{PORT}/v1'
 DEVICES='5,6,8,9'
 ORDERS={'A':'5,8,6,9','B':DEVICES}
 GROUPS={'numa1':ORDERS, 'numa0':{'A':'0,3,1,4','B':'0,1,3,4'}}
+PRECISION_GROUPS={**GROUPS,'pair34':{'A':'3,4','B':'3,4'}}
+FP8_CONFIG='{"transformer":{"method":"fp8","activation_scheme":"dynamic"}}'
 DEFAULT=['A-default','B-default','B-LOC','A-LOC']
 
 sys.path.insert(0,str(HERE))
@@ -31,6 +33,8 @@ def smi(query,devices):
     return subprocess.check_output(['nvidia-smi','-i',devices,'--query-'+query,'--format=csv,noheader,nounits'],text=True,timeout=10)
 
 def lock_names(group):
+    if group=='pair34':
+        return lock_names('numa0')+['h3-3,4']
     if group=='numa0':
         return ['h3-perf','h3-0,1,3,4','h3-0,1,2,3']
     return ['h3-perf','h3-5,6,8,9','storyboard-8','h3-8,9']
@@ -44,9 +48,15 @@ def stop(proc):
             os.killpg(proc.pid,signal.SIGTERM)
             proc.wait(timeout=45)
 
-def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False):
+def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False):
     order,policy=variant.split('-')
     override={}
+    if group=='pair34' and not precision:
+        raise ValueError('pair34 is reserved for the precision study')
+    if precision:
+        if variant not in ('A-default','A-fp8') or diagnose or eager or trace or protocol or compile_study:
+            raise ValueError('invalid precision study variant')
+        policy='default'
     if compile_study:
         if variant not in (compile_patch.BASE,compile_patch.GUARD) or diagnose or eager or trace or protocol:
             raise ValueError('invalid compiler study variant')
@@ -56,8 +66,9 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
             raise ValueError('protocol runs require plain A order')
         override=PROFILES[policy]
         policy='default'
-    order=GROUPS[group][order]
-    devices=GROUPS[group]['B']
+    orders=(PRECISION_GROUPS if precision else GROUPS)[group]
+    order=orders[order]
+    devices=orders['B']
     with socket.socket() as sock:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         sock.bind(('127.0.0.1',PORT))
@@ -76,8 +87,10 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         env['NCCL_P2P_LEVEL']='LOC'
     cmd=shlex.split(subprocess.check_output([ROOT/'workspace/h3/serve_fl2va_4gpu.sh'],env=env,text=True).splitlines()[-1])
     cmd[cmd.index('--port')+1]=str(PORT)
-    if trace or protocol or compile_study:
-        node=group[-1]
+    if precision and variant=='A-fp8':
+        cmd.extend(['--diffusion-quantization-config',FP8_CONFIG])
+    if trace or protocol or compile_study or precision:
+        node='0' if group=='pair34' else group[-1]
         if cmd[1:3]!=['--cpunodebind='+node,'--membind='+node]:
             raise RuntimeError('incorrect NUMA binding')
     if trace:
@@ -105,6 +118,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
             meta['nccl_override']=override
         if compile_study:
             meta['compile_study']=True
+        if precision:
+            meta['precision_study']=True
         write(folder/'config.json',meta)
         note('starting',variant,folder)
         fields='timestamp,index,memory.used,utilization.gpu,power.draw,temperature.gpu,clocks.current.sm,pcie.link.gen.current,pcie.link.width.current'
@@ -161,15 +176,18 @@ def main():
     mode.add_argument('--protocol',choices=sorted(set(PROFILES)-{'default'}),
                       help='compare one NCCL change with default, two independent launches')
     mode.add_argument('--compile-study',action='store_true',help='compare default and conditional FL2VA layer index')
+    mode.add_argument('--precision',action='store_true',help='compare BF16 and dynamic transformer FP8')
     parser.add_argument('--reverse-groups',action='store_true',help='run the paired candidate first')
-    parser.add_argument('--gpu-group',choices=sorted(GROUPS),help='required for paired studies, optional for --trace or --control')
+    parser.add_argument('--gpu-group',choices=sorted(PRECISION_GROUPS),help='required for paired studies, pair34 only with --precision')
     source=parser.add_mutually_exclusive_group()
     source.add_argument('--replay',type=Path,help='use archived inputs and prompt seeds from a previous E1 directory')
     source.add_argument('--first-frame',type=Path,help='trace or control only, absolute path to a 1344x768 PNG')
     parser.add_argument('variants',nargs='*',help=', '.join(DEFAULT))
     args=parser.parse_args()
     pair=args.trace or args.control
-    paired=bool(args.protocol or args.compile_study)
+    paired=bool(args.protocol or args.compile_study or args.precision)
+    if args.gpu_group=='pair34' and not args.precision:
+        parser.error('pair34 requires --precision')
     if not pair and (args.first_frame or (args.gpu_group and not paired)):
         parser.error('unexpected group or first frame for this mode')
     if args.reverse_groups and not paired:
@@ -181,7 +199,12 @@ def main():
     if paired:
         if args.variants or not args.gpu_group:
             parser.error('paired studies require an explicit --gpu-group and no positional variants')
-        variants=['A-default','A-'+args.protocol] if args.protocol else [compile_patch.BASE,compile_patch.GUARD]
+        if args.precision:
+            variants=['A-default','A-fp8']
+        elif args.protocol:
+            variants=['A-default','A-'+args.protocol]
+        else:
+            variants=[compile_patch.BASE,compile_patch.GUARD]
         if args.reverse_groups:
             variants.reverse()
     elif any(v not in DEFAULT for v in variants) or len(set(variants))!=len(variants):
@@ -206,14 +229,17 @@ def main():
         kind='profile'
     if args.compile_study:
         kind='compile'
+    if args.precision:
+        kind='precision'
     session=ROOT/'outputs/h3/experiments'/(kind+'-'+stamp())
     session.mkdir()
-    provenance.save(session,data,GROUPS[group]['B'])
+    orders=(PRECISION_GROUPS if args.precision else GROUPS)[group]
+    provenance.save(session,data,orders['B'])
     logdir=ROOT/'logs/h3/perf'
     logdir.mkdir(parents=True,exist_ok=True)
     (logdir/('latest' if kind=='perf' else kind+'-latest')).write_text(session.name)
-    write(session/'plan.json',dict(variants=variants,orders=GROUPS[group],diagnose=args.diagnose,eager=args.eager,
-          trace=args.trace,control=args.control,protocol=args.protocol,compile_study=args.compile_study,
+    write(session/'plan.json',dict(variants=variants,orders=orders,diagnose=args.diagnose,eager=args.eager,
+          trace=args.trace,control=args.control,protocol=args.protocol,compile_study=args.compile_study,precision_study=args.precision,
           gpu_group=group,warmups=1 if args.diagnose or pair else 2,
           measured=1 if args.control else 0 if args.diagnose or args.trace else 3))
     for variant in variants:
@@ -225,7 +251,7 @@ def main():
         if paired and variant==variants[1]:
             inputs=data[:2]+list(reversed(data[2:]))
         run(path,variant,inputs,args.diagnose,args.eager,args.trace,group,protocol=bool(args.protocol),
-            compile_study=args.compile_study)
+            compile_study=args.compile_study,precision=args.precision)
     if (session/'STOP').exists():
         note('stopped',session)
         return

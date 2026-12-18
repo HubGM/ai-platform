@@ -1,7 +1,7 @@
 """Offline paired H3 E2 analysis. Run with the session root after both launches.
 
 protocol.csv has one row per hot shot. Positive savings mean lower values.
-mean_w sums four per-device power averages over a request. protocol.json
+mean_w sums per-device power averages over a request. protocol.json
 also contains warmup checks, per-device metrics and media comparisons.
 """
 import argparse
@@ -59,7 +59,7 @@ def settings(plan, configs):
 
 
 def check_workers(workers, observed, key, expected, order):
-    ensure(len(observed) == 4 and [(w['pid'], w['index']) for w in workers] ==
+    ensure(len(observed) == len(order.split(',')) in (2, 4) and [(w['pid'], w['index']) for w in workers] ==
            [(w['pid'], w['gpu']) for w in observed], 'worker identity mismatch')
     for worker in observed:
         env = worker['env']
@@ -91,7 +91,7 @@ def inspect(folder, order):
     ensure(load(folder/'preflight.json')['status'] == 'PASS', f'{folder.name} preflight')
     log = (folder/'server.log').read_text(errors='replace')
     ensure('ERROR ' not in log and 'Traceback (most recent call last)' not in log and
-           log.count('4 denoiser forwards') >= 4, f'{folder.name} server or adapter failure')
+           log.count('4 denoiser forwards') >= len(order), f'{folder.name} server or adapter failure')
     blocks = log.split('Video sampling params: steps=')[1:]
     ensure(len(blocks) == len(SHOTS), 'unexpected number of server requests')
     series = telemetry.read(folder/'telemetry.csv', order)

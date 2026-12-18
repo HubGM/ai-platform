@@ -9,6 +9,10 @@ fi
 case "${H3_GPU_GROUP:-numa1}" in
   numa0) selected=0,1,3,4; ordered=0,3,1,4; node=0 ;;
   numa1) selected=5,6,8,9; ordered=5,8,6,9; node=1 ;;
+  pair34)
+    # Command preparation only. h3-perf holds the overlapping NUMA0 locks.
+    [[ "${1:-}" != --run && "${H3_PARTITION:-}" == FrameTurbo4 ]] || exit 2
+    selected=3,4; ordered=3,4; node=0 ;;
   pair89) selected=8,9; ordered=8,9; node=1 ;;
   *) printf 'H3_GPU_GROUP must be numa0, numa1 or pair89\n' >&2; exit 2 ;;
 esac
@@ -52,7 +56,7 @@ esac
 # With two GPUs distribute the DiT via TP, stream only the text encoder.
 parallel=(--num-gpus 4 --tensor-parallel-size 2 --usp 2 --ring 1
   --text-encoder-tp-size 4 --vae-patch-parallel-size 4)
-if [[ "${H3_GPU_GROUP:-}" == pair89 ]];then
+if [[ "${H3_GPU_GROUP:-}" == pair89 || "${H3_GPU_GROUP:-}" == pair34 ]];then
   parallel=(--num-gpus 2 --tensor-parallel-size 2 --usp 1 --ring 1
     --text-encoder-tp-size 2 --vae-patch-parallel-size 2
     --diffusion-offload-config '{"mode":"layer","components":["text_encoder"]}')
@@ -65,7 +69,7 @@ cmd=(numactl "--cpunodebind=$node" "--membind=$node" vllm serve "$model"
   --diffusion-attention-backend CUDNN_ATTN "${extra[@]}")
 # Keep the measured modes tied to their original four-card groups. A saved
 # preference for the other group leaves this launch at its normal defaults.
-if [[ "${H3_PARTITION:-}" == FrameTurbo4 && "${H3_GPU_GROUP:-numa1}" != pair89 &&
+if [[ "${H3_PARTITION:-}" == FrameTurbo4 && "${H3_GPU_GROUP:-numa1}" != pair* &&
       "${H3_NCCL_PROFILE:-default}" == default ]]; then
   frame_mode="${H3_FRAME4_MODE:-}"
   if [[ -z "$frame_mode" ]]; then
