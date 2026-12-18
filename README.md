@@ -1,31 +1,53 @@
-# AI Platform
+# MiniMax H3 多卡推理优化
 
-本仓库保存服务器上的平台脚本、工作流、ComfyUI 本地改动和文档。入口见 [ComfyUI 使用指南](docs/h3/COMFYUI.md) 和 [服务器硬件与性能](docs/server-hardware.md)。
+AI Platform 基于 **vLLM-Omni** 提供双卡和四卡视频生成服务。项目用 CUDA 时间线分析推理瓶颈，针对算子、通信和编译开销做对照实验，并用相同的首帧、提示词和种子回放请求，验证音画一致性。
 
-H3 首帧推理的实测与复现见 [E1 四卡卡序](docs/h3/PERFORMANCE.md)、[E2 NCCL 与注意力](docs/h3/E2.md)、[E3 首次请求优化与 guard 模式](docs/h3/E3.md)、[E4 双卡 BF16 与在线 FP8](docs/h3/E4.md)、[E5 算子级分析](docs/h3/E5.md) 和 [E6 手写 Triton 融合算子](docs/h3/E6.md)。
+[Triton 内核](workspace/h3/perf/qk_pack.py) · [性能分析](docs/h3/E5.md) · [实验复现](workspace/h3/perf/README.md) · [工作流](docs/h3/COMFYUI.md) · [硬件拓扑](docs/server-hardware.md)
 
-- `bin/` 包含启动、状态查询和运维脚本。
-- `workspace/` 包含 H3、分镜、ComfyUI 工作流及自定义节点、性能测试代码。
-- `docs/` 包含操作说明和测试记录。
+## 性能实测
 
-模型、运行环境、第三方可执行文件、未修改的 ComfyUI 主体、私人素材、登录凭据、输出和历史备份目录均未打包。换机时需另行准备依赖、模型和本地配置。部分脚本使用本机绝对路径。
+四张 RTX PRO 5000 72 GB 通过 PCIe 互联，采用两路张量并行（TP）和两路 Ulysses 序列并行（SP）。使用 FrameTurbo4 四步 BF16 推理生成 **1344 × 768、124 帧** 的有声视频，[三次热请求](docs/h3/PERFORMANCE.md)从提交到收到 MP4 的耗时中位数为 **34.76 秒**。
 
-## 保存修改
+| 优化项 | 测量指标 | 基线 → 优化后 | 降幅 |
+| --- | --- | ---: | ---: |
+| [Triton 算子融合](docs/h3/E6.md) | Q/K 本地微基准中位数 | 1.166 → 0.608 ms | **47.86%** |
+| [减少重复编译](docs/h3/E3.md) | 服务就绪后首请求平均耗时 | 52.24 → 47.12 s | **9.81%** |
+| [按需构造张量](docs/h3/PERF-20261218.md#保存和有声预览) | 客户端 Python 进程峰值内存 | 5,028 → 646 MiB | **87.2%** |
 
-在项目根目录运行。以下示例提交一份文档，按需替换路径和提交说明。提交前检查暂存内容，避免加入敏感信息。
+## GPU 时间分布
+
+[四卡时间线](docs/h3/PERF-20261218.md)记录了一次热请求的 388,773 次 GPU 内核调用。GEMM、Attention 和 NCCL 合计占内核累计时间的 **92.47%**。下图按[每张卡的统计结果](docs/h3/E5-families.csv)取平均，完整请求的延迟另在关闭 profiler 后测量。
+
+![GPU 内核累计时间的四卡均值为 33.36 秒，其中 GEMM 占 33.49%，Attention 占 30.16%，NCCL 占 28.81%，其他占 7.53%](docs/h3/kernel-time.svg)
+
+## Triton 算子融合
+
+Ulysses 需要把 Q、K 按目标 GPU 分组发送。[Triton 内核](workspace/h3/perf/qk_pack.py) 直接读取 QKV 投影视图，完成 RMSNorm 和 RoPE 后将结果写入连续的发送缓冲区。它保留了旋转前的 BF16 舍入步骤，将每层的本地内核启动从 **4 次合并为 1 次**。
+
+- **微基准**用合成输入复现模型的张量步长，交替执行 [40 轮](docs/h3/E6-micro2.csv)，每轮取最慢卡耗时。计入两次 All-to-All 后，耗时中位数从 8.571 ms 降至 8.021 ms，降低 **6.41%**。
+- **整片回放**中，5 对 MP4（含预热）逐字节一致。融合前，这段本地计算只占内核累计时间的 0.65%。[三个正式镜头](docs/h3/E6-pairs.csv)的模型总耗时降低 0.124%，尚未观察到稳定的整片加速，融合内核保留为实验选项。
+
+## 首次请求与客户端内存
+
+- **TorchDynamo** 根据 DiT 层号生成的条件会触发重复编译。单首帧请求未启用参考 KV 缓存时，[跳过层号读取](workspace/h3/perf/compile_patch.py)。两轮对照中，触及重编译上限的警告从 8 次降至 0 次，10 对 MP4 逐字节一致。
+- **ComfyUI 客户端**保留原始 MP4 并逐帧验证。只有下游编辑节点需要像素时才[构造并缓存浮点张量](workspace/comfy/ComfyUI-0.48.0/custom_nodes/ComfyUI-vLLM-Omni/comfyui_vllm_omni/utils/format.py)。[9 对 CPU 回放](docs/h3/PERF-20261218.md#保存和有声预览)中，视频对象构造及保存预览的耗时中位数从 1.219 s 降至 0.394 s，预览文件哈希一致。
+
+## 复现与验证
+
+在仓库根目录运行[离线测试](workspace/h3/perf/test_ops_profile.py)，用合成 CUDA 事件验证算子识别、时间区间统计和异常输入处理。只需 Python 3.12 标准库，无需 GPU 或模型权重。
 
 ```bash
-git status -sb
-git add -- docs/server-hardware.md
-git diff --cached
-git commit -m "更新服务器硬件记录"
-git push
+python3 -B workspace/h3/perf/test_ops_profile.py -v
 ```
 
-## 查看和撤销
+[GPU 实验指南](workspace/h3/perf/README.md)列出了环境配置、基准测试和结果校验命令。实测环境使用 PyTorch 2.14.0、vLLM-Omni 0.34.0、Triton 3.8.0 和 NCCL 2.30.7。仓库包含代码、工作流和汇总 CSV。运行完整实验需另备权重、适配器、依赖环境和素材，并根据本机路径及显卡拓扑调整[启动配置](workspace/h3/serve_fl2va_4gpu.sh)。
 
-用 `git log --oneline --decorate -20` 查看最近版本，用 `git show 提交号` 检查具体改动。先保存手头的工作，确保工作区干净。
+| 实验 | 实现 | 报告 |
+| --- | --- | --- |
+| 多卡通信 | [NCCL 基准](workspace/h3/perf/pair_screen.py) | [E1 卡序与编译](docs/h3/PERFORMANCE.md) · [E2 通信与注意力](docs/h3/E2.md) |
+| 编译与量化 | [编译对照](workspace/h3/perf/compile_compare.py) · [FP8 基准](workspace/h3/perf/fp8_probe.py) | [E3 重编译](docs/h3/E3.md) · [E4 双卡 FP8](docs/h3/E4.md) |
+| 算子融合 | [时间线分析](workspace/h3/perf/ops_profile.py) · [配对回放](workspace/h3/perf/qk_compare.py) | [E5 算子分析](docs/h3/E5.md) · [E6 Triton 融合](docs/h3/E6.md) |
 
-- 撤销一条普通提交时运行 `git revert 提交号`，确认后执行 `git push`。这会保留原有历史并新增撤销记录。冲突时可以用 `git revert --abort` 取消。
-- 只恢复初始版本中的单个文件时，运行 `git restore --source=baseline -- docs/server-hardware.md`，再按上面步骤检查、提交和推送。
-- 要单独查看首次快照，可运行 `git worktree add --detach ../ai-platform-baseline baseline`。该目录只包含 Git 跟踪的文件。
+## 视频生成服务
+
+[ComfyUI 使用指南](docs/h3/COMFYUI.md)介绍双卡与四卡服务的启动、模型切换和显存回收。[40 套工作流](workspace/comfy/user/default/workflows/)覆盖文生视频、首尾帧控制、参考音视频、分镜生成和局部重拍。上述四卡实验使用[工作流 18](workspace/comfy/user/default/workflows/18%20Turbo%204步首帧有声视频.json) 的首帧生成配置。

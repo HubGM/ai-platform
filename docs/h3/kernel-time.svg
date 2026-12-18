@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 194" width="960" height="194" role="img" aria-labelledby="title desc">
+  <title id="title">H3 FrameTurbo4 · GPU kernel time</title>
+  <desc id="desc">One profiled request. Mean share of cumulative kernel duration across four GPUs. GEMM 33.49%, Attention 30.16%, NCCL 28.81%, Other 7.53%. See E5-families.csv.</desc>
+  <defs>
+    <clipPath id="bar"><rect x="32" y="57" width="896" height="28" rx="5"/></clipPath>
+  </defs>
+  <rect width="960" height="194" rx="12" fill="#101c30"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
+    <text x="32" y="36" font-size="20" font-weight="600" fill="#f1f5fb">GPU kernel time</text>
+    <text x="928" y="36" text-anchor="end" font-size="17" fill="#c4d2e7">FrameTurbo4  ·  BF16  ·  33.36 s per GPU</text>
+    <!-- E5-families.csv. Average the percentages over ranks before rounding. -->
+    <g clip-path="url(#bar)">
+      <rect x="32" y="57" width="300.11" height="28" fill="#62dcca"/>
+      <rect x="332.11" y="57" width="270.27" height="28" fill="#7cafff"/>
+      <rect x="602.38" y="57" width="258.17" height="28" fill="#c3a6ff"/>
+      <rect x="860.55" y="57" width="67.45" height="28" fill="#93a5bf"/>
+      <path d="M332.11 57v28 M602.38 57v28 M860.55 57v28" stroke="#101c30" stroke-width="3"/>
+    </g>
+    <path d="M249 109v59 M480 109v59 M711 109v59" stroke="#34455b"/>
+    <g font-size="18" font-weight="600">
+      <text x="32" y="122" fill="#62dcca">GEMM</text>
+      <text x="273" y="122" fill="#7cafff">Attention</text>
+      <text x="504" y="122" fill="#c3a6ff">NCCL</text>
+      <text x="735" y="122" fill="#b8c7db">Other</text>
+    </g>
+    <g font-size="30" font-weight="600" fill="#f5f8fd">
+      <text x="32" y="162">33.49%</text>
+      <text x="273" y="162">30.16%</text>
+      <text x="504" y="162">28.81%</text>
+      <text x="735" y="162">7.53%</text>
+    </g>
+    <g font-size="17" fill="#c4d2e7">
+      <text x="165" y="161">11.17 s</text>
+      <text x="406" y="161">10.06 s</text>
+      <text x="637" y="161">9.61 s</text>
+      <text x="848" y="161">2.51 s</text>
+    </g>
+  </g>
+</svg>
