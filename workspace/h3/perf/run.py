@@ -1,4 +1,4 @@
-"""H3 E1 and single hot CUDA trace. Run via bin/h3-perf."""
+"""H3 E1, hot CUDA traces and single-variable NCCL comparisons. Run via bin/h3-perf."""
 from pathlib import Path
 import argparse, datetime, fcntl, json, os, secrets, shlex, signal, socket, subprocess, sys, time
 import requests
@@ -14,6 +14,7 @@ DEFAULT=['A-default','B-default','B-LOC','A-LOC']
 
 sys.path.insert(0,str(HERE))
 import audit, client, provenance, rank_check, trace_capture
+from protocols import PROFILES
 
 def stamp():
     return datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -43,8 +44,14 @@ def stop(proc):
             os.killpg(proc.pid,signal.SIGTERM)
             proc.wait(timeout=45)
 
-def run(folder,variant,data,diagnose,eager,trace=False,group='numa1'):
+def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False):
     order,policy=variant.split('-')
+    override={}
+    if protocol:
+        if order!='A' or diagnose or eager or trace:
+            raise ValueError('protocol runs require plain A order')
+        override=PROFILES[policy]
+        policy='default'
     order=GROUPS[group][order]
     devices=GROUPS[group]['B']
     with socket.socket() as sock:
@@ -60,14 +67,16 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1'):
         if key.startswith('NCCL_') or key.lower() in ('http_proxy','https_proxy','all_proxy'):
             del env[key]
     env['CUDA_VISIBLE_DEVICES']=order
+    env.update(override)
     if policy=='LOC':
         env['NCCL_P2P_LEVEL']='LOC'
     cmd=shlex.split(subprocess.check_output([ROOT/'workspace/h3/serve_fl2va_4gpu.sh'],env=env,text=True).splitlines()[-1])
     cmd[cmd.index('--port')+1]=str(PORT)
-    if trace:
+    if trace or protocol:
         node=group[-1]
         if cmd[1:3]!=['--cpunodebind='+node,'--membind='+node]:
             raise RuntimeError('incorrect NUMA binding')
+    if trace:
         trace_capture.configure(folder,cmd,env)
     if diagnose:
         cmd.append('--enable-diffusion-pipeline-profiler')
@@ -86,6 +95,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1'):
         session.headers['Authorization']='Bearer '+env['VLLM_API_KEY']
         meta={'variant':variant,'order':order,'policy':policy,'cmd':cmd,'started':stamp(),
               'diagnose':diagnose,'eager':eager,'trace':trace,'gpu_group':group,'start_epoch':time.time()}
+        if protocol:
+            meta['nccl_override']=override
         write(folder/'config.json',meta)
         note('starting',variant,folder)
         fields='timestamp,index,memory.used,utilization.gpu,power.draw,temperature.gpu,clocks.current.sm,pcie.link.gen.current,pcie.link.width.current'
@@ -137,20 +148,31 @@ def main():
     mode.add_argument('--eager',action='store_true',help='measure --enforce-eager without profiling (default A-default only)')
     mode.add_argument('--trace',action='store_true',help='trace one hot A-default bowl request after warmup')
     mode.add_argument('--control',action='store_true',help='same warmup and bowl as --trace, without profiler')
-    parser.add_argument('--gpu-group',choices=sorted(GROUPS),help='trace or control only, default numa1')
+    mode.add_argument('--protocol',choices=sorted(set(PROFILES)-{'default'}),
+                      help='compare one NCCL change with default, two independent launches')
+    parser.add_argument('--reverse-groups',action='store_true',help='run the protocol candidate first')
+    parser.add_argument('--gpu-group',choices=sorted(GROUPS),help='required for --protocol, optional for --trace or --control')
     source=parser.add_mutually_exclusive_group()
     source.add_argument('--replay',type=Path,help='use archived inputs and prompt seeds from a previous E1 directory')
     source.add_argument('--first-frame',type=Path,help='trace or control only, absolute path to a 1344x768 PNG')
     parser.add_argument('variants',nargs='*',help=', '.join(DEFAULT))
     args=parser.parse_args()
     pair=args.trace or args.control
-    if not pair and (args.gpu_group or args.first_frame):
-        parser.error('--gpu-group and --first-frame require --trace or --control')
+    if not pair and (args.first_frame or (args.gpu_group and not args.protocol)):
+        parser.error('unexpected group or first frame for this mode')
+    if args.reverse_groups and not args.protocol:
+        parser.error('--reverse-groups requires --protocol')
     group=args.gpu_group or 'numa1'
     variants=args.variants or (['A-default','A-LOC'] if args.diagnose else ['A-default'] if args.eager or pair else DEFAULT)
     if pair and variants!=['A-default']:
         parser.error('--trace and --control only support A-default')
-    if any(v not in DEFAULT for v in variants) or len(set(variants))!=len(variants):
+    if args.protocol:
+        if args.variants or not args.gpu_group:
+            parser.error('--protocol requires an explicit --gpu-group and no positional variants')
+        variants=['A-default','A-'+args.protocol]
+        if args.reverse_groups:
+            variants.reverse()
+    elif any(v not in DEFAULT for v in variants) or len(set(variants))!=len(variants):
         parser.error('use one or more of '+str(DEFAULT))
     if ROOT.stat().st_dev==Path('/').stat().st_dev or ROOT!=Path.cwd():
         raise RuntimeError('check data disk')
@@ -167,7 +189,9 @@ def main():
         lock=(ROOT/'locks'/(name+'.lock')).open('a')
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         locks.append(lock)
-    kind='trace' if args.trace else 'control' if args.control else 'profile' if args.diagnose else 'eager' if args.eager else 'perf'
+    kind=next((name for name in ('protocol','trace','control','diagnose','eager') if getattr(args,name)), 'perf')
+    if kind=='diagnose':
+        kind='profile'
     session=ROOT/'outputs/h3/experiments'/(kind+'-'+stamp())
     session.mkdir()
     provenance.save(session,data,GROUPS[group]['B'])
@@ -175,14 +199,17 @@ def main():
     logdir.mkdir(parents=True,exist_ok=True)
     (logdir/('latest' if kind=='perf' else kind+'-latest')).write_text(session.name)
     write(session/'plan.json',dict(variants=variants,orders=GROUPS[group],diagnose=args.diagnose,eager=args.eager,
-          trace=args.trace,control=args.control,gpu_group=group,warmups=1 if args.diagnose or pair else 2,
+          trace=args.trace,control=args.control,protocol=args.protocol,gpu_group=group,warmups=1 if args.diagnose or pair else 2,
           measured=1 if args.control else 0 if args.diagnose or args.trace else 3))
     for variant in variants:
         if (session/'STOP').exists():
             break
         path=session/variant
         path.mkdir()
-        run(path,variant,data,args.diagnose,args.eager,args.trace,group)
+        inputs=data
+        if args.protocol and variant==variants[1]:
+            inputs=data[:2]+list(reversed(data[2:]))
+        run(path,variant,inputs,args.diagnose,args.eager,args.trace,group,protocol=bool(args.protocol))
     if (session/'STOP').exists():
         note('stopped',session)
         return

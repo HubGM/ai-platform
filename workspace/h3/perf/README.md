@@ -72,6 +72,35 @@ CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B workspace
 - `full` 从首个 GPU kernel 开始至最后一个结束。`gap_ms` 仅表示没有观察到 kernel。若有 `first_to_last_sendrecv`，它仅按内核名截取首尾边界，未按模型阶段切分。核函数排行按持续时间求和，可能重复计入并发区间。
 - 采集开销会影响延迟。单凭 NCCL 独占区间无法推算可节省时间、传输带宽或关键路径。性能收益需在同一组卡关闭采集后另做配对实验。
 
+### E2　先筛选双组通信，再测完整推理
+
+这一轮沿用 [CUDA 时间线](../../../docs/h3/PERF-20261218.md) 的两种 BF16 大消息。两对卡并发做 AllReduce，然后更换进程组，两对卡并发做 All-to-All。每个配置重新启动四个进程，保留 NCCL 调优日志。支持的单项设置见 [protocols.py](protocols.py)。仅在分配给自己的组上运行。下例为 NUMA 0 的四张卡，使用项目 H3 环境。
+
+```bash
+bin/with-platform-env envs/h3/bin/python -I -B -u workspace/h3/perf/pair_screen.py \
+  --gpu-group numa0 default buf1 buf512k buf256k buf2 buf1 default
+s="outputs/h3/experiments/$(cat logs/h3/perf/screen-latest)"
+cat "$s/results.json"
+```
+
+每种操作先预热 10 次，再正式测试 5 轮。各进程用 CUDA 事件测量每轮 20 次操作的平均时间。每轮取最慢进程的时间，再取 5 轮中位数。每轮结束后按元素校验输出。两类操作分开计时，不能直接外推为整段视频的加速比。通信日志保留在每组的 `nccl.*.log` 中。
+
+在相同卡组启动两次独立 H3 服务。第一组默认，第二组仅设置 `NCCL_BUFFSIZE=1048576`。固定卡序、启动命令、输入、种子和前两条预热，第二组倒序拍摄三个正式镜头。以下示例从已完成的 E1 重放。省略 `--replay` 时使用本地默认素材。
+
+```bash
+d=outputs/h3/experiments/perf-20261216T131231Z
+bin/h3-perf --protocol buf1 --gpu-group numa0 --replay "$d"
+e="outputs/h3/experiments/$(cat logs/h3/perf/protocol-latest)"
+CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
+  workspace/h3/perf/protocol_compare.py "$e"
+```
+
+要交换两种配置的启动先后顺序，在 `bin/h3-perf` 命令加 `--reverse-groups`，再读取新目录并独立分析。第二轮重放仍使用同一份 E1 输入。运行期间可在本轮根目录创建 `STOP`，控制器会在下一条请求或下一组启动前停止。完整性校验要求同轮两组均跑完。
+
+- `protocol.json` 记录所有预热和正式请求的音画、设备、计时与采样信息。只有正式请求进入统计。每个进程按白名单检查实际环境变量，并以 GPU UUID、PCI 地址和日志确认物理映射。
+- `protocol.csv` 按镜头匹配，正的 `saved` 表示候选值更低。检查引擎时间与提交到下载时间，结合逐帧 SSIM、解码画面和音频哈希判断输出是否变化。
+- 这些设置只传给对应的测试进程。不会改动 ComfyUI 服务、NCCL 全局配置或生产环境。
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。
