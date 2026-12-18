@@ -300,6 +300,23 @@ replay=outputs/h3/experiments/perf-20261216T131231Z
 python3 -I -B workspace/h3/perf/e9_review.py docs/h3/E9-samples.csv docs/h3/E9-precision.csv
 ```
 
+### E10 自适应试验
+
+[试验结果](../../../docs/h3/E10.md)使用通过完整核验的 E9 目录和独立的四卡分层诊断。以下命令会重新启动一个四卡研究服务，串行处理 11 个请求，再退出和回收显存。参数替换成本机对应的目录。第一份目录必须有 `e9.json`，第二份须有三层四卡的 48 条检查。
+
+```bash
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+e9=outputs/h3/experiments/e9-20261218T122422Z
+diagnostic=outputs/h3/experiments/e9-check-20261218T125130Z
+"${research[@]}" workspace/h3/perf/e10_run.py --gpu-group numa0 --e9 "$e9" --diagnostic "$diagnostic" &&
+  trial="outputs/h3/experiments/$(cat logs/h3/perf/e10-latest)" &&
+  CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/e10_compare.py "$trial" "$e9"
+```
+
+- [筛选与调度](e10_policy.py)只对这次的 BF16、TP2 × SP2、FL2VA 和 FrameTurbo4 组合生效。试验锁定 E9 观察到的行数与候选表，二分块属于待验证路径。普通服务不读取试验表。
+- 首层通过全局进程组交换行数和分块建议。相同行数的策略分歧统一使用整块，行数冲突、拓扑不符或同一请求内形状改变会中止实验。已提交归约后不会重试当前请求。四个工作进程记录的决策必须一致。
+- [离线复核](e10_compare.py)检查 E9、E10 的启动参数、物理卡、软件包、模型版本、适配器、进程凭证、输入、时序和媒体，输出 `e10.json` 与 `e10-samples.csv`。CSV 中 `chunks=1` 表示将两处整块归约移至投影外执行，与 E9 的 C 组相同。
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。

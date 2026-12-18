@@ -19,6 +19,11 @@ def schedule(folder):
     """Embed a validated snapshot in the worker module to avoid live reads across ranks."""
     if folder.name in ('A-default', 'A-boundary'):
         return None
+    if folder.name == 'A-adaptive':
+        modes = json.loads((folder/'schedule.json').read_text())
+        if not isinstance(modes, list) or not modes or any(m != 'auto' for m in modes):
+            raise ValueError('expected only adaptive requests')
+        return tuple(modes)
     if folder.name != 'A-sweep':
         raise ValueError('unexpected E9 variant')
     modes = json.loads((folder/'schedule.json').read_text())
@@ -40,6 +45,17 @@ def files(folder):
                 text = blocks(text, modes)
             if modes is not None:
                 payload['e9_pipeline.py'] = (HERE/'e9_pipeline.py').read_bytes() + RECEIPT.encode()
+            if folder.name == 'A-adaptive':
+                table = json.loads((folder/'policy.json').read_text())
+                if table != {'19904': 4, '17344': 2, '17376': 2}:
+                    raise ValueError('unexpected E10 trial table')
+                frozen = {int(n): int(chunks) for n, chunks in table.items()}
+                payload['e10_policy.py'] = ((HERE/'e10_policy.py').read_bytes()
+                                             + f'\nTABLE = {frozen!r}\n'.encode() + RECEIPT.encode())
+                text = text.replace('from e9_pipeline import pipeline as _e9_pipeline',
+                                    'import e9_pipeline\n    from e10_policy import adaptive as _e9_pipeline')
+                text = text.replace('get_tp_group().device_group, mode)',
+                                    'get_tp_group().device_group, mode, _e9_calls)')
             payload['minimax_h3_blocks.py'] = (text+RECEIPT).encode()
     for name, data in payload.items():
         compile(data, name, 'exec')
