@@ -48,6 +48,19 @@ p="outputs/h3/experiments/$(cat logs/h3/perf/profile-latest)"
 python3 -B workspace/h3/perf/profile_report.py "$p"
 ```
 
+### 离线验证 ComfyUI 保存路径
+
+以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。
+
+```bash
+bin/with-platform-env envs/comfyui/bin/python -I -B workspace/h3/perf/check_native_api.py
+bin/with-platform-env nice -n 10 numactl --cpunodebind=0 --membind=0 \
+  envs/comfyui/bin/python -I -B -u workspace/h3/perf/bench_native.py \
+  "$d"/A-default/{bowl,aerial,keeper}/h3.mp4
+```
+
+逐次耗时和内存统计写入 `outputs/h3/experiments/save-时间戳/summary.json`，只在原片、预览和组件校验全部通过后生成。[本机结果](../../../docs/h3/PERF-20261218.md)。
+
 ## 指标与检查
 
 - `samples.csv` 保留所有请求。`summary.csv` 取每组 3 个热请求中位数，峰值显存和最高温度取最大值。`pairs.csv` 按镜头配对，saved 为原值减测试值，正值表示节省。理论每小时连续出片量按三镜实测总时长折算，未包含进程启动、剪辑和人工操作。

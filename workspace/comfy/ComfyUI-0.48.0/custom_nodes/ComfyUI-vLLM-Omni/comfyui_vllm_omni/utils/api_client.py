@@ -21,6 +21,7 @@ import torch
 from comfy_api.input import AudioInput, VideoInput
 
 from .format import (
+    H3NativeVideo,
     audio_to_base64,
     audio_to_bytes,
     base64_to_audio,
@@ -622,6 +623,8 @@ class VLLMOmniClient:
                 form.add_field("extra_params", json.dumps(extra_params, ensure_ascii=False))
 
         payload = await self._submit_video_job(form)
+        if is_minimax_h3:
+            return H3NativeVideo(payload)
         video = bytes_to_video(payload)
         video.h3_native_mp4 = payload
         return video

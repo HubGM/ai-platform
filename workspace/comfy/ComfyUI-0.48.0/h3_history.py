@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 
 DB = Path(__file__).resolve().parent.parent / 'private' / 'h3-history.sqlite3'
+H3_OUTPUTS = {'H3SaveClip', 'KleinStory', 'H3ShortCut', 'H3VisionReview', 'H3CompareTakes'}
 
 def connect():
     db = sqlite3.connect(DB, timeout=3)
@@ -25,7 +26,7 @@ def store(item,limit):
     try:
         p=item['prompt']
         if not (item.get('status') or {}).get('completed') or not any(
-            p[2].get(str(node),{}).get('class_type') in ('H3SaveClip','KleinStory','H3ShortCut') for node in item['outputs']
+            p[2].get(str(node),{}).get('class_type') in H3_OUTPUTS for node in item['outputs']
         ):
             return
         # Keep the graph and timing metadata without credentials or a client session.

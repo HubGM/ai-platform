@@ -9,6 +9,7 @@ Original source at https://github.com/dougbtv/comfyui-vllm-omni, distributed und
 
 import base64
 import mimetypes
+from functools import cached_property
 from fractions import Fraction
 from io import BytesIO
 
@@ -181,6 +182,66 @@ def bytes_to_restored_video(video_bytes: bytes, frame_rate: Fraction) -> VideoIn
     output.seek(0)
     # File-backed VIDEO lets SaveVideo reuse streams instead of encoding again.
     return InputImpl.VideoFromFile(output)
+
+
+class H3NativeVideo(VideoInput):
+    """Keep H3's encoded output until a consumer actually needs float tensors."""
+
+    def __init__(self, payload: bytes):
+        self.h3_native_mp4 = payload
+        # The save and storyboard nodes copy the bytes without asking for
+        # components. Still catch a broken response before it enters their cache.
+        try:
+            with av.open(BytesIO(payload), mode="r") as container:
+                if not container.streams.video:
+                    raise ValueError("missing video stream")
+                video = container.streams.video[0]
+                audio = container.streams.audio[-1] if container.streams.audio else None
+                streams = [video] if audio is None else [video, audio]
+                self._rate = Fraction(video.average_rate or 1)
+                self._frames = 0
+                samples = 0
+                for frame in container.decode(*streams):
+                    if isinstance(frame, VideoFrame):
+                        self._dimensions = (frame.width, frame.height)
+                        self._frames += 1
+                    elif isinstance(frame, AudioFrame):
+                        samples += frame.samples
+                if not self._frames or (video.frames and self._frames != video.frames):
+                    raise ValueError("empty or incomplete video stream")
+                if audio is not None and not samples:
+                    raise ValueError("empty audio stream")
+        except (av.FFmpegError, ValueError) as exc:
+            raise RuntimeError(f"Failed to decode H3 video: {exc}") from exc
+
+    @cached_property
+    def _decoded(self):
+        # Preserve the original RGB conversion and audio sample boundaries.
+        return bytes_to_video(self.h3_native_mp4)
+
+    def get_components(self):
+        return self._decoded.get_components()
+
+    def get_dimensions(self):
+        return self._dimensions
+
+    def get_frame_rate(self):
+        return self._rate
+
+    def get_frame_count(self):
+        return self._frames
+
+    def get_duration(self):
+        return float(self._frames / self._rate)
+
+    def get_color_space(self):
+        return "sRGB"
+
+    def save_to(self, *args, **kwargs):
+        return self._decoded.save_to(*args, **kwargs)
+
+    def as_trimmed(self, *args, **kwargs):
+        return self._decoded.as_trimmed(*args, **kwargs)
 
 
 def bytes_to_video(video_bytes: bytes) -> VideoInput:
