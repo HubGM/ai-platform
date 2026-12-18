@@ -63,18 +63,20 @@ cmd=(numactl "--cpunodebind=$node" "--membind=$node" vllm serve "$model"
   "${parallel[@]}"
   --vae-parallel-mode tile --vae-use-tiling
   --diffusion-attention-backend CUDNN_ATTN "${extra[@]}")
-# Only the four-card NUMA1 FrameTurbo4 profile has a measured eager comparison.
-# Read on launch so the ComfyUI process and any active job can keep running.
-if [[ "${H3_PARTITION:-}" == FrameTurbo4 && "${H3_GPU_GROUP:-numa1}" == numa1 &&
+# Keep the measured modes tied to their original four-card groups. A saved
+# preference for the other group leaves this launch at its normal defaults.
+if [[ "${H3_PARTITION:-}" == FrameTurbo4 && "${H3_GPU_GROUP:-numa1}" != pair89 &&
       "${H3_NCCL_PROFILE:-default}" == default ]]; then
   frame_mode="${H3_FRAME4_MODE:-}"
   if [[ -z "$frame_mode" ]]; then
     frame_mode=$("$root/bin/h3-frame4-mode" status)
   fi
-  case "$frame_mode" in
-    default) ;;
-    eager) cmd+=(--enforce-eager) ;;
-    *) printf 'Expected default or eager for FrameTurbo4\n' >&2; exit 2 ;;
+  case "${H3_GPU_GROUP:-numa1}:$frame_mode" in
+    *:default|numa0:eager|numa1:guard) ;;
+    numa1:eager) cmd+=(--enforce-eager) ;;
+    numa0:guard)
+      cmd=("$root/envs/h3/bin/python" -I -B "$root/workspace/h3/perf/compile_patch.py" "${cmd[@]}") ;;
+    *) printf 'Expected default, eager or guard for FrameTurbo4\n' >&2; exit 2 ;;
   esac
 fi
 if [[ "${1:-}" != --run ]]; then

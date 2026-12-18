@@ -43,11 +43,16 @@ def summarize(events, rank, devices=None, clock=None):
     comm, other, send_recv = [], [], []
     sdpa = []
     calls, durations, host = Counter(), Counter(), Counter()
+    graph_ids, launches = Counter(), Counter()
+    streams = {'nccl':Counter(),'other':Counter()}
     for ev in events:
         if ev.get('ph') != 'X':
             continue
         name = ev.get('name', '')
         if ev.get('cat') != 'kernel':
+            if (ev.get('cat') in ('cuda_runtime','cuda_driver') and
+                    name.lower().startswith(('cudagraphlaunch','cugraphlaunch'))):
+                launches[name] += 1
             if name.lower().startswith(('nccl:', 'c10d::')):
                 host[name] += 1
             if ev.get('cat') == 'user_annotation' and name in ('pipeline_forward', 'diffusion_forward'):
@@ -62,6 +67,11 @@ def summarize(events, rank, devices=None, clock=None):
             continue
         key = name.lower()
         segment = start, start+dur
+        # Old captures may lack graph metadata. Missing is not evidence of
+        # eager execution. Count runtime/driver calls separately from kernels.
+        gid = ev['args'].get('graph id')
+        graph_ids['unknown' if type(gid)!=int or gid<0 else 'nonzero' if gid else 'zero'] += 1
+        streams['nccl' if 'nccl' in key else 'other'][str(ev['args'].get('stream','unknown'))] += 1
         if 'nccl' in key:
             comm.append(segment)
             groups[name].append(segment)
@@ -91,6 +101,9 @@ def summarize(events, rank, devices=None, clock=None):
             for k,v in sorted(groups.items())]
     summary = dict(rank=rank, kernels=len(comm)+len(other), nccl_kernels=len(comm),
                    full=overlap(comm, other), nccl=nccl, top_by_sum=top, host_calls=host)
+    summary['cuda_graph'] = dict(kernel_ids={k:graph_ids[k] for k in ('zero','nonzero','unknown')},
+                                 launch_api_calls=dict(launches))
+    summary['kernel_streams'] = streams
     if clock:
         base, start, end = clock
         first = base + min(min(comm)[0], min(other)[0])/1e6

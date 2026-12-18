@@ -1,0 +1,5 @@
+round,position,variant,ready_s,launch_to_first_download_s,recompile_limit_hits,layer_index_hits,hot_peak_mib,hot_api_s,hot_engine_s,warm1_api_s,warm1_engine_s,warm1_peak_mib,warm1_matches_default,warm2_api_s,warm2_engine_s,warm2_peak_mib,warm2_matches_default
+1,1,A-default,82.829,134.3292,4,4,50582,105.5615,103.19,51.1294,50.43,50868,True,35.1121,34.35,50196,True
+1,2,A-guard,83.321,131.1889,0,0,50008,105.4206,103.21,47.5057,46.66,50316,True,34.8924,34.22,49598,True
+2,1,A-guard,82.318,129.4019,0,0,50008,105.0827,103.04,46.7327,45.99,50316,True,35.0002,34.23,49598,True
+2,2,A-default,84.31,138.0212,4,4,50582,105.734,103.62,53.3593,52.53,50868,True,35.0935,34.38,50196,True

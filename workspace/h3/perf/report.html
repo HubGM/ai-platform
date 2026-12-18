@@ -103,7 +103,7 @@ const sec = value => f(value)+' s'
 const mem = value => f(value/1024)+' GiB'
 const sample = (variant,shot) => samples.find(r => r.variant===variant && r.shot===shot)
 if (data.protocol) {
-  el('series').textContent = 'E2'
+  el('series').textContent = data.series
   el('config').textContent = data.protocol
   el('other').parentElement.hidden = true
 }

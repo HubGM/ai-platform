@@ -1,4 +1,4 @@
-"""Build the private, offline HTML companion from verified E1 or E2 results."""
+"""Build the private, offline HTML companion from verified E1, E2 or E3 results."""
 import argparse
 import base64
 import hashlib
@@ -22,15 +22,23 @@ def add_clip(copies, sample, meta, path):
     sample['rms'] = meta['audio']['rms_dbfs']
 
 
-def build_protocol(root):
-    result = load(root/'protocol.json')
+def build_protocol(root, compile_study=False):
+    stem = 'compile' if compile_study else 'protocol'
+    result = load(root/(stem+'.json'))
     base, test = result['base'], result['test']
     ensure(result['ok'] and base=='A-default' and test!=base and
            set(result['launch_order'])=={base, test}, 'expected verified protocol results')
     order = '、'.join(result['order'].split(','))
-    variable, = result['override'].items()
+    if compile_study:
+        ensure(test=='A-guard', 'expected E3 guard results')
+        a,b = [result['summary'][k] for k in (base,test)]
+        change = (f"A-guard 仅在参考 KV 缓存启用时读取层号。四卡重编译上限警告次数"
+                  f"从 {a['recompile_limit_hits']} 变为 {b['recompile_limit_hits']}。")
+    else:
+        variable, = result['override'].items()
+        change = f"仅 {test} 设置 {'='.join(variable)}。"
     stats = dict(version=root.name, labels=LABELS, choices=[test], summary=[], samples=[],
-                 protocol=f"物理卡序 {order}。仅 {test} 设置 {'='.join(variable)}。"
+                 series='E3' if compile_study else 'E2', protocol=f"物理卡序 {order}。{change}"
                           f"启动顺序为 {' → '.join(result['launch_order'])}，第二组倒序生成三个镜头。")
     copies = {}
     for name in (base, test):
@@ -58,7 +66,7 @@ def build_protocol(root):
                               frame=diff['ssim_min_frame'],audio_equal=diff['audio_equal'],
                               video_equal=diff['video_equal'])
             stats['samples'].append(sample)
-    render(root,stats,copies,[('protocol','逐镜配对')])
+    render(root,stats,copies,[(stem,'逐镜配对')])
 
 
 def build(root, eager=None):
@@ -131,8 +139,9 @@ if __name__=='__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--eager',type=Path)
     mode.add_argument('--protocol',action='store_true',help='read paired protocol.json instead of E1')
+    mode.add_argument('--compile-study',action='store_true',help='read paired compile.json instead of E1')
     args = parser.parse_args()
-    if args.protocol:
-        build_protocol(args.root)
+    if args.protocol or args.compile_study:
+        build_protocol(args.root,args.compile_study)
     else:
         build(args.root,args.eager)

@@ -1,4 +1,4 @@
-"""H3 E1, hot CUDA traces and single-variable NCCL comparisons. Run via bin/h3-perf."""
+"""H3 E1, hot CUDA traces, NCCL and compilation comparisons. Run via bin/h3-perf."""
 from pathlib import Path
 import argparse, datetime, fcntl, json, os, secrets, shlex, signal, socket, subprocess, sys, time
 import requests
@@ -13,7 +13,7 @@ GROUPS={'numa1':ORDERS, 'numa0':{'A':'0,3,1,4','B':'0,1,3,4'}}
 DEFAULT=['A-default','B-default','B-LOC','A-LOC']
 
 sys.path.insert(0,str(HERE))
-import audit, client, provenance, rank_check, trace_capture
+import audit, client, compile_patch, provenance, rank_check, trace_capture
 from protocols import PROFILES
 
 def stamp():
@@ -44,9 +44,13 @@ def stop(proc):
             os.killpg(proc.pid,signal.SIGTERM)
             proc.wait(timeout=45)
 
-def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False):
+def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False):
     order,policy=variant.split('-')
     override={}
+    if compile_study:
+        if variant not in (compile_patch.BASE,compile_patch.GUARD) or diagnose or eager or trace or protocol:
+            raise ValueError('invalid compiler study variant')
+        policy='default'
     if protocol:
         if order!='A' or diagnose or eager or trace:
             raise ValueError('protocol runs require plain A order')
@@ -72,7 +76,7 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         env['NCCL_P2P_LEVEL']='LOC'
     cmd=shlex.split(subprocess.check_output([ROOT/'workspace/h3/serve_fl2va_4gpu.sh'],env=env,text=True).splitlines()[-1])
     cmd[cmd.index('--port')+1]=str(PORT)
-    if trace or protocol:
+    if trace or protocol or compile_study:
         node=group[-1]
         if cmd[1:3]!=['--cpunodebind='+node,'--membind='+node]:
             raise RuntimeError('incorrect NUMA binding')
@@ -90,6 +94,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         subprocess.run([sys.executable,'-I','-B',ROOT/'workspace/h3/preflight.py','--require-model','--gpus',devices],
                        check=True,stdout=preflight)
     (folder/'devices.csv').write_text(smi('gpu=index,uuid,pci.bus_id',devices))
+    if compile_study:
+        compile_patch.configure(folder,env)
     with requests.Session() as session,log.open('wb') as fp,(folder/'telemetry.csv').open('w') as tele:
         session.trust_env=False
         session.headers['Authorization']='Bearer '+env['VLLM_API_KEY']
@@ -97,6 +103,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
               'diagnose':diagnose,'eager':eager,'trace':trace,'gpu_group':group,'start_epoch':time.time()}
         if protocol:
             meta['nccl_override']=override
+        if compile_study:
+            meta['compile_study']=True
         write(folder/'config.json',meta)
         note('starting',variant,folder)
         fields='timestamp,index,memory.used,utilization.gpu,power.draw,temperature.gpu,clocks.current.sm,pcie.link.gen.current,pcie.link.width.current'
@@ -123,6 +131,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
             (folder/'pids.csv').write_text(smi('compute-apps=gpu_uuid,pid',devices))
             write(folder/'rank.json',rank_check.check_directory(folder,order))
             audit.capture(folder)
+            if compile_study:
+                compile_patch.verify(folder)
             client.measure(folder,session,BASE,meta,data)
         finally:
             try:
@@ -150,26 +160,28 @@ def main():
     mode.add_argument('--control',action='store_true',help='same warmup and bowl as --trace, without profiler')
     mode.add_argument('--protocol',choices=sorted(set(PROFILES)-{'default'}),
                       help='compare one NCCL change with default, two independent launches')
-    parser.add_argument('--reverse-groups',action='store_true',help='run the protocol candidate first')
-    parser.add_argument('--gpu-group',choices=sorted(GROUPS),help='required for --protocol, optional for --trace or --control')
+    mode.add_argument('--compile-study',action='store_true',help='compare default and conditional FL2VA layer index')
+    parser.add_argument('--reverse-groups',action='store_true',help='run the paired candidate first')
+    parser.add_argument('--gpu-group',choices=sorted(GROUPS),help='required for paired studies, optional for --trace or --control')
     source=parser.add_mutually_exclusive_group()
     source.add_argument('--replay',type=Path,help='use archived inputs and prompt seeds from a previous E1 directory')
     source.add_argument('--first-frame',type=Path,help='trace or control only, absolute path to a 1344x768 PNG')
     parser.add_argument('variants',nargs='*',help=', '.join(DEFAULT))
     args=parser.parse_args()
     pair=args.trace or args.control
-    if not pair and (args.first_frame or (args.gpu_group and not args.protocol)):
+    paired=bool(args.protocol or args.compile_study)
+    if not pair and (args.first_frame or (args.gpu_group and not paired)):
         parser.error('unexpected group or first frame for this mode')
-    if args.reverse_groups and not args.protocol:
-        parser.error('--reverse-groups requires --protocol')
+    if args.reverse_groups and not paired:
+        parser.error('--reverse-groups requires --protocol or --compile-study')
     group=args.gpu_group or 'numa1'
     variants=args.variants or (['A-default','A-LOC'] if args.diagnose else ['A-default'] if args.eager or pair else DEFAULT)
     if pair and variants!=['A-default']:
         parser.error('--trace and --control only support A-default')
-    if args.protocol:
+    if paired:
         if args.variants or not args.gpu_group:
-            parser.error('--protocol requires an explicit --gpu-group and no positional variants')
-        variants=['A-default','A-'+args.protocol]
+            parser.error('paired studies require an explicit --gpu-group and no positional variants')
+        variants=['A-default','A-'+args.protocol] if args.protocol else [compile_patch.BASE,compile_patch.GUARD]
         if args.reverse_groups:
             variants.reverse()
     elif any(v not in DEFAULT for v in variants) or len(set(variants))!=len(variants):
@@ -192,6 +204,8 @@ def main():
     kind=next((name for name in ('protocol','trace','control','diagnose','eager') if getattr(args,name)), 'perf')
     if kind=='diagnose':
         kind='profile'
+    if args.compile_study:
+        kind='compile'
     session=ROOT/'outputs/h3/experiments'/(kind+'-'+stamp())
     session.mkdir()
     provenance.save(session,data,GROUPS[group]['B'])
@@ -199,7 +213,8 @@ def main():
     logdir.mkdir(parents=True,exist_ok=True)
     (logdir/('latest' if kind=='perf' else kind+'-latest')).write_text(session.name)
     write(session/'plan.json',dict(variants=variants,orders=GROUPS[group],diagnose=args.diagnose,eager=args.eager,
-          trace=args.trace,control=args.control,protocol=args.protocol,gpu_group=group,warmups=1 if args.diagnose or pair else 2,
+          trace=args.trace,control=args.control,protocol=args.protocol,compile_study=args.compile_study,
+          gpu_group=group,warmups=1 if args.diagnose or pair else 2,
           measured=1 if args.control else 0 if args.diagnose or args.trace else 3))
     for variant in variants:
         if (session/'STOP').exists():
@@ -207,9 +222,10 @@ def main():
         path=session/variant
         path.mkdir()
         inputs=data
-        if args.protocol and variant==variants[1]:
+        if paired and variant==variants[1]:
             inputs=data[:2]+list(reversed(data[2:]))
-        run(path,variant,inputs,args.diagnose,args.eager,args.trace,group,protocol=bool(args.protocol))
+        run(path,variant,inputs,args.diagnose,args.eager,args.trace,group,protocol=bool(args.protocol),
+            compile_study=args.compile_study)
     if (session/'STOP').exists():
         note('stopped',session)
         return

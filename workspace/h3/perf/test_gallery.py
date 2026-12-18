@@ -59,6 +59,22 @@ class GalleryTest(unittest.TestCase):
         clips = re.findall(r'id="clip-([0-9a-f]+)">([^<]+)</script>',page)
         self.assertEqual({k:base64.b64decode(v) for k,v in clips},self.clips)
 
+    def test_compile_experiment(self):
+        self.data.pop('override')
+        self.data['summary']['A-default']['recompile_limit_hits'] = 4
+        self.data['summary']['A-buf1']['recompile_limit_hits'] = 0
+        (self.root/'A-buf1').rename(self.root/'A-guard')
+        config = self.root/'A-guard/config.json'
+        config.write_text(config.read_text().replace('A-buf1','A-guard'))
+        (self.root/'compile.json').write_text(json.dumps(self.data).replace('A-buf1','A-guard'))
+        (self.root/'compile.csv').write_text('shot\nbowl\n')
+        gallery.build_protocol(self.root,compile_study=True)
+        page = (self.root/'compare.html').read_text()
+        self.assertIn('"series":"E3"',page)
+        self.assertIn('从 4 变为 0',page)
+        self.assertIn('download="compile.csv"',page)
+        self.assertNotIn('NCCL_BUFFSIZE',page)
+
     def test_refuse_broken_pairs(self):
         self.data['samples']['A-buf1']['bowl']['media']['vs_default']['reference_sha256'] = 'stale'
         with self.assertRaises(ValueError):

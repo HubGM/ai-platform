@@ -136,6 +136,50 @@ bin/with-platform-env envs/h3/bin/python -I -B -u workspace/h3/perf/attention_pr
 
 每次结果存放在 `outputs/h3/experiments/attention-时间戳/`。首次运行会在 `cache/flashinfer-probe` 编译扩展。若隔离环境仅提供带版本号的 CUDA 13 运行库，探针在该缓存中创建链接，仅为子进程设置 `LIBRARY_PATH`。不改变已安装的库。失败时检查 `workers.log` 与 `summary.json`，未验证的样本不用于比较。[实测报告](../../../docs/h3/E2.md)。
 
+### E3　验证层号与编译行为
+
+日常使用可在项目根目录执行 `bin/h3-frame4-mode guard`。只对下次 NUMA 0 四卡、默认 NCCL 的 FrameTurbo4 启动生效。`bin/h3-frame4-mode status` 显示保存的偏好，`bin/h3-frame4-mode default` 恢复默认。服务的私有模块与回执保存在 `logs/h3/frame4-guard-*/A-guard/`，与实验目录隔离。
+
+[实验报告](../../../docs/h3/E3.md) 包含两轮实测和适用范围。以下两次 `bin/h3-perf` 各自顺次启动两个独立的四卡服务。保持默认 NCCL、cuDNN、FrameTurbo4、原编译策略与相同输入。两组均从当前安装读取 SHA-256 已锁定的 H3 模块，创建本次实验独享的模块副本。仅 `A-guard` 在没有参考 KV 状态时跳过读取层号。
+
+```bash
+d=outputs/h3/experiments/perf-20261216T131231Z
+bin/h3-perf --compile-study --gpu-group numa0 --replay "$d"
+ab="outputs/h3/experiments/$(cat logs/h3/perf/compile-latest)"
+bin/h3-perf --compile-study --gpu-group numa0 --reverse-groups --replay "$d"
+ba="outputs/h3/experiments/$(cat logs/h3/perf/compile-latest)"
+```
+
+两次启动使用不同的组顺序。每次两组各预热两条、正式生成三条，第二组倒序生成。只在私有服务子进程中设置 `PYTHONPATH`，`sitecustomize.py` 限定到一个模块。启动器核对四个 GPU 工作进程各自写出的模块哈希，缺少回执时停止测试。不会修改已安装的库、常用启动项或全局重编译上限。更换 vLLM-Omni 版本后需重新核对 H3 的参考 KV 分支、源文件和日志格式。
+
+使用本机已有记录时可从下列步骤开始，全部在 CPU 上运行。重新测量后保留上一段生成的 `ab` 和 `ba` 变量，跳过前两行。
+
+```bash
+ab=outputs/h3/experiments/compile-20261218T084037Z
+ba=outputs/h3/experiments/compile-20261218T085141Z
+CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
+  workspace/h3/perf/compile_compare.py "$ab"
+CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
+  workspace/h3/perf/compile_compare.py "$ba" --first "$ab"
+python3 -I -B workspace/h3/perf/gallery.py --compile-study "$ab"
+python3 -I -B workspace/h3/perf/gallery.py --compile-study "$ba"
+```
+
+- 各轮 `compile.json` 保存进程级编译警告、预热和正式请求，`compile.csv` 与 `compare.html` 只展示正式镜头。触及重编译上限的次数不等于编译次数。
+- `--first` 会重新检查第一轮原始文件，在第二轮目录写入 `repeat.json`、`repeat.csv` 与 `startup.csv`。合并前核对实际卡序、依赖、适配器、模块哈希、启动命令、逆序、请求与作业唯一性。
+- 旧时间线可用前文的 `trace_stats.py` 重新分析。逐卡 `cuda_graph` 分别统计 graph id 为零、非零和缺失的内核，以及驱动和运行库的图启动 API 事件。`kernel_streams` 区分 NCCL 和其他计算内核的流分布。多个流不保证时间重叠。
+
+### E3　单独测量 Ulysses 的数据交换
+
+以下命令会短时占用 NUMA 0 的四卡，在两个 SP 组同时执行合成 Q/K/V 正向交换和一次反向交换，无需权重。用相同的 BF16 输入对照现有 NCCL 与本机 vLLM-Omni 的分组复制引擎实现。两种实现交替先后顺序，按每轮四个进程中耗时最长的值取中位数。
+
+```bash
+bin/with-platform-env envs/h3/bin/python -I -B -u workspace/h3/perf/ulysses_probe.py \
+  --gpu-group numa0 --warmup 5 --iters 30 --timeout 150
+```
+
+计时前后各用一组随机输入逐元素验证两种路径，并核对反向交换复原本地 Q。脚本只终止本轮子进程组。检查 `outputs/h3/experiments/ulysses-时间戳/summary.json` 中状态为 `verified` 后再使用 `trials.csv`。显存列只覆盖单次调用的 PyTorch 分配器增量，常驻对称内存工作区单列。
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。

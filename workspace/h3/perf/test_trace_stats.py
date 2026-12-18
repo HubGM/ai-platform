@@ -45,6 +45,18 @@ class TestTraceStats(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'expected both'):
             stats.summarize([kernel('foo',1,5)],0)
 
+    def test_graph_ids_and_streams(self):
+        a,b,c = kernel('ncclFoo',0,1),kernel('bar',1,1),kernel('baz',2,1)
+        a['args'].update({'graph id':0,'stream':28})
+        b['args'].update({'graph id':3,'stream':7})
+        launches = [dict(ph='X',cat=category,name=fn) for category,fn in
+                    [('cuda_runtime','cudaGraphLaunch'),('cuda_driver','cuGraphLaunch_ptsz'),
+                     ('cpu_op','cudaGraphLaunch'),('cuda_runtime','cudaGraphCreate')]]
+        row = stats.summarize([a,b,c,*launches],0)
+        self.assertEqual(row['cuda_graph']['kernel_ids'],dict(zero=1,nonzero=1,unknown=1))
+        self.assertEqual(row['cuda_graph']['launch_api_calls'],dict(cudaGraphLaunch=1,cuGraphLaunch_ptsz=1))
+        self.assertEqual(row['kernel_streams'],{'nccl':{'28':1},'other':{'7':1,'unknown':1}})
+
     def test_metadata_and_clock(self):
         event = kernel('ncclDevKernel_SendRecv',1000,1000)
         event['args'].update({'Collective name':'all_to_allv','Process Group Ranks':'[0, 2]','Group size':2})
