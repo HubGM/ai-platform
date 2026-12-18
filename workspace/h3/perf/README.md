@@ -192,7 +192,7 @@ CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
   workspace/h3/perf/precision_compare.py "$e"
 ```
 
-- `pair34` 仅供本实验准备命令。普通服务不读取这个实验的量化配置。卡组为 `numa0` 或 `numa1` 时会启用原四卡并行方式，需重新测两组，不能跨卡组配对。
+- `pair34` 在此脚本中仅供 E4 和 E6 实验使用。普通服务不读取这个实验的量化配置。卡组为 `numa0` 或 `numa1` 时会启用原四卡并行方式，需重新测两组，不能跨卡组配对。
 - `A-fp8` 只向启动命令追加 `--diffusion-quantization-config '{"transformer":{"method":"fp8","activation_scheme":"dynamic"}}'`。当前框架随之改变 AdaLN 权重的驻留位置。原始 BF16 权重不变。独立实验期间不要在同组提交其他任务。
 - 最后一条命令仅用 CPU，重新核对卡序、设备身份、通信环境、量化与适配器日志、逐镜请求、媒体、功率和显存。输出 `precision.json`、`precision.csv`、`startup.csv` 与内嵌六条视频的 `compare.html`。本地页面包含私人视频，请留在项目数据盘。表中正的耗时节省量表示 FP8 更快，音量差使用 FP8 减 BF16。
 
@@ -206,6 +206,30 @@ done
 ```
 
 `cutlass` 路径调用本机 vLLM 的在线 FP8 线性层实现，使用跨 TP 权重尺度和逐 token 激活尺度。`--backend torch` 另测本地权重分片与激活分别使用单一尺度的 PyTorch 路径。两者均省略 LoRA、偏置、通信和完整网络。内核名称和日志验证针对本机安装版本，更换依赖后需要重新核对。
+
+### E5、E6
+
+[E5 算子统计](../../../docs/h3/E5.md) 使用 CPU 处理四卡时间线。首次运行 `bin/with-h3-research` 时会离线创建独立的 Python 3.12 环境，导入本项目已有的 H3 依赖，编译缓存写入 `cache/h3-research`。需要本机版本匹配的 vLLM-Omni、Triton、PyTorch、ijson 和既有实验输入。以下命令在项目根目录依次执行。
+
+```bash
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/ops_profile.py \
+  outputs/h3/experiments/trace-20261218T065123Z/A-default
+```
+
+[E6 融合 Q/K](../../../docs/h3/E6.md) 的前两条 Python 命令会依次占用 GPU 0、1、3、4。第一条运行合成数据微基准，检查输出目录 `summary.json` 的状态为 `verified` 后再运行整片。第二条使用旧请求启动两个独立的实验实例，先融合再原生，去掉 `--reverse-groups` 可交换顺序。最后一条只用 CPU。
+
+```bash
+"${research[@]}" workspace/h3/perf/qk_bench.py --gpu-group numa0 --warmup 5 --iters 40
+d=outputs/h3/experiments/perf-20261216T131231Z
+"${research[@]}" workspace/h3/perf/run.py --qk-study --gpu-group numa0 --reverse-groups --replay "$d"
+e="outputs/h3/experiments/$(cat logs/h3/perf/qk-study-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/qk_compare.py "$e"
+```
+
+- E6 限单请求、固定尺寸、BF16、FrameTurbo4、Ulysses2。四卡使用 TP2。实验性双卡 `pair34` 使用 TP1 和文本编码器逐层卸载，尚未做整片验证。不要与 E4 的 TP2 双卡成绩配对。
+- `qk_overlay.py` 在实验目录生成临时模块，严格核对上游文件与工作进程的导入回执。复核旧实验需使用当时的源码和依赖。普通启动不启用这些模块。
+- `qk_compare.py` 重新验证卡序、请求、每个进程每条视频的调用计数、音画、逐镜计时与文件哈希。结果在实验目录的 `qk.json`、`qk.csv` 和 `compare.html`。页面内嵌视频，仅保存在数据盘。CSV 的耗时节省量为原生减融合。
 
 ### 离线验证 ComfyUI 保存路径
 

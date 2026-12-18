@@ -1,4 +1,4 @@
-"""Build the private, offline HTML companion from verified E1 through E4 results."""
+"""Build the private, offline HTML companion from verified H3 results."""
 import argparse
 import base64
 import hashlib
@@ -22,14 +22,28 @@ def add_clip(copies, sample, meta, path):
     sample['rms'] = meta['audio']['rms_dbfs']
 
 
-def build_protocol(root, compile_study=False, precision=False):
-    stem = 'precision' if precision else 'compile' if compile_study else 'protocol'
+def build_protocol(root, compile_study=False, precision=False, qk=False):
+    if qk:
+        stem,series = 'qk','E6'
+    elif precision:
+        stem,series = 'precision','E4'
+    elif compile_study:
+        stem,series = 'compile','E3'
+    else:
+        stem,series = 'protocol','E2'
     result = load(root/(stem+'.json'))
     base, test = result['base'], result['test']
     ensure(result['ok'] and base=='A-default' and test!=base and
            set(result['launch_order'])=={base, test}, 'expected verified protocol results')
     order = '、'.join(result['order'].split(','))
-    if precision:
+    if qk:
+        ensure(test=='A-qk', 'expected E6 results')
+        totals = result['totals']
+        change = (f"A-qk 使用 Triton 融合 Q/K 归一化、旋转位置编码和发送打包。"
+                  f"预热后三镜合计，基准减去融合组，模型阶段相差 {totals['stage0_ms']['saved']:+.1f} ms，"
+                  f"完整请求相差 {totals['api_s']['saved']*1000:+.1f} ms。"
+                  f"含预热共五对视频，{sum(result['file_equal'].values())} 对 MP4 逐字节一致。")
+    elif precision:
         ensure(test=='A-fp8', 'expected E4 results')
         change = ('A-default 使用 BF16，A-fp8 对 Transformer 启用在线 FP8。'
                   'AdaLN 权重驻留位置也随配置变化。')
@@ -42,7 +56,7 @@ def build_protocol(root, compile_study=False, precision=False):
         variable, = result['override'].items()
         change = f"仅 {test} 设置 {'='.join(variable)}。"
     stats = dict(version=root.name, labels=LABELS, choices=[test], summary=[], samples=[],
-                 cards=len(result['order'].split(',')), series='E4' if precision else 'E3' if compile_study else 'E2',
+                 cards=len(result['order'].split(',')), series=series,
                  protocol=f"物理卡序 {order}。{change}"
                           f"启动顺序为 {' → '.join(result['launch_order'])}，第二组倒序生成三个镜头。")
     copies = {}
@@ -155,8 +169,9 @@ if __name__=='__main__':
     mode.add_argument('--protocol',action='store_true',help='read paired protocol.json instead of E1')
     mode.add_argument('--compile-study',action='store_true',help='read paired compile.json instead of E1')
     mode.add_argument('--precision',action='store_true',help='read paired precision.json instead of E1')
+    mode.add_argument('--qk',action='store_true',help='read paired qk.json instead of E1')
     args = parser.parse_args()
-    if args.protocol or args.compile_study or args.precision:
-        build_protocol(args.root,args.compile_study,args.precision)
+    if args.protocol or args.compile_study or args.precision or args.qk:
+        build_protocol(args.root,args.compile_study,args.precision,args.qk)
     else:
         build(args.root,args.eager)

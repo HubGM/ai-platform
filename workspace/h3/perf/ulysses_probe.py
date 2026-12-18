@@ -140,15 +140,16 @@ def export_trials(folder, result):
             writer.writerow((i+1,MODES[i%2],*(round(t,6) for t in times)))
 
 
-def launch(folder, env, locks, timeout):
+def launch(folder, env, locks, timeout, module='ulysses_probe'):
+    check(module in ('ulysses_probe', 'qk_bench'), 'unexpected benchmark worker')
     processes = []
     with (folder/'workers.log').open('w') as log:
         try:
             for rank in range(4):
                 cmd = ['numactl', '--cpunodebind=0', '--membind=0', sys.executable, '-I','-B','-u','-c',
                        'import sys;from pathlib import Path;sys.path.insert(0,sys.argv[1]);'
-                       'import ulysses_probe as p;p.worker(Path(sys.argv[2]),int(sys.argv[3]))',
-                       str(HERE), str(folder), str(rank)]
+                       'import importlib;p=importlib.import_module(sys.argv[4]);p.worker(Path(sys.argv[2]),int(sys.argv[3]))',
+                       str(HERE), str(folder), str(rank), module]
                 processes.append(subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT,
                                                   start_new_session=True, pass_fds=locks))
             deadline = time.monotonic() + timeout

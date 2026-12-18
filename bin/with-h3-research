@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Separate venv and compiler caches. Reuse the stable dependency tree without installing into it.
+set -euo pipefail
+umask 077
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ "${AI_PLATFORM_ROOT:-}" != "$root" ]]; then
+  exec "$root/bin/with-platform-env" "$0" "$@"
+fi
+envdir="$root/envs/h3-research"
+lib=lib/python3.12/site-packages
+cache="$root/cache/h3-research"
+if [[ ! -x "$envdir/bin/vllm" || ! -f "$envdir/$lib/h3_dependencies.pth" ]]; then
+  (
+    flock -x 9
+    if [[ ! -d "$envdir" ]]; then
+      "$root/bin/uv" venv --offline --no-project --python "$root/envs/h3/bin/python" "$envdir"
+      printf "import site; site.addsitedir('%s')\n" "$root/envs/h3/$lib" >"$envdir/$lib/h3_dependencies.pth"
+      printf '#!%s/bin/python\nfrom vllm.entrypoints.cli.main import main\nif __name__ == "__main__":\n    raise SystemExit(main())\n' "$envdir" >"$envdir/bin/vllm"
+      chmod 700 "$envdir/bin/vllm"
+    fi
+  ) 9>"$root/locks/h3-research.lock"
+fi
+if [[ ! -x "$envdir/bin/vllm" || ! -f "$envdir/$lib/h3_dependencies.pth" ]]; then
+  printf 'Incomplete research environment at %s. Leaving existing files untouched.\n' "$envdir" >&2
+  exit 1
+fi
+export H3_RESEARCH=1 VIRTUAL_ENV="$envdir" PATH="$envdir/bin:$PATH"
+export PYTHONDONTWRITEBYTECODE=1 VLLM_NO_USAGE_STATS=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export TRITON_CACHE_DIR="$cache/triton" TORCHINDUCTOR_CACHE_DIR="$cache/inductor"
+export TORCH_EXTENSIONS_DIR="$cache/extensions" FLASHINFER_WORKSPACE_BASE="$cache/flashinfer"
+export VLLM_CACHE_ROOT="$cache/vllm" CUDA_CACHE_PATH="$cache/cuda" XDG_CACHE_HOME="$cache/xdg"
+mkdir -p "$cache" "$root/tmp/h3-research"
+export TMPDIR="$root/tmp/h3-research" TMP="$root/tmp/h3-research" TEMP="$root/tmp/h3-research"
+exec "$@"

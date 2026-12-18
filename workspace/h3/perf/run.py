@@ -48,11 +48,16 @@ def stop(proc):
             os.killpg(proc.pid,signal.SIGTERM)
             proc.wait(timeout=45)
 
-def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False):
+def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False,qk_study=False):
     order,policy=variant.split('-')
     override={}
-    if group=='pair34' and not precision:
-        raise ValueError('pair34 is reserved for the precision study')
+    if group=='pair34' and not (precision or qk_study):
+        raise ValueError('pair34 requires a precision or Q/K study')
+    if qk_study:
+        if (variant not in ('A-default','A-qk') or group not in ('numa0','pair34')
+                or any((diagnose,eager,trace,protocol,compile_study,precision))):
+            raise ValueError('invalid E6 study')
+        policy='default'
     if precision:
         if variant not in ('A-default','A-fp8') or diagnose or eager or trace or protocol or compile_study:
             raise ValueError('invalid precision study variant')
@@ -66,7 +71,7 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
             raise ValueError('protocol runs require plain A order')
         override=PROFILES[policy]
         policy='default'
-    orders=(PRECISION_GROUPS if precision else GROUPS)[group]
+    orders=(PRECISION_GROUPS if precision or qk_study else GROUPS)[group]
     order=orders[order]
     devices=orders['B']
     with socket.socket() as sock:
@@ -87,9 +92,12 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         env['NCCL_P2P_LEVEL']='LOC'
     cmd=shlex.split(subprocess.check_output([ROOT/'workspace/h3/serve_fl2va_4gpu.sh'],env=env,text=True).splitlines()[-1])
     cmd[cmd.index('--port')+1]=str(PORT)
+    if qk_study and group=='pair34':
+        cmd[cmd.index('--tensor-parallel-size')+1]='1'
+        cmd[cmd.index('--usp')+1]='2'
     if precision and variant=='A-fp8':
         cmd.extend(['--diffusion-quantization-config',FP8_CONFIG])
-    if trace or protocol or compile_study or precision:
+    if trace or protocol or compile_study or precision or qk_study:
         node='0' if group=='pair34' else group[-1]
         if cmd[1:3]!=['--cpunodebind='+node,'--membind='+node]:
             raise RuntimeError('incorrect NUMA binding')
@@ -109,6 +117,9 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
     (folder/'devices.csv').write_text(smi('gpu=index,uuid,pci.bus_id',devices))
     if compile_study:
         compile_patch.configure(folder,env)
+    if qk_study:
+        import qk_overlay
+        qk_overlay.configure(folder,env)
     with requests.Session() as session,log.open('wb') as fp,(folder/'telemetry.csv').open('w') as tele:
         session.trust_env=False
         session.headers['Authorization']='Bearer '+env['VLLM_API_KEY']
@@ -120,6 +131,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
             meta['compile_study']=True
         if precision:
             meta['precision_study']=True
+        if qk_study:
+            meta['qk_study']=True
         write(folder/'config.json',meta)
         note('starting',variant,folder)
         fields='timestamp,index,memory.used,utilization.gpu,power.draw,temperature.gpu,clocks.current.sm,pcie.link.gen.current,pcie.link.width.current'
@@ -144,10 +157,13 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
             write(folder/'config.json',meta)
             note('ready',variant,meta['ready_s'])
             (folder/'pids.csv').write_text(smi('compute-apps=gpu_uuid,pid',devices))
-            write(folder/'rank.json',rank_check.check_directory(folder,order))
+            tp = 1 if qk_study and group=='pair34' else 2
+            write(folder/'rank.json',rank_check.check_directory(folder,order,tp_size=tp))
             audit.capture(folder)
             if compile_study:
                 compile_patch.verify(folder)
+            if qk_study:
+                qk_overlay.verify(folder)
             client.measure(folder,session,BASE,meta,data)
         finally:
             try:
@@ -177,21 +193,27 @@ def main():
                       help='compare one NCCL change with default, two independent launches')
     mode.add_argument('--compile-study',action='store_true',help='compare default and conditional FL2VA layer index')
     mode.add_argument('--precision',action='store_true',help='compare BF16 and dynamic transformer FP8')
+    mode.add_argument('--qk-study',action='store_true',help='compare BF16 and E6 fused Q/K packing (research venv)')
     parser.add_argument('--reverse-groups',action='store_true',help='run the paired candidate first')
-    parser.add_argument('--gpu-group',choices=sorted(PRECISION_GROUPS),help='required for paired studies, pair34 only with --precision')
+    parser.add_argument('--gpu-group',choices=sorted(PRECISION_GROUPS),help='pair34 only with --precision or --qk-study')
     source=parser.add_mutually_exclusive_group()
     source.add_argument('--replay',type=Path,help='use archived inputs and prompt seeds from a previous E1 directory')
     source.add_argument('--first-frame',type=Path,help='trace or control only, absolute path to a 1344x768 PNG')
     parser.add_argument('variants',nargs='*',help=', '.join(DEFAULT))
     args=parser.parse_args()
     pair=args.trace or args.control
-    paired=bool(args.protocol or args.compile_study or args.precision)
-    if args.gpu_group=='pair34' and not args.precision:
-        parser.error('pair34 requires --precision')
+    paired=bool(args.protocol or args.compile_study or args.precision or args.qk_study)
+    if args.qk_study:
+        if args.gpu_group not in ('numa0','pair34') or not args.replay:
+            parser.error('--qk-study requires --gpu-group numa0 or pair34 and --replay')
+        import qk_overlay
+        qk_overlay.require_research()
+    if args.gpu_group=='pair34' and not (args.precision or args.qk_study):
+        parser.error('pair34 requires --precision or --qk-study')
     if not pair and (args.first_frame or (args.gpu_group and not paired)):
         parser.error('unexpected group or first frame for this mode')
     if args.reverse_groups and not paired:
-        parser.error('--reverse-groups requires --protocol or --compile-study')
+        parser.error('--reverse-groups requires a paired study')
     group=args.gpu_group or 'numa1'
     variants=args.variants or (['A-default','A-LOC'] if args.diagnose else ['A-default'] if args.eager or pair else DEFAULT)
     if pair and variants!=['A-default']:
@@ -199,7 +221,9 @@ def main():
     if paired:
         if args.variants or not args.gpu_group:
             parser.error('paired studies require an explicit --gpu-group and no positional variants')
-        if args.precision:
+        if args.qk_study:
+            variants=['A-default','A-qk']
+        elif args.precision:
             variants=['A-default','A-fp8']
         elif args.protocol:
             variants=['A-default','A-'+args.protocol]
@@ -231,16 +255,18 @@ def main():
         kind='compile'
     if args.precision:
         kind='precision'
+    if args.qk_study:
+        kind='qk-study'
     session=ROOT/'outputs/h3/experiments'/(kind+'-'+stamp())
     session.mkdir()
-    orders=(PRECISION_GROUPS if args.precision else GROUPS)[group]
+    orders=(PRECISION_GROUPS if args.precision or args.qk_study else GROUPS)[group]
     provenance.save(session,data,orders['B'])
     logdir=ROOT/'logs/h3/perf'
     logdir.mkdir(parents=True,exist_ok=True)
     (logdir/('latest' if kind=='perf' else kind+'-latest')).write_text(session.name)
     write(session/'plan.json',dict(variants=variants,orders=orders,diagnose=args.diagnose,eager=args.eager,
           trace=args.trace,control=args.control,protocol=args.protocol,compile_study=args.compile_study,precision_study=args.precision,
-          gpu_group=group,warmups=1 if args.diagnose or pair else 2,
+          qk_study=args.qk_study,gpu_group=group,warmups=1 if args.diagnose or pair else 2,
           measured=1 if args.control else 0 if args.diagnose or args.trace else 3))
     for variant in variants:
         if (session/'STOP').exists():
@@ -251,7 +277,7 @@ def main():
         if paired and variant==variants[1]:
             inputs=data[:2]+list(reversed(data[2:]))
         run(path,variant,inputs,args.diagnose,args.eager,args.trace,group,protocol=bool(args.protocol),
-            compile_study=args.compile_study,precision=args.precision)
+            compile_study=args.compile_study,precision=args.precision,qk_study=args.qk_study)
     if (session/'STOP').exists():
         note('stopped',session)
         return

@@ -1,4 +1,4 @@
-"""Verify H3 TP2 x Ulysses2 or an explicit TP2 pair against nvidia-smi snapshots.
+"""Verify H3 TP2 x Ulysses2 or an explicit TP2 or SP2 pair against nvidia-smi snapshots.
 
 Run after startup with server.log, devices.csv (index,uuid,pci.bus_id) and
 pids.csv (gpu_uuid,pid), both without headers. No CUDA context is required.
@@ -13,7 +13,7 @@ import tempfile
 
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
-WORKER = re.compile(r"\(DiffusionWorker(?:(?:_SP(\d+))?_TP(\d+))?\s+pid=(\d+)\)")
+WORKER = re.compile(r"\(DiffusionWorker(?:_SP(\d+))?(?:_TP(\d+))?\s+pid=(\d+)\)")
 SP = re.compile(r"SP group details for rank (\d+):\s*sp_group=(\[[\d, ]+\]),"
                 r"\s*ulysses_group=(\[[\d, ]+\]),\s*ring_group=(\[[\d, ]+\])")
 INIT = re.compile(r"\bWorker (\d+): Initialization complete")
@@ -34,11 +34,13 @@ def records(lines, width, filename):
         yield values
 
 
-def verify_ranks(server_log, devices_csv, pids_csv, expected=None):
+def verify_ranks(server_log, devices_csv, pids_csv, expected=None, tp_size=2):
     """Accept open files or iterables of lines. Return physical groups in rank order."""
     if expected is not None:
         expected = [int(i) for i in expected.split(",")] if isinstance(expected, str) else list(expected)
     size = 2 if expected is not None and len(expected) == 2 else 4
+    if tp_size != 2 and (tp_size != 1 or size != 2):
+        raise ValueError("TP1 requires an explicit pair")
     devices = {}
     for index, uuid, bus in records(devices_csv, 3, "devices.csv"):
         if not index.isdecimal() or not uuid.startswith("GPU-") or not re.fullmatch(
@@ -64,10 +66,10 @@ def verify_ranks(server_log, devices_csv, pids_csv, expected=None):
         if not worker:
             continue
         pid = int(worker[3])
-        if worker[2] is not None:
-            if size == 4 and worker[1] is None:
-                raise ValueError("Missing SP label for a four-GPU worker")
-            put_unique(labels, pid, (int(worker[1] or 0), int(worker[2])), "SP/TP label")
+        if worker[1] is not None or worker[2] is not None:
+            if (size > tp_size and worker[1] is None) or (tp_size > 1 and worker[2] is None):
+                raise ValueError("Missing SP or TP label")
+            put_unique(labels, pid, (int(worker[1] or 0), int(worker[2] or 0)), "SP/TP label")
         init = INIT.search(line)
         if init:
             put_unique(starts, pid, int(init[1]), "initialization rank")
@@ -87,8 +89,8 @@ def verify_ranks(server_log, devices_csv, pids_csv, expected=None):
         if pid not in labels or starts.get(pid, rank) != rank:
             raise ValueError(f"Missing SP/TP label or conflicting rank for PID {pid}")
         sp_rank, tp_rank = labels[pid]
-        if (sp_rank, tp_rank) != divmod(rank, 2) or members != list(range(tp_rank, size, 2)):
-            raise ValueError(f"Inconsistent TP2 x Ulysses{size//2} mapping at rank {rank}")
+        if (sp_rank, tp_rank) != divmod(rank, tp_size) or members != list(range(tp_rank, size, tp_size)):
+            raise ValueError(f"Inconsistent TP{tp_size} x Ulysses{size//tp_size} mapping at rank {rank}")
         uuids = processes.get(pid, set())
         if len(uuids) != 1:
             raise ValueError(f"PID {pid} maps to {len(uuids)} GPUs, expected exactly one")
@@ -104,25 +106,26 @@ def verify_ranks(server_log, devices_csv, pids_csv, expected=None):
     if expected is not None:
         if order != expected:
             raise ValueError(f"Observed GPU order {order} differs from expected {expected}")
-    sp_groups = [[w["index"] for w in rows if w["tp_rank"] == i] for i in range(2)]
-    tp_groups = [[w["index"] for w in rows if w["sp_rank"] == i] for i in range(size//2)]
+    sp_groups = [[w["index"] for w in rows if w["tp_rank"] == i] for i in range(tp_size)]
+    tp_groups = [[w["index"] for w in rows if w["sp_rank"] == i] for i in range(size//tp_size)]
     return dict(ok=True, order=order, sp_groups=sp_groups, tp_groups=tp_groups, workers=rows)
 
 
-def check_directory(folder, expected=None):
+def check_directory(folder, expected=None, tp_size=2):
     folder = Path(folder)
     with (folder / "server.log").open(errors="replace") as server, \
             (folder / "devices.csv").open() as devices, (folder / "pids.csv").open() as pids:
-        return verify_ranks(server, devices, pids, expected)
+        return verify_ranks(server, devices, pids, expected, tp_size)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--expect", help="expected physical GPU order, for example 5,8,6,9")
+    parser.add_argument("--tp-size", type=int, choices=(1,2), default=2)
     args = parser.parse_args()
     try:
-        result = check_directory(args.folder, args.expect)
+        result = check_directory(args.folder, args.expect, args.tp_size)
     except (ValueError, OSError, csv.Error) as error:
         result = dict(ok=False, error=str(error))
     os.umask(0o077)
