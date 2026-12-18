@@ -1,6 +1,6 @@
 # H3 四卡推理实验
 
-在 `/lfs1/users/chyan/ai-platform` 执行。测试专用实例绑定本机 18091，使用独立的随机密钥、作业目录与进程组。模型与缓存复用数据盘上的隔离环境。运行前确认有 GPU 5、6、8、9 的使用权，运行中避免在 ComfyUI 中提交同卡作业。脚本通过项目锁和逐组预检检查冲突，不会抢占其他任务。项目锁无法替代实验室调度器。
+在 `/lfs1/users/chyan/ai-platform` 执行。测试专用实例绑定本机 18091，使用独立的随机密钥、作业目录与进程组。模型与缓存复用数据盘上的隔离环境。默认使用 GPU 5、6、8、9。时间线采集还可选择 GPU 0、1、3、4。运行前确认该组的使用权，运行中避免在 ComfyUI 中提交同卡作业。脚本通过项目锁和逐组预检检查冲突，不会抢占其他任务。项目锁无法替代实验室调度器。
 
 ## 复测方式
 
@@ -48,6 +48,30 @@ p="outputs/h3/experiments/$(cat logs/h3/perf/profile-latest)"
 python3 -B workspace/h3/perf/profile_report.py "$p"
 ```
 
+### 单独采集热请求的 CUDA 时间线
+
+下面以 NUMA 0 为例。两条 `bin/h3-perf` 命令各自占用四张 GPU，前一次释放后再运行下一次。按 0、3、1、4 排列，保持 A-default。NUMA 1 使用 `--gpu-group numa1`。在稳定终端或个人 tmux 会话运行，避免权重加载时因断线丢失监控。时间线及其对照模式接受分组参数。若没有旧实验，可把两条命令的 `--replay "$d"` 都换为 `--first-frame /绝对路径/首帧.png`，使用本机 1344 × 768 静态 PNG 和工作流 18 的提示词。
+
+```bash
+bin/h3-perf --trace --gpu-group numa0 --replay "$d"
+t="outputs/h3/experiments/$(cat logs/h3/perf/trace-latest)/A-default"
+bin/h3-perf --control --gpu-group numa0 --replay "$d"
+c="outputs/h3/experiments/$(cat logs/h3/perf/control-latest)/A-default"
+CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B workspace/h3/perf/trace_stats.py "$t" --control "$c"
+```
+
+先预热一次，再用内置 PyTorch profiler 记录一条庭院请求。服务只接受带临时凭据的本机请求，未授权的采集接口应返回 401。服务退出后检查四份文件及请求边界，生成 `capture.json`。缺少 GPU 事件、校验失败或时间窗口不完整时，检查 `server.log`，不要将残缺样本作为有效数据。
+
+离线分析使用 H3 环境的 ijson 逐事件读取，核对哈希、逻辑设备与物理卡序，复用视频与遥测检查，生成 `overlap.json`。使用 `--telemetry 文件路径` 可以指定涵盖两次请求的另一份完整采样文件。原始记录包含机器相关信息，保留在本机。
+
+对照组完全关闭 profiler，用相同次序重放预热和正式镜头。比较前检查设备、启动命令、权重版本、主要依赖和请求哈希，核对音画和逐帧 SSIM。只分析时间线时可省略启动对照组的两行和最后一行的 `--control "$c"`。
+
+- 每卡单独按时间区间合并同类 kernel，然后求 NCCL 与其他 GPU kernel 的交集。统计不包含 CPU、独立 memcpy 和 memset 事件。重叠比例的分母是该卡 NCCL 区间并集。各卡并发执行，不能将四卡时间相加当作请求延迟。
+- `collectives` 只汇总带有 PyTorch 集合通信元数据的内核，使用进程组成员映射回物理 GPU。输入元素数不代表物理链路的传输量。`cudnn_sdpa` 按内核名同时包含 cudnn、sdpa 筛选。
+- `last_kernel_to_download_ms` 使用采集时钟基准与客户端墙钟对齐。`last_busy_to_download_s` 用四卡中最后一次利用率达到 50% 的采样点粗估到下载完成的时长，受采样频率和利用率统计窗口影响。
+- `full` 从首个 GPU kernel 开始至最后一个结束。`gap_ms` 仅表示没有观察到 kernel。若有 `first_to_last_sendrecv`，它仅按内核名截取首尾边界，未按模型阶段切分。核函数排行按持续时间求和，可能重复计入并发区间。
+- 采集开销会影响延迟。单凭 NCCL 独占区间无法推算可节省时间、传输带宽或关键路径。性能收益需在同一组卡关闭采集后另做配对实验。
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。
@@ -68,4 +92,4 @@ bin/with-platform-env nice -n 10 numactl --cpunodebind=0 --membind=0 \
 - `devices.csv` 是根目录的逐卡逐镜统计。按 UTC 在请求边界线性插值，对约 500 ms 一次的功率读数做梯形积分。单卡峰值显存取 nvidia-smi 显存占用采样，包含缓存，短时峰值可能遗漏。PCIe 活跃样本采用 GPU 利用率 ≥ 50% 的读数。各变体目录内的同名文件记录 UUID 和 PCI 地址。
 - `quality.json` 通过全片解码、声画时长、黑帧和音量检查。SSIM 只比较已编码原片的对应帧。PCM 哈希不一致只能说明样本有差异，不能据此判断音质变差。
 - `rank.json` 由日志里的并行组、进程号、GPU UUID 与 PCI 地址核对得到。`audit.json` 只采集本次工作进程的 GPU 和通信配置白名单。`load_at_audit.csv` 是单次整机 GPU 快照。
-- `bin/with-platform-env python3 -B workspace/h3/perf/test_perf.py` 可离线运行请求格式、反向排序、显卡映射、配对和遥测积分测试。
+- `CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B -m unittest discover -s workspace/h3/perf -p 'test*.py'` 离线验证请求格式、显卡映射、配对、遥测积分、采集与区间统计。

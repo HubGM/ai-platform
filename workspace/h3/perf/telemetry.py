@@ -4,7 +4,7 @@ import datetime as dt
 from statistics import mean
 
 
-def read(path):
+def read(path, expected=(5,6,8,9)):
     devices = {}
     with path.open() as f:
         lines = csv.reader(f, skipinitialspace=True)
@@ -24,7 +24,7 @@ def read(path):
             if series and series[-1][0] >= values[0]:
                 raise ValueError('non-monotonic sampling')
             series.append(values)
-    if set(devices) != {5,6,8,9}:
+    if len(set(expected)) != 4 or set(devices) != set(expected):
         raise ValueError('incomplete device set')
     return devices
 

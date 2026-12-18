@@ -9,14 +9,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def save(folder, data):
+def save(folder, data, devices='5,6,8,9'):
     scripts = folder/'scripts'
     inputs = folder/'inputs'
     scripts.mkdir(exist_ok=True)
     inputs.mkdir(exist_ok=True)
     files = {}
     for src in [*Path(__file__).resolve().parent.glob('*.py'),Path(__file__).with_name('report.html'),ROOT/'bin/h3-perf',
-                ROOT/'bin/with-platform-env',ROOT/'workspace/h3/serve_fl2va_4gpu.sh',
+                ROOT/'bin/with-platform-env',ROOT/'bin/h3-frame4-mode',ROOT/'workspace/h3/serve_fl2va_4gpu.sh',
                 ROOT/'workspace/h3/preflight.py']:
         shutil.copyfile(src, scripts/src.name)
         files[src.name] = hashlib.sha256(src.read_bytes()).hexdigest()
@@ -29,7 +29,7 @@ def save(folder, data):
                 if d.name and d.name.lower().startswith(('torch','vllm','nvidia-nccl','nvidia-cudnn','triton'))}
     info = dict(model_revision=model['revision'], packages=versions, scripts_sha256=files)
     (folder/'versions.json').write_text(json.dumps(info,indent=2))
-    gpu = subprocess.check_output(['nvidia-smi','-i','5,6,8,9',
+    gpu = subprocess.check_output(['nvidia-smi','-i',devices,
           '--query-gpu=index,name,uuid,pci.bus_id,memory.total,power.limit,driver_version','--format=csv'])
     (folder/'gpus.csv').write_bytes(gpu)
     (folder/'topology.txt').write_bytes(subprocess.check_output(['nvidia-smi','topo','-m']))

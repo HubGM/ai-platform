@@ -1,9 +1,11 @@
 """E1 client. Send identical local FL2VA requests without hitting ComfyUI caches."""
 import hashlib
+from contextlib import nullcontext
 import json
 import re
 import time
 from pathlib import Path
+import trace_capture
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -23,10 +25,29 @@ def fixtures():
             for name, src, prompt, seed in rows]
 
 
+def trace_inputs(first_frame=None):
+    """Prepare the workflow-18 pair without any storyboard prerequisites."""
+    from io import BytesIO
+    from PIL import Image
+
+    path = first_frame or ROOT/'workspace/comfy/input/h3-first.png'
+    if not path.is_absolute() or not path.is_file():
+        raise ValueError('expected an absolute path to a local PNG file')
+    image = path.read_bytes()
+    with Image.open(BytesIO(image), formats=['PNG']) as frame:
+        if frame.size != (1344,768) or frame.is_animated:
+            raise ValueError('expected a 1344 x 768 still PNG for workflow 18')
+        frame.load()
+    baseline = json.loads((ROOT/'workspace/comfy/18-api.json').read_text())['prompt']['3']['inputs']
+    seed = baseline['seed']
+    return [(name,'inputs/first-frame.png',image,baseline['prompt'],value)
+            for name,value in [('warm1',seed+1),('bowl',seed)]]
+
+
 def replay(path):
     """Load only image bytes, prompts and seeds. Never execute archived commands."""
     plan = json.loads((path/'plan.json').read_text())
-    if plan.get('diagnose'):
+    if plan.get('diagnose') or plan.get('trace') or plan.get('control'):
         raise ValueError('select a complete timing run')
     base = path/plan['variants'][0]
     rows = []
@@ -100,7 +121,12 @@ def timings(log, offset):
 
 def measure(folder, session, base, meta, inputs):
     data = list(inputs)
-    if meta['diagnose']:
+    if meta.get('trace'):
+        data = [r for r in data if r[0] in ('warm1','bowl')]
+        if [r[0] for r in data] != ['warm1','bowl']:
+            raise ValueError('trace requires one warm1 then one bowl request')
+        trace_capture.check_guard(session,base)
+    elif meta['diagnose']:
         data = [data[0],data[2]]
     elif meta['variant'] in ('B-default', 'A-LOC'):
         data[2:] = reversed(data[2:])
@@ -121,7 +147,9 @@ def measure(folder, session, base, meta, inputs):
                       return_stage_metrics='true')
         save(dest/'request.json',dict(fields=fields,image=path,sha256=hashlib.sha256(image).hexdigest()))
         offset = log.stat().st_size
-        job, video, stats = fetch(session,base,fields,image)
+        capture = meta.get('trace') and name == 'bowl'
+        with trace_capture.profile(session,base,folder) if capture else nullcontext():
+            job, video, stats = fetch(session,base,fields,image)
         (dest/'h3.mp4').write_bytes(video)
         save(dest/'job.json',job)
         stats.update(timings(log,offset))
