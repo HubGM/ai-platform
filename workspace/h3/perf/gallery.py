@@ -22,8 +22,10 @@ def add_clip(copies, sample, meta, path):
     sample['rms'] = meta['audio']['rms_dbfs']
 
 
-def build_protocol(root, compile_study=False, precision=False, qk=False):
-    if qk:
+def build_protocol(root, compile_study=False, precision=False, qk=False, tp=False):
+    if tp:
+        stem,series = 'tp','E7 / E8'
+    elif qk:
         stem,series = 'qk','E6'
     elif precision:
         stem,series = 'precision','E4'
@@ -36,10 +38,16 @@ def build_protocol(root, compile_study=False, precision=False, qk=False):
     ensure(result['ok'] and base=='A-default' and test!=base and
            set(result['launch_order'])=={base, test}, 'expected verified protocol results')
     order = '、'.join(result['order'].split(','))
-    if qk:
-        ensure(test=='A-qk', 'expected E6 results')
+    if qk or tp:
+        if tp:
+            ensure(test in ('A-single4','A-dual4'), 'expected E7/E8 results')
+            mode = '单侧' if test == 'A-single4' else '双侧'
+            intro = f"{test} 将 19,904 行分为四块，使用{mode} AllReduce 与 FFN 流水线。"
+        else:
+            ensure(test=='A-qk', 'expected E6 results')
+            intro = "A-qk 使用 Triton 融合 Q/K 归一化、旋转位置编码和发送打包。"
         totals = result['totals']
-        change = (f"A-qk 使用 Triton 融合 Q/K 归一化、旋转位置编码和发送打包。"
+        change = (intro +
                   f"预热后三镜合计，基准减去融合组，模型阶段相差 {totals['stage0_ms']['saved']:+.1f} ms，"
                   f"完整请求相差 {totals['api_s']['saved']*1000:+.1f} ms。"
                   f"含预热共五对视频，{sum(result['file_equal'].values())} 对 MP4 逐字节一致。")
@@ -170,8 +178,9 @@ if __name__=='__main__':
     mode.add_argument('--compile-study',action='store_true',help='read paired compile.json instead of E1')
     mode.add_argument('--precision',action='store_true',help='read paired precision.json instead of E1')
     mode.add_argument('--qk',action='store_true',help='read paired qk.json instead of E1')
+    mode.add_argument('--tp',action='store_true',help='read paired TP results')
     args = parser.parse_args()
-    if args.protocol or args.compile_study or args.precision or args.qk:
-        build_protocol(args.root,args.compile_study,args.precision,args.qk)
+    if args.protocol or args.compile_study or args.precision or args.qk or args.tp:
+        build_protocol(args.root,args.compile_study,args.precision,args.qk,args.tp)
     else:
         build(args.root,args.eager)

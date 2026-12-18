@@ -141,7 +141,7 @@ def export_trials(folder, result):
 
 
 def launch(folder, env, locks, timeout, module='ulysses_probe'):
-    check(module in ('ulysses_probe', 'qk_bench'), 'unexpected benchmark worker')
+    check(module in ('ulysses_probe', 'qk_bench', 'tp_bench'), 'unexpected benchmark worker')
     processes = []
     with (folder/'workers.log').open('w') as log:
         try:

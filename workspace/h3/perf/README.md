@@ -231,6 +231,45 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/qk_compare.py "$e"
 - `qk_overlay.py` 在实验目录生成临时模块，严格核对上游文件与工作进程的导入回执。复核旧实验需使用当时的源码和依赖。普通启动不启用这些模块。
 - `qk_compare.py` 重新验证卡序、请求、每个进程每条视频的调用计数、音画、逐镜计时与文件哈希。结果在实验目录的 `qk.json`、`qk.csv` 和 `compare.html`。页面内嵌视频，仅保存在数据盘。CSV 的耗时节省量为原生减融合。
 
+### E7、E8
+
+[实验结果](../../../docs/h3/E78.md) 和 [离线时间线](../../../docs/h3/E78-timeline.html) 使用物理卡序 0、3、1、4。以下命令在项目根目录执行。单层计时、数值诊断、整片回放都会占用这四张卡，依次执行。若某次启动失败，先检查日志和卡组占用。不要用旧的 `tp-study-latest` 代替失败的运行。
+
+**单层与精度诊断**　前三次启动分别装载第 0、24、49 层的真实权重。每次测试 13 种调度，预热后轮换顺序计时，另采集独立的 GPU 时间线。`--locate` 逐步核对三个层的计算过程，并直接比较同分块数下的串行与异步结果。
+
+```bash
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+for layer in 0 24 49; do
+  "${research[@]}" workspace/h3/perf/tp_bench.py --gpu-group numa0 --layer "$layer" || break
+done
+"${research[@]}" workspace/h3/perf/tp_bench.py --gpu-group numa0 --locate
+```
+
+查看各次启动打印的 `tp-时间戳` 目录。检查 `summary.json` 状态，计时应为 `measured`，诊断应为 `diagnosed`。候选条件包括四卡均观测到 GEMM 与 NCCL 重叠、相对整块逐位一致、配对耗时差中位数至少 9 ms。用 `summary.csv` 中的 `vs_chunked_ms` 排除仅由改变矩阵尺寸带来的收益。独立诊断结果位于 `tp-locate-时间戳/diagnosis.csv`。
+
+**整片回放**　以下每一轮都启动两个独立实例，分别跑两次预热和三个正式镜头。第一轮双侧先行，第二轮原生先行。实验加载器要求已有的上游模块与校验值匹配，严格限定 FrameTurbo4 固定形状、默认编译与默认 NCCL，使用实验端口 18091。需要验证单侧时，两轮同时换成 `single4`。常规服务不加载研究模块。
+
+```bash
+replay=outputs/h3/experiments/perf-20261216T131231Z
+args=(workspace/h3/perf/run.py --tp-study dual4 --gpu-group numa0 --replay "$replay")
+"${research[@]}" "${args[@]}" --reverse-groups &&
+  first="outputs/h3/experiments/$(cat logs/h3/perf/tp-study-latest)" &&
+  "${research[@]}" "${args[@]}" &&
+  second="outputs/h3/experiments/$(cat logs/h3/perf/tp-study-latest)" &&
+  CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/tp_compare.py "$second" --first "$first"
+```
+
+单轮可直接运行 `tp_compare.py "$first"`。合并复核时重新读取两轮素材、进程回执、时间、卡序、版本、作业与遥测，要求相反的启动顺序和相同的输入。每轮 `compare.html` 内嵌私人视频，仅留本机。合并结果保存在第二轮目录的 `tp-repeat.json` 和 `tp-repeat.csv`，正节省量表示流水线耗时较短。
+
+**离线复核**　下列命令只使用 CPU。按层顺序将三个实验目录传给 `tp_results.py` 可重新计算统计表。时间线脚本默认读取本次公开报告对应的三个本机目录。重测后用 `--folders "$layer0" "$layer24" "$layer49"` 指定新目录。
+
+```bash
+CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/tp_results.py \
+  outputs/h3/experiments/tp-20261218T{111914,111957,112043}Z --output tmp/h3-research/e78
+CUDA_VISIBLE_DEVICES="" "${research[@]}" workspace/h3/perf/tp_timeline.py \
+  --output tmp/h3-research/e78/timeline.html
+```
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。

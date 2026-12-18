@@ -48,9 +48,16 @@ def stop(proc):
             os.killpg(proc.pid,signal.SIGTERM)
             proc.wait(timeout=45)
 
-def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False,qk_study=False):
+def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False,qk_study=False,tp_study=None):
     order,policy=variant.split('-')
     override={}
+    if tp_study:
+        import tp_overlay
+        tp_overlay.schedule('A-'+tp_study)
+        if (group != 'numa0' or variant not in ('A-default','A-'+tp_study)
+                or any((diagnose,eager,trace,protocol,compile_study,precision,qk_study))):
+            raise ValueError('invalid E7/E8 study')
+        policy='default'
     if group=='pair34' and not (precision or qk_study):
         raise ValueError('pair34 requires a precision or Q/K study')
     if qk_study:
@@ -97,7 +104,7 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         cmd[cmd.index('--usp')+1]='2'
     if precision and variant=='A-fp8':
         cmd.extend(['--diffusion-quantization-config',FP8_CONFIG])
-    if trace or protocol or compile_study or precision or qk_study:
+    if trace or protocol or compile_study or precision or qk_study or tp_study:
         node='0' if group=='pair34' else group[-1]
         if cmd[1:3]!=['--cpunodebind='+node,'--membind='+node]:
             raise RuntimeError('incorrect NUMA binding')
@@ -120,6 +127,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
     if qk_study:
         import qk_overlay
         qk_overlay.configure(folder,env)
+    if tp_study:
+        tp_overlay.configure(folder,env)
     with requests.Session() as session,log.open('wb') as fp,(folder/'telemetry.csv').open('w') as tele:
         session.trust_env=False
         session.headers['Authorization']='Bearer '+env['VLLM_API_KEY']
@@ -133,6 +142,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
             meta['precision_study']=True
         if qk_study:
             meta['qk_study']=True
+        if tp_study:
+            meta['tp_study']=tp_study
         write(folder/'config.json',meta)
         note('starting',variant,folder)
         fields='timestamp,index,memory.used,utilization.gpu,power.draw,temperature.gpu,clocks.current.sm,pcie.link.gen.current,pcie.link.width.current'
@@ -164,6 +175,8 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
                 compile_patch.verify(folder)
             if qk_study:
                 qk_overlay.verify(folder)
+            if tp_study:
+                tp_overlay.verify(folder)
             client.measure(folder,session,BASE,meta,data)
         finally:
             try:
@@ -194,6 +207,7 @@ def main():
     mode.add_argument('--compile-study',action='store_true',help='compare default and conditional FL2VA layer index')
     mode.add_argument('--precision',action='store_true',help='compare BF16 and dynamic transformer FP8')
     mode.add_argument('--qk-study',action='store_true',help='compare BF16 and E6 fused Q/K packing (research venv)')
+    mode.add_argument('--tp-study',choices=('single4','dual4'),help='E7/E8 four-way BF16 TP schedule')
     parser.add_argument('--reverse-groups',action='store_true',help='run the paired candidate first')
     parser.add_argument('--gpu-group',choices=sorted(PRECISION_GROUPS),help='pair34 only with --precision or --qk-study')
     source=parser.add_mutually_exclusive_group()
@@ -202,7 +216,12 @@ def main():
     parser.add_argument('variants',nargs='*',help=', '.join(DEFAULT))
     args=parser.parse_args()
     pair=args.trace or args.control
-    paired=bool(args.protocol or args.compile_study or args.precision or args.qk_study)
+    paired=bool(args.protocol or args.compile_study or args.precision or args.qk_study or args.tp_study)
+    if args.tp_study:
+        if args.gpu_group != 'numa0' or not args.replay:
+            parser.error('--tp-study requires --gpu-group numa0 and --replay')
+        import tp_overlay
+        tp_overlay.require_research()
     if args.qk_study:
         if args.gpu_group not in ('numa0','pair34') or not args.replay:
             parser.error('--qk-study requires --gpu-group numa0 or pair34 and --replay')
@@ -221,7 +240,9 @@ def main():
     if paired:
         if args.variants or not args.gpu_group:
             parser.error('paired studies require an explicit --gpu-group and no positional variants')
-        if args.qk_study:
+        if args.tp_study:
+            variants=['A-default','A-'+args.tp_study]
+        elif args.qk_study:
             variants=['A-default','A-qk']
         elif args.precision:
             variants=['A-default','A-fp8']
@@ -257,6 +278,8 @@ def main():
         kind='precision'
     if args.qk_study:
         kind='qk-study'
+    if args.tp_study:
+        kind='tp-study'
     session=ROOT/'outputs/h3/experiments'/(kind+'-'+stamp())
     session.mkdir()
     orders=(PRECISION_GROUPS if args.precision or args.qk_study else GROUPS)[group]
@@ -266,7 +289,7 @@ def main():
     (logdir/('latest' if kind=='perf' else kind+'-latest')).write_text(session.name)
     write(session/'plan.json',dict(variants=variants,orders=orders,diagnose=args.diagnose,eager=args.eager,
           trace=args.trace,control=args.control,protocol=args.protocol,compile_study=args.compile_study,precision_study=args.precision,
-          qk_study=args.qk_study,gpu_group=group,warmups=1 if args.diagnose or pair else 2,
+          qk_study=args.qk_study,tp_study=args.tp_study,gpu_group=group,warmups=1 if args.diagnose or pair else 2,
           measured=1 if args.control else 0 if args.diagnose or args.trace else 3))
     for variant in variants:
         if (session/'STOP').exists():
@@ -277,7 +300,7 @@ def main():
         if paired and variant==variants[1]:
             inputs=data[:2]+list(reversed(data[2:]))
         run(path,variant,inputs,args.diagnose,args.eager,args.trace,group,protocol=bool(args.protocol),
-            compile_study=args.compile_study,precision=args.precision,qk_study=args.qk_study)
+            compile_study=args.compile_study,precision=args.precision,qk_study=args.qk_study,tp_study=args.tp_study)
     if (session/'STOP').exists():
         note('stopped',session)
         return

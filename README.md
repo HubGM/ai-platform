@@ -10,6 +10,7 @@ AI Platform 基于 **vLLM-Omni** 提供双卡和四卡视频生成服务。项�
 
 | 优化项 | 测量指标 | 基线 → 优化后 | 降幅 |
 | --- | --- | ---: | ---: |
+| [双侧 AllReduce 与 FFN 重叠](docs/h3/E78.md) | 四卡整片 API，两轮共六个热请求的均值 | 35.05 → 32.33 s | **7.76%** |
 | [Triton 算子融合](docs/h3/E6.md) | Q/K 本地微基准中位数 | 1.166 → 0.608 ms | **47.86%** |
 | [减少重复编译](docs/h3/E3.md) | 服务就绪后首请求平均耗时 | 52.24 → 47.12 s | **9.81%** |
 | [按需构造张量](docs/h3/PERF-20261218.md#保存和有声预览) | 客户端 Python 进程峰值内存 | 5,028 → 646 MiB | **87.2%** |
@@ -19,6 +20,10 @@ AI Platform 基于 **vLLM-Omni** 提供双卡和四卡视频生成服务。项�
 [四卡时间线](docs/h3/PERF-20261218.md)记录了一次热请求的 388,773 次 GPU 内核调用。GEMM、Attention 和 NCCL 合计占内核累计时间的 **92.47%**。下图按[每张卡的统计结果](docs/h3/E5-families.csv)取平均，完整请求的延迟另在关闭 profiler 后测量。
 
 ![GPU 内核累计时间的四卡均值为 33.36 秒，其中 GEMM 占 33.49%，Attention 占 30.16%，NCCL 占 28.81%，其他占 7.53%](docs/h3/kernel-time.svg)
+
+## 张量并行与通信重叠
+
+[将 19,904 个 token 切成四块](workspace/h3/perf/tp_pipeline.py)，让两次 AllReduce 与中间的 FFN 按块流水执行。真实权重、合成激活的单层基准中，所测区间的耗时中位数降低 **31.35%**。[交互式 GPU 时间线](docs/h3/E78-timeline.html)可下载到本地查看。整片实验交换了服务启动和镜头顺序，六次正式请求均更快，含预热的十对 MP4 逐字节一致。此模式仅供四卡固定规格的研究回放，常规服务配置保持原样。
 
 ## Triton 算子融合
 
@@ -47,6 +52,7 @@ python3 -B workspace/h3/perf/test_ops_profile.py -v
 | 多卡通信 | [NCCL 基准](workspace/h3/perf/pair_screen.py) | [E1 卡序与编译](docs/h3/PERFORMANCE.md) · [E2 通信与注意力](docs/h3/E2.md) |
 | 编译与量化 | [编译对照](workspace/h3/perf/compile_compare.py) · [FP8 基准](workspace/h3/perf/fp8_probe.py) | [E3 重编译](docs/h3/E3.md) · [E4 双卡 FP8](docs/h3/E4.md) |
 | 算子融合 | [时间线分析](workspace/h3/perf/ops_profile.py) · [配对回放](workspace/h3/perf/qk_compare.py) | [E5 算子分析](docs/h3/E5.md) · [E6 Triton 融合](docs/h3/E6.md) |
+| 张量并行 | [分块调度](workspace/h3/perf/tp_pipeline.py) · [单层基准](workspace/h3/perf/tp_bench.py) | [E7/E8 通信与计算重叠](docs/h3/E78.md) |
 
 ## 视频生成服务
 
