@@ -16,6 +16,14 @@
 /workspace/benchmarks/gpu/gpu_suite_barrier
 /workspace/h3/cuda_toolchain_smoke
 /workspace/h3/ref-inbox/
+/workspace/h3/perf/frame4.mode
+/workspace/h3/perf/.frame4.*
+*.pt.trace.json
+*.pt.trace.json.gz
+trace_rank*.json
+trace_rank*.json.gz
+*.nsys-rep
+*.qdstrm
 /workspace/comfy/input/
 /workspace/comfy/private/
 /workspace/comfy/user/*

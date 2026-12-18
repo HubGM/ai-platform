@@ -68,6 +68,7 @@ summary{cursor:pointer;font-weight:600}
 <div class="scroll"><table>
 <thead><tr><th>配置</th><th>加载至就绪</th><th>首次预热</th><th>二次预热</th><th>三镜合计</th><th>单卡峰值</th><th>最高温度</th></tr></thead>
 <tbody id="cold"></tbody></table></div>
+<p id="extra"></p>
 <p>三镜耗时从本机发起请求算到收到原片，包含轮询和编码。显存与温度取三次正式请求内的监控采样。每个配置独立启动一次。</p>
 </section>
 <section>
@@ -111,6 +112,11 @@ function row(parent,values) {
   for (const value of values) tr.insertCell().textContent = value
 }
 for (const r of summary) row('cold',[r.variant,sec(r.ready_s),sec(r.first_s),sec(r.warm2_s),sec(r.three_api_s),mem(r.peak_mib),r.max_c+' °C'])
+if(data.eager){
+  const r=data.eager
+  row('cold',[r.variant,sec(r.ready_s),sec(r.first_s),sec(r.warm2_s),sec(r.three_api_s),mem(r.peak_mib),r.max_c+' °C'])
+  el('extra').textContent='另测 A-eager。在 A-default 基础上关闭编译，首条请求用时 '+sec(r.first_s)+'，热请求中位数 '+sec(r.api_s)+'。两种模式各启动一次。'
+}
 for (const r of samples) row('rows',[r.variant,labels[r.shot],r.seed,sec(r.engine_s),sec(r.encode_s),sec(r.api_s),f(r.gpu_wh)+' Wh'])
 function plot(){
   const metric = el('metric').value

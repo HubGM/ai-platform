@@ -35,6 +35,7 @@ e="outputs/h3/experiments/$(cat logs/h3/perf/eager-latest)"
 python3 -B workspace/h3/perf/report.py "$e"
 python3 -B workspace/h3/perf/quality.py "$e"
 python3 -B workspace/h3/perf/compare_eager.py "$d" "$e"
+python3 -B workspace/h3/perf/gallery.py "$d" --eager "$e"
 ```
 
 ### 独立采集通信与阶段日志

@@ -467,6 +467,16 @@ bin/h3-review film latest
 <p>每项都保留带声原片和预览版。耗时受模型是否已经加载和同机任务影响，不能据此比较各模式的速度。SSIM 表示对应帧与输入图的结构相似度，不衡量中间运动的自然程度。</p>
 <!-- endresults -->
 <h2>启停和资源</h2>
+<h3>四卡首帧快速启动</h3>
+<p>工作流 18 使用 FrameTurbo4。GPU 5、8、6、9 和默认 NCCL 下，<a href="PERFORMANCE.md#关闭编译的独立补测">关闭编译的对照实验</a>测得服务就绪后的第一条请求少用 14.44 秒，三条热请求合计只差 0.23 秒。两种模式下固定种子仍有画面和声音差异。默认保持原有编译方式，短时试镜可选 eager。</p>
+<ul>
+<li>在项目根目录执行 <code>bin/h3-frame4-mode status</code> 查看<strong>下次加载</strong>所用的设置。</li>
+<li>执行 <code>bin/h3-frame4-mode eager</code> 关闭该配置的编译，执行 <code>bin/h3-frame4-mode default</code> 恢复。两条命令都是持久设置，选一条即可。</li>
+<li>已加载的模型沿用当前参数。无需重启界面，等待空闲释放后再提交。使用同一后端的其他 FrameTurbo4 工作流也会读到设置。双卡、NUMA 0、原版 50 步及 Ref2VA 不受影响。本轮只测了单首帧 5 秒请求。</li>
+<li>比较效果时关闭分镜复用，避免直接读到旧成片。本机离线对照页位于 <code>outputs/h3/experiments/perf-20261216T131231Z/compare.html</code>，可选 A-eager 与 A-default 并排播放。</li>
+</ul>
+<h3>启动和停止</h3>
+
 <p>以下命令在服务器上运行，按需选择。切换显卡组或停止前先等队列清空。</p>
 <pre><code class="language-bash">cd /lfs1/users/chyan/ai-platform
 bin/h3-comfy status

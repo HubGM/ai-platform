@@ -227,6 +227,8 @@ H3_GPU_GROUP=numa1 H3_NCCL_PROFILE=default workspace/h3/serve_fl2va_4gpu.sh --ru
 <p><strong>首个可交付工作流</strong>用三个镜头讲一个事件。庭院全景 → 水滴落碗特写 → 水面恢复平静。第一镜文生，第二镜用指定首帧，第三镜试用上一镜末帧接续。每镜可以单独重抽。保留原始音轨与剪辑版，检查镜头间动作、光线和声音是否连贯。</p>
 <p><strong>能力边界。</strong> <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3#system-overview">MiniMax 模型卡</a>区分本地 H3-Base、托管 Context-IR 和 2K 重生成。第一版用本地分镜提示词模板，素材留在实验室。Ref2VA 四卡已验证单图、双图、无声视频与独立音频联合输入。人物一致性和口型同步尚未验证。额外的超分或托管处理单独标记。</p>
 <h2 id="s5">05　推理优化实验</h2>
+<p><strong>2026-12-16 进度。</strong> <a href="PERFORMANCE.md">E1 四卡推理实验</a>使用工作流 18 的 FrameTurbo4 首帧路径，共完成四组 20 次请求。原生 50 步历史数据未纳入本轮比较。当前保留 5、8、6、9 和默认 NCCL。该组热请求中位数 34.76 秒。另测 <code>--enforce-eager</code>，服务就绪后的首请求从 57.18 秒降至 42.73 秒，热请求中位数 34.66 秒。各配置只启动一次，首条收益需要复测。下表的 E0–E3 为研究计划，未执行的部分仍待验证。</p>
+
 <p><strong>先回答一个问题。</strong> 同样四张卡、相同模型和相同输入，把相邻 GPU 分给不同通信操作，能否缩短单条成片的等待时间？</p>
 <p><strong>卡的顺序影响通信。</strong> 本机 <code>tp-sp</code> 排列下，A 组把序列并行的 All-to-All 放在 5/6 和 8/9 两对 PIX 近邻上。换成 <code>5,6,8,9</code> 后，近邻给了张量并行的 AllReduce。先核对各进程实际看到的 GPU UUID、PCI 地址和通信组，再比较两种顺序。遇到调度器重编号时使用分配范围内的映射。</p>
 <figure><table>
