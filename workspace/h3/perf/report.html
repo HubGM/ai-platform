@@ -23,6 +23,7 @@ p{margin-top:8px}
 button,select{color:inherit;font:inherit;border:1px solid var(--line);padding:7px 11px;border-radius:7px;background:var(--bg);cursor:pointer}
 button:hover,select:hover{border-color:var(--accent)}
 label{display:flex;gap:8px;align-items:center}
+[hidden]{display:none}
 .bar{display:grid;grid-template-columns:110px 1fr 100px 86px;gap:10px;align-items:center;min-height:42px}
 .track{height:15px;background:var(--track);border-radius:3px;overflow:hidden}
 .mark{height:100%;background:var(--accent)}
@@ -48,7 +49,7 @@ summary{cursor:pointer;font-weight:600}
 </style>
 <main>
 <header>
-<div class="kicker">MINIMAX H3　/　E1　·　RTX PRO 5000 × 4</div>
+<div class="kicker">MINIMAX H3　/　<span id="series">E1</span>　·　RTX PRO 5000 × 4</div>
 <h1>四卡生成一条有声视频需要多久？</h1>
 <p>FL2VA · FrameTurbo4 · BF16 · 1344 × 768 · 124 帧 · 24 fps · 32 kHz 双声道</p>
 <p id="run"></p>
@@ -61,7 +62,7 @@ summary{cursor:pointer;font-weight:600}
 </div></div>
 <div id="bars" aria-live="polite"></div>
 <p id="basis"></p>
-<p>A 组按 5、8、6、9 排列，序列并行走近邻卡。B 组按 5、6、8、9 排列，张量并行走近邻卡。default 沿用 NCCL 默认策略，LOC 仅设置 NCCL_P2P_LEVEL=LOC。</p>
+<p id="config">A 组按 5、8、6、9 排列，序列并行走近邻卡。B 组按 5、6、8、9 排列，张量并行走近邻卡。default 沿用 NCCL 默认策略，LOC 仅设置 NCCL_P2P_LEVEL=LOC。</p>
 </section>
 <section>
 <h2>从启动到连续生成</h2>
@@ -80,7 +81,7 @@ summary{cursor:pointer;font-weight:600}
 <figure><strong>A-default</strong><video id="left" controls playsinline preload="metadata"></video><figcaption id="leftInfo"></figcaption></figure>
 <figure><strong id="rightName"></strong><video id="right" controls muted playsinline preload="metadata"></video><figcaption id="rightInfo"></figcaption></figure>
 </div>
-<div class="controls" id="duo"><button id="play">两片从头播放</button><button id="pause">暂停两片</button><label>听哪一侧<select id="sound"><option value="left">左片</option><option value="right">右片</option></select></label></div>
+<div class="controls" id="duo"><button id="play">两片从头播放</button><button id="pause">暂停两片</button><label>听哪一侧<select id="sound"><option value="left">左片</option><option value="right">右片</option></select></label><button id="seek" hidden>定位最低 SSIM 帧</button></div>
 <p id="difference" aria-live="polite"></p>
 <p>每个镜头的首帧、文字、种子固定。SSIM 按完整解码后的对应帧计算，仅描述图像相似程度。两片在浏览器中近似同步播放，原声默认为左片。</p>
 </section>
@@ -101,6 +102,11 @@ const f = value => value.toFixed(2)
 const sec = value => f(value)+' s'
 const mem = value => f(value/1024)+' GiB'
 const sample = (variant,shot) => samples.find(r => r.variant===variant && r.shot===shot)
+if (data.protocol) {
+  el('series').textContent = 'E2'
+  el('config').textContent = data.protocol
+  el('other').parentElement.hidden = true
+}
 el('run').textContent = data.version+'　·　每组预热 2 次，固定三镜各测 1 次'
 for (const [name,label] of Object.entries(labels)) {
   el('scene').add(new Option(label,name))
@@ -129,7 +135,7 @@ function plot(){
     const v = value(r)
     const delta = (v/ref-1)*100
     const bar = document.createElement('div')
-    bar.className = 'bar '+r.variant[0].toLowerCase()
+    bar.className = 'bar '+(data.protocol && r!==summary[0]?'b':r.variant[0].toLowerCase())
     bar.innerHTML = '<div></div><div class="track"><div class="mark"></div></div><div class="val"></div><div class="delta"></div>'
     bar.firstChild.textContent = r.variant
     bar.querySelector('.mark').style.width = (100*v/max)+'%'
@@ -163,6 +169,17 @@ function updateClips(){
   listen()
   const delta = test.api_s-base.api_s
   el('difference').textContent = '种子 '+base.seed+'　·　右片'+(delta<0?'节省 ':'多用 ')+sec(Math.abs(delta))+'　·　平均 SSIM '+test.ssim.toFixed(5)
+  if (data.protocol) {
+    el('difference').textContent += '　·　解码画面'+(test.video_equal?'相同':'有差异')+'，音频'+(test.audio_equal?'相同':'有差异')
+    el('seek').hidden = test.video_equal
+    if (!test.video_equal) {
+      el('difference').textContent += '　·　最低 SSIM '+test.minimum.toFixed(5)+'（第 '+(test.frame+1)+' 帧）'
+      el('seek').onclick = () => {
+        pause()
+        for (const v of videos) v.currentTime = (test.frame+0.5)/24
+      }
+    }
+  }
 }
 el('play').onclick = async () => {
   pause()

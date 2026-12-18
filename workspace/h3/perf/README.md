@@ -1,6 +1,6 @@
 # H3 四卡推理实验
 
-在 `/lfs1/users/chyan/ai-platform` 执行。测试专用实例绑定本机 18091，使用独立的随机密钥、作业目录与进程组。模型与缓存复用数据盘上的隔离环境。默认使用 GPU 5、6、8、9。时间线采集还可选择 GPU 0、1、3、4。运行前确认该组的使用权，运行中避免在 ComfyUI 中提交同卡作业。脚本通过项目锁和逐组预检检查冲突，不会抢占其他任务。项目锁无法替代实验室调度器。
+在 `/lfs1/users/chyan/ai-platform` 执行。测试专用实例绑定本机 18091，使用独立的随机密钥、作业目录与进程组。模型与缓存复用数据盘上的隔离环境。E1 默认使用 GPU 5、6、8、9。时间线采集、无采集对照和 E2 通信实验可显式选择 GPU 0、1、3、4。运行前确认该组的使用权，运行中避免在 ComfyUI 中提交同卡作业。脚本通过项目锁和逐组预检检查冲突，不会抢占其他任务。项目锁无法替代实验室调度器。
 
 ## 复测方式
 
@@ -95,11 +95,46 @@ CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
   workspace/h3/perf/protocol_compare.py "$e"
 ```
 
-要交换两种配置的启动先后顺序，在 `bin/h3-perf` 命令加 `--reverse-groups`，再读取新目录并独立分析。第二轮重放仍使用同一份 E1 输入。运行期间可在本轮根目录创建 `STOP`，控制器会在下一条请求或下一组启动前停止。完整性校验要求同轮两组均跑完。
+第二轮仍重放同一份 E1 输入，交换两种配置的启动先后顺序。运行期间可在本轮根目录创建 `STOP`，控制器会在下一条请求或下一组启动前停止。完整性校验要求同轮两组均跑完。
+
+```bash
+bin/h3-perf --protocol buf1 --gpu-group numa0 --reverse-groups --replay "$d"
+f="outputs/h3/experiments/$(cat logs/h3/perf/protocol-latest)"
+CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
+  workspace/h3/perf/protocol_compare.py "$f"
+```
+
+本机已完成的两轮也可直接离线合并。以下命令均不占用 GPU。复测时将前两行换成刚才得到的两轮目录。
+
+```bash
+e=outputs/h3/experiments/protocol-20261218T080041Z
+f=outputs/h3/experiments/protocol-20261218T081303Z
+CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
+  workspace/h3/perf/protocol_repeat.py "$e" "$f"
+python3 -I -B workspace/h3/perf/gallery.py --protocol "$e"
+python3 -I -B workspace/h3/perf/gallery.py --protocol "$f"
+```
 
 - `protocol.json` 记录所有预热和正式请求的音画、设备、计时与采样信息。只有正式请求进入统计。每个进程按白名单检查实际环境变量，并以 GPU UUID、PCI 地址和日志确认物理映射。
 - `protocol.csv` 按镜头匹配，正的 `saved` 表示候选值更低。检查引擎时间与提交到下载时间，结合逐帧 SSIM、解码画面和音频哈希判断输出是否变化。
+- `repeat.json` 和 `repeat.csv` 位于第二轮目录。合并前核验物理卡、启动命令、模型与适配器、依赖、作业唯一性、请求和原片哈希以及反向顺序。两轮总节省比例按耗时之和计算。
+- 各自的 `compare.html` 内嵌正式片，可离线切换音轨、对照耗时和定位最低 SSIM 帧。不要将生成页提交到仓库。
 - 这些设置只传给对应的测试进程。不会改动 ComfyUI 服务、NCCL 全局配置或生产环境。
+
+### E2　重建序列长度并独立测试注意力
+
+第一条命令在 CPU 上用本地分词器和 vLLM-Omni 0.34.0 的打包规则推算上述首帧请求的长度。第二条只使用物理 GPU 0，不加载模型权重。预检、项目锁和 GPU UUID 检查通过后，才运行合成 BF16 输入的注意力测试。
+
+```bash
+CUDA_VISIBLE_DEVICES="" bin/with-platform-env envs/h3/bin/python -I -B \
+  workspace/h3/perf/attention_lengths.py "$e"
+bin/with-platform-env envs/h3/bin/python -I -B -u workspace/h3/perf/attention_probe.py \
+  --gpu 0 --padding 31 4 --warmup 3 --iters 24 --timeout 300
+```
+
+探针额外测量无填充的对照。通过独立的 CUDA 内核采集核对 cuDNN、FA2 及 FA2 掩码模式。只在验证通过后导出 `trials.csv`。相对误差仅统计有效行，`peak_extra_mib` 采用 PyTorch 已分配内存相对调用前的峰值增量。两种 FA2 路径使用独立实例，避免复用掩码状态。前缀裁剪仅用于模拟单请求右侧填充，不能直接替代其他注意力掩码。
+
+每次结果存放在 `outputs/h3/experiments/attention-时间戳/`。首次运行会在 `cache/flashinfer-probe` 编译扩展。若隔离环境仅提供带版本号的 CUDA 13 运行库，探针在该缓存中创建链接，仅为子进程设置 `LIBRARY_PATH`。不改变已安装的库。失败时检查 `workers.log` 与 `summary.json`，未验证的样本不用于比较。[实测报告](../../../docs/h3/E2.md)。
 
 ### 离线验证 ComfyUI 保存路径
 
