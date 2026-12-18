@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="782" viewBox="0 0 1140 782" role="img" aria-labelledby="title desc">
+<title id="title">H3 Ulysses attention on two groups of seven heads</title>
+<desc id="desc">Rank 0 serial and overlapped traces. NCCL bars measure kernel lifetime. Copy engine bars measure peer DMA. Separate four-GPU medians are below.</desc>
+<g font-family="Inter,Segoe UI,Arial,DejaVu Sans,sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="0.000" y="0" width="1140.000" height="782" rx="16" fill="#0d192c"></rect>
+<text x="28" y="43" font-size="28" fill="#f4f8ff" text-anchor="start" font-weight="700">H3  /  Ulysses communication and attention</text>
+<text x="1112" y="41" font-size="18" fill="#c1d2ec" text-anchor="end" font-weight="700">E12   ·   BF16   /   7 + 7 heads</text>
+<text x="29" y="79" font-size="17" fill="#c1d2ec" text-anchor="start" font-weight="400">Rank 0   ·   39,777 valid K/V rows   ·   Synthetic inputs</text>
+<rect x="580.000" y="65" width="17.000" height="16" rx="3" fill="#65dbce"></rect>
+<text x="605" y="79" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="400">Q, K, V input</text>
+<rect x="755.000" y="65" width="17.000" height="16" rx="3" fill="#ffbd76"></rect>
+<text x="780" y="79" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="400">Output</text>
+<rect x="892.000" y="65" width="17.000" height="16" rx="3" fill="#a6baff"></rect>
+<text x="917" y="79" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="400">cuDNN SDPA</text>
+<rect x="18.000" y="103" width="1104.000" height="222" rx="12" fill="#15263e"></rect>
+<text x="36" y="134" font-size="20" fill="#f4f8ff" text-anchor="start" font-weight="700">NCCL  /  SendRecv kernel duration</text>
+<text x="1101" y="133" font-size="16" fill="#c1d2ec" text-anchor="end" font-weight="400">A running kernel can spend time waiting for its peer.</text>
+<text x="36" y="165" font-size="15" fill="#c1d2ec" text-anchor="start" font-weight="400">Time (ms)</text>
+<text x="1050" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="700">Shared time</text>
+<text x="158" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">0</text>
+<rect x="158.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="258" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">10</text>
+<rect x="258.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="358" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">20</text>
+<rect x="358.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="458" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">30</text>
+<rect x="458.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="558" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">40</text>
+<rect x="558.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="658" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">50</text>
+<rect x="658.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="758" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">60</text>
+<rect x="758.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="858" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">70</text>
+<rect x="858.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="958" y="165" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">80</text>
+<rect x="958.000" y="173" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="36" y="209" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="700">Serial</text>
+<text x="1050" y="209" font-size="17" fill="#f4f8ff" text-anchor="middle" font-weight="700">0.00 ms</text>
+<rect x="158.000" y="178" width="130.678" height="23" rx="2" fill="#65dbce"><title>Q group 1 · 0.000–13.068 ms</title></rect>
+<text x="223.339" y="194" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">Q</text>
+<rect x="290.110" y="178" width="18.342" height="23" rx="2" fill="#65dbce"><title>K group 1 · 13.211–15.045 ms</title></rect>
+<text x="299.281" y="194" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">K</text>
+<rect x="309.924" y="178" width="18.517" height="23" rx="2" fill="#65dbce"><title>V group 1 · 15.192–17.044 ms</title></rect>
+<text x="319.182" y="194" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">V</text>
+<rect x="329.902" y="178" width="18.369" height="23" rx="2" fill="#65dbce"><title>Q group 2 · 17.190–19.027 ms</title></rect>
+<text x="339.086" y="194" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">Q</text>
+<rect x="349.696" y="178" width="18.571" height="23" rx="2" fill="#65dbce"><title>K group 2 · 19.170–21.027 ms</title></rect>
+<text x="358.981" y="194" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">K</text>
+<rect x="369.735" y="178" width="18.511" height="23" rx="2" fill="#65dbce"><title>V group 2 · 21.174–23.025 ms</title></rect>
+<text x="378.991" y="194" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">V</text>
+<rect x="634.671" y="178" width="18.627" height="23" rx="2" fill="#ffbd76"><title>O group 1 · 47.667–49.530 ms</title></rect>
+<text x="643.984" y="194" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">O</text>
+<rect x="900.108" y="178" width="18.801" height="23" rx="2" fill="#ffbd76"><title>O group 2 · 74.211–76.091 ms</title></rect>
+<text x="909.508" y="194" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">O</text>
+<rect x="388.264" y="205" width="246.387" height="25" rx="3" fill="#a6baff"></rect>
+<text x="511.457" y="223" font-size="15" fill="#0d192c" text-anchor="middle" font-weight="700">SDPA 1   ·   24.64 ms</text>
+<rect x="653.311" y="205" width="246.783" height="25" rx="3" fill="#a6baff"></rect>
+<text x="776.702" y="223" font-size="15" fill="#0d192c" text-anchor="middle" font-weight="700">SDPA 2   ·   24.68 ms</text>
+<text x="36" y="284" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="700">Overlap</text>
+<text x="1050" y="284" font-size="17" fill="#f4f8ff" text-anchor="middle" font-weight="700">51.06 ms</text>
+<rect x="158.000" y="253" width="17.854" height="23" rx="2" fill="#65dbce"><title>Q group 1 · 0.000–1.785 ms</title></rect>
+<text x="166.927" y="269" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">Q</text>
+<rect x="175.857" y="253" width="18.495" height="23" rx="2" fill="#65dbce"><title>K group 1 · 1.786–3.635 ms</title></rect>
+<text x="185.105" y="269" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">K</text>
+<rect x="194.374" y="253" width="18.413" height="23" rx="2" fill="#65dbce"><title>V group 1 · 3.637–5.479 ms</title></rect>
+<text x="203.58" y="269" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">V</text>
+<rect x="212.794" y="253" width="253.757" height="23" rx="2" fill="#65dbce"><title>Q group 2 · 5.479–30.855 ms</title></rect>
+<text x="339.673" y="269" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">Q</text>
+<rect x="466.568" y="253" width="18.408" height="23" rx="2" fill="#65dbce"><title>K group 2 · 30.857–32.698 ms</title></rect>
+<text x="475.772" y="269" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">K</text>
+<rect x="484.989" y="253" width="18.548" height="23" rx="2" fill="#65dbce"><title>V group 2 · 32.699–34.554 ms</title></rect>
+<text x="494.263" y="269" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">V</text>
+<rect x="503.553" y="253" width="254.042" height="23" rx="2" fill="#ffbd76"><title>O group 1 · 34.555–59.959 ms</title></rect>
+<text x="630.574" y="269" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">O</text>
+<rect x="760.322" y="253" width="17.907" height="23" rx="2" fill="#ffbd76"><title>O group 2 · 60.232–62.023 ms</title></rect>
+<text x="769.275" y="269" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">O</text>
+<rect x="212.798" y="280" width="256.622" height="25" rx="3" fill="#a6baff"></rect>
+<text x="341.109" y="298" font-size="15" fill="#0d192c" text-anchor="middle" font-weight="700">SDPA 1   ·   25.66 ms</text>
+<rect x="503.556" y="280" width="256.744" height="25" rx="3" fill="#a6baff"></rect>
+<text x="631.928" y="298" font-size="15" fill="#0d192c" text-anchor="middle" font-weight="700">SDPA 2   ·   25.67 ms</text>
+<rect x="18.000" y="338" width="1104.000" height="222" rx="12" fill="#15263e"></rect>
+<text x="36" y="369" font-size="20" fill="#f4f8ff" text-anchor="start" font-weight="700">Copy engine  /  Memcpy PtoP events</text>
+<text x="1101" y="368" font-size="16" fill="#c1d2ec" text-anchor="end" font-weight="400">Peer DMA only. Local copies and barriers excluded.</text>
+<text x="36" y="400" font-size="15" fill="#c1d2ec" text-anchor="start" font-weight="400">Time (ms)</text>
+<text x="1050" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="700">Shared time</text>
+<text x="158" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">0</text>
+<rect x="158.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="258" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">10</text>
+<rect x="258.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="358" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">20</text>
+<rect x="358.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="458" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">30</text>
+<rect x="458.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="558" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">40</text>
+<rect x="558.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="658" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">50</text>
+<rect x="658.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="758" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">60</text>
+<rect x="758.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="858" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">70</text>
+<rect x="858.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="958" y="400" font-size="15" fill="#c1d2ec" text-anchor="middle" font-weight="400">80</text>
+<rect x="958.000" y="408" width="1.000" height="137" rx="0" fill="#354965"></rect>
+<text x="36" y="444" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="700">Serial</text>
+<text x="1050" y="444" font-size="17" fill="#f4f8ff" text-anchor="middle" font-weight="700">0.00 ms</text>
+<rect x="158.000" y="413" width="17.730" height="23" rx="2" fill="#65dbce"><title>Q group 1 · 0.000–1.773 ms</title></rect>
+<text x="166.865" y="429" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">Q</text>
+<rect x="176.216" y="413" width="18.042" height="23" rx="2" fill="#65dbce"><title>K group 1 · 1.822–3.626 ms</title></rect>
+<text x="185.238" y="429" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">K</text>
+<rect x="194.710" y="413" width="17.559" height="23" rx="2" fill="#65dbce"><title>V group 1 · 3.671–5.427 ms</title></rect>
+<text x="203.489" y="429" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">V</text>
+<rect x="212.773" y="413" width="18.128" height="23" rx="2" fill="#65dbce"><title>Q group 2 · 5.477–7.290 ms</title></rect>
+<text x="221.837" y="429" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">Q</text>
+<rect x="231.378" y="413" width="17.879" height="23" rx="2" fill="#65dbce"><title>K group 2 · 7.338–9.126 ms</title></rect>
+<text x="240.318" y="429" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">K</text>
+<rect x="249.718" y="413" width="16.673" height="23" rx="2" fill="#65dbce"><title>V group 2 · 9.172–10.839 ms</title></rect>
+<text x="258.054" y="429" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">V</text>
+<rect x="512.767" y="413" width="14.824" height="23" rx="2" fill="#ffbd76"><title>O group 1 · 35.477–36.959 ms</title></rect>
+<text x="520.179" y="429" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">O</text>
+<rect x="777.227" y="413" width="14.586" height="23" rx="2" fill="#ffbd76"><title>O group 2 · 61.923–63.381 ms</title></rect>
+<text x="784.52" y="429" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">O</text>
+<rect x="266.889" y="440" width="245.792" height="25" rx="3" fill="#a6baff"></rect>
+<text x="389.785" y="458" font-size="15" fill="#0d192c" text-anchor="middle" font-weight="700">SDPA 1   ·   24.58 ms</text>
+<rect x="530.992" y="440" width="246.213" height="25" rx="3" fill="#a6baff"></rect>
+<text x="654.099" y="458" font-size="15" fill="#0d192c" text-anchor="middle" font-weight="700">SDPA 2   ·   24.62 ms</text>
+<text x="36" y="519" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="700">Overlap</text>
+<text x="1050" y="519" font-size="17" fill="#f4f8ff" text-anchor="middle" font-weight="700">4.80 ms</text>
+<rect x="158.000" y="488" width="17.484" height="23" rx="2" fill="#65dbce"><title>Q group 1 · 0.000–1.748 ms</title></rect>
+<text x="166.742" y="504" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">Q</text>
+<rect x="175.942" y="488" width="18.426" height="23" rx="2" fill="#65dbce"><title>K group 1 · 1.794–3.637 ms</title></rect>
+<text x="185.155" y="504" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">K</text>
+<rect x="194.824" y="488" width="17.557" height="23" rx="2" fill="#65dbce"><title>V group 1 · 3.682–5.438 ms</title></rect>
+<text x="203.602" y="504" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">V</text>
+<rect x="212.976" y="488" width="18.388" height="23" rx="2" fill="#65dbce"><title>Q group 2 · 5.498–7.336 ms</title></rect>
+<text x="222.17" y="504" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">Q</text>
+<rect x="448.442" y="488" width="15.642" height="23" rx="2" fill="#65dbce"><title>K group 2 · 29.044–30.608 ms</title></rect>
+<text x="456.263" y="504" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">K</text>
+<rect x="464.569" y="488" width="17.188" height="23" rx="2" fill="#65dbce"><title>V group 2 · 30.657–32.376 ms</title></rect>
+<text x="473.163" y="504" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">V</text>
+<rect x="485.298" y="488" width="18.697" height="23" rx="2" fill="#ffbd76"><title>O group 1 · 32.730–34.600 ms</title></rect>
+<text x="494.647" y="504" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">O</text>
+<rect x="732.001" y="488" width="12.471" height="23" rx="2" fill="#ffbd76"><title>O group 2 · 57.400–58.647 ms</title></rect>
+<text x="738.237" y="504" font-size="12" fill="#0d192c" text-anchor="middle" font-weight="700">O</text>
+<rect x="212.937" y="515" width="246.378" height="25" rx="3" fill="#a6baff"></rect>
+<text x="336.126" y="533" font-size="15" fill="#0d192c" text-anchor="middle" font-weight="700">SDPA 1   ·   24.64 ms</text>
+<rect x="485.233" y="515" width="246.761" height="25" rx="3" fill="#a6baff"></rect>
+<text x="608.613" y="533" font-size="15" fill="#0d192c" text-anchor="middle" font-weight="700">SDPA 2   ·   24.68 ms</text>
+<text x="30" y="601" font-size="21" fill="#f4f8ff" text-anchor="start" font-weight="700">Four-GPU timings with profiling off</text>
+<text x="1110" y="600" font-size="16" fill="#c1d2ec" text-anchor="end" font-weight="400">Median of 90 trials, using the slowest rank in each trial</text>
+<rect x="18.000" y="620" width="544.000" height="85" rx="10" fill="#15263e"></rect>
+<text x="37" y="647" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="700">NCCL</text>
+<text x="37" y="683" font-size="25" fill="#f4f8ff" text-anchor="start" font-weight="700">68.269 → 65.965 ms</text>
+<text x="540" y="681" font-size="19" fill="#65dbce" text-anchor="end" font-weight="700">2.304 ms saved</text>
+<rect x="578.000" y="620" width="544.000" height="85" rx="10" fill="#15263e"></rect>
+<text x="597" y="647" font-size="17" fill="#f4f8ff" text-anchor="start" font-weight="700">Copy engine</text>
+<text x="597" y="683" font-size="25" fill="#f4f8ff" text-anchor="start" font-weight="700">67.879 → 62.936 ms</text>
+<text x="1100" y="681" font-size="19" fill="#65dbce" text-anchor="end" font-weight="700">4.943 ms saved</text>
+<text x="30" y="737" font-size="16" fill="#c1d2ec" text-anchor="start" font-weight="400">Each trace starts at its first displayed exchange. Overlap measures time shared with SDPA.</text>
+<text x="30" y="762" font-size="16" fill="#c1d2ec" text-anchor="start" font-weight="400">Profiler traces illustrate scheduling. The timing comparison uses serial and overlapped runs of the same split.</text>
+</g></svg>

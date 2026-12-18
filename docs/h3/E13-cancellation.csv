@@ -1,0 +1,2 @@
+outcome,calls,delete_to_check_s,http_after_delete,sp_valid,sp_first,sp_transport,recovered,recovery_case,recovery_api_s
+aborted,50,5.81901,404,39777,7,ce,True,medium,17.6437

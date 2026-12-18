@@ -361,6 +361,82 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e11_audit.py" "$trial" \
   --tune "$tune" --replay "$replay" --fill "$fill"
 ```
 
+### E12 注意力与通信重叠
+
+[结果与选择依据](../../../docs/h3/E12.md) · [GPU 时间线](../../../docs/h3/E12-timeline.svg)
+
+以下命令从项目根运行，使用离线研究环境。仅在已获分配 0、1、3、4 四张卡时运行 GPU 命令。四卡任务会检查占用并获取研究锁。沿用 E11 的 FL2VA BF16、FrameTurbo4、NUMA 0、默认 NCCL 与 0、3、1、4 卡序。需要 E1 的回放素材、E5 的原始对照和当前环境下 E11 的 19,904 行四分块写回策略。命令中的运行目录指本机示例，复现时用对应的本地记录替换。
+
+先用 E5 的庭院镜头采集 E11 注意力路径。选用原始录制的 4 个进程、同一帧和种子，逐层读取每卡 200 个注意力片段，核对快照、输入、工作进程、四分块决策和原片哈希。首轮会导出约 1.5 GiB 时间线，留在数据盘。字段 `ms_saved_slowdown_10` 表示按头数线性分摊通信和计算、总计算耗时增加 10% 时的单层估算省时。
+
+```bash
+set -e
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+perf=workspace/h3/perf
+out=outputs/h3/experiments
+replay="$out/perf-20261216T131231Z"
+"${research[@]}" "$perf/e12_trace.py" --gpu-group numa0 --replay "$replay"
+trace="$out/$(cat logs/h3/perf/e12trace-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e12_profile.py" "$trace" \
+  --baseline "$out/trace-20261218T065123Z/A-default"
+"${research[@]}" "$perf/e12_single.py" --gpu 0
+```
+
+单卡结果在命令打印的目录中。确认两种长度下候选切分均无位差，再运行四卡测试。输入以相同种子构造。每次确认完整退出后再启动下一次。复制引擎需要双向可访问的同节点对等显存，进程内借用本机 vLLM-Omni 的对称内存分配接口。任意进程或输入存在位差就不计该切分的性能。
+
+```bash
+"${research[@]}" "$perf/e12_bench.py" --gpu-group numa0 --transport nccl --valid 39777 39804
+nccl="$out/$(cat logs/h3/perf/e12sp-latest)"
+"${research[@]}" "$perf/e12_bench.py" --gpu-group numa0 --transport ce --valid 39777 39804
+ce="$out/$(cat logs/h3/perf/e12sp-latest)"
+python3 -I -B "$perf/e12_figure.py" "$nccl" "$ce" >"$ce/timeline.svg"
+```
+
+`e12_run.py` 从两种有效长度和三个输入的四进程记录重建选择，核对源码与环境指纹。没有合格候选时会中止。启动两次相互独立的服务，在同一实例中交替安排原路径、分组串行与重叠三种模式，第二轮反转次序并更换种子。进程加载的临时模块、所有生成物与逐次证据均在当前轮次目录，服务只监听 127.0.0.1 的 18091 端口。创建该轮目录下的 `STOP` 可在当前请求后停止。
+
+```bash
+"${research[@]}" "$perf/e12_run.py" --gpu-group numa0 --bench "$ce" --order forward --replay "$replay"
+forward="$out/$(cat logs/h3/perf/e12-forward-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e12_compare.py" "$forward" --bench "$ce" --replay "$replay"
+"${research[@]}" "$perf/e12_run.py" --gpu-group numa0 --bench "$ce" --order reverse --replay "$replay"
+reverse="$out/$(cat logs/h3/perf/e12-reverse-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e12_compare.py" "$forward" "$reverse" --bench "$ce" --replay "$replay"
+```
+
+结果写入第二轮的 `e12-pairs.csv` 和 `e12-summary.csv`。完整核验要求输出文件、解码音画、每一帧均一致。复制引擎路径要求两轮正式请求都覆盖两种有效长度，完整请求均值不超过 31.46 秒，完整请求和模型阶段均比原生路径缩短至少 2%，且均比同分组串行更快。通过后生成 `e12-verified.json`，服务启动时复核版本、形状和收益门槛。
+
+### E13 请求级服务
+
+[服务机制和验证](../../../docs/h3/E13.md)。实验只覆盖单请求、四卡、首帧 FL2VA BF16、FrameTurbo4 四步、一个输出，不支持混合批处理、参考模型、续写或二次放大。工作进程从真实请求建立上下文，无需测试序列。性能测试端会从 E1 归档读取输入，使用 E9 和 E11 的同镜头原生输出校验。每轮都包含 4 种规格，首轮预热后按固定随机种子打乱顺序。额外提交一条同一实例自己的请求，在开始去噪后主动取消，检查进程回执与后续恢复。吞吐量按正式请求的完整墙钟时间折算。
+
+新终端先在项目根目录准备这些变量。下例指向本次已通过验收的 E12 第二轮归档。重做实验时替换为新路径。仅在 GPU 0、1、3、4 分配给自己时运行回放或手动服务，两种模式共用研究锁和端口。
+
+```bash
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+perf=workspace/h3/perf
+out=outputs/h3/experiments
+replay="$out/perf-20261216T131231Z"
+reverse="$out/e12-20261218T150601Z"
+```
+
+混合回放与离线分析可依次运行。
+
+```bash
+"${research[@]}" "$perf/e13_service.py" --gpu-group numa0 --replay "$replay" --rounds 5 \
+  --sp-validation "$reverse"
+mixed="$out/$(cat logs/h3/perf/e13-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e13_analyze.py" "$mixed" \
+  --e9 "$out/e9-20261218T122422Z" --e11 "$out/e11-20261218T135113Z"
+```
+
+单独启动研究服务时运行以下命令。它沿用原版视频接口，保持在前台运行，普通 ComfyUI 仍连接自己的服务。临时访问密钥保存在输出提示的 `A-service/api.key`（权限 0600），进程正常退出时移除。不要把密钥写进工作流、终端历史或仓库。待请求完成后在另一终端创建本次会话的 `STOP` 文件，或在前台按 Ctrl+C 关闭研究服务并释放设备。
+
+```bash
+"${research[@]}" "$perf/e13_service.py" --gpu-group numa0 --serve --sp-validation "$reverse"
+```
+
+省略 `--sp-validation` 即保留原生注意力，仍可使用已有 E11 的 TP 策略。手动服务不会移除 7,840 行的缓存记录。已验证的分组策略只信任本机同一研究环境的实验材料。程序不修改 vLLM-Omni 安装文件，不在服务运行期间增量训练或标定。
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。

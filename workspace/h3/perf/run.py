@@ -48,13 +48,21 @@ def stop(proc):
             os.killpg(proc.pid,signal.SIGTERM)
             proc.wait(timeout=45)
 
-def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False,qk_study=False,tp_study=None,e9=None):
+def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=False,compile_study=False,precision=False,qk_study=False,tp_study=None,e9=None,service=None):
     order,policy=variant.split('-')
     override={}
+    if service is not None:
+        import e9_overlay
+        if (not callable(service) or group != 'numa0' or variant != folder.name or variant != 'A-service'
+                or data or e9 is not None or any((diagnose,eager,trace,protocol,compile_study,precision,qk_study,tp_study))):
+            raise ValueError('invalid E13 service')
+        e9_overlay.require_research()
+        policy='default'
     if e9 is not None:
         import e9_overlay
         if (group != 'numa0' or variant != folder.name or not e9 or len(e9) != len(data)
-                or any((diagnose,eager,trace,protocol,compile_study,precision,qk_study,tp_study))):
+                or (trace and (variant!='A-buffer' or [r[0] for r in data]!=['warm1','bowl']))
+                or any((diagnose,eager,protocol,compile_study,precision,qk_study,tp_study))):
             raise ValueError('invalid E9 study')
         e9_overlay.require_research()
         planned=e9_overlay.schedule(folder)
@@ -114,7 +122,7 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         cmd[cmd.index('--usp')+1]='2'
     if precision and variant=='A-fp8':
         cmd.extend(['--diffusion-quantization-config',FP8_CONFIG])
-    if trace or protocol or compile_study or precision or qk_study or tp_study or e9:
+    if trace or protocol or compile_study or precision or qk_study or tp_study or e9 or service is not None:
         node='0' if group=='pair34' else group[-1]
         if cmd[1:3]!=['--cpunodebind='+node,'--membind='+node]:
             raise RuntimeError('incorrect NUMA binding')
@@ -139,8 +147,10 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
         qk_overlay.configure(folder,env)
     if tp_study:
         tp_overlay.configure(folder,env)
-    if e9:
+    if e9 or service is not None:
         e9_overlay.configure(folder,env)
+        if trace:
+            env['PYTHONPATH'] += os.pathsep+str(folder/'middleware')
     with requests.Session() as session,log.open('wb') as fp,(folder/'telemetry.csv').open('w') as tele:
         session.trust_env=False
         session.headers['Authorization']='Bearer '+env['VLLM_API_KEY']
@@ -191,9 +201,12 @@ def run(folder,variant,data,diagnose,eager,trace=False,group='numa1',protocol=Fa
                 qk_overlay.verify(folder)
             if tp_study:
                 tp_overlay.verify(folder)
-            if e9:
+            if e9 or service is not None:
                 e9_overlay.verify(folder)
-            client.measure(folder,session,BASE,meta,data)
+            if service is not None:
+                service(folder, session, BASE, meta, server)
+            else:
+                client.measure(folder,session,BASE,meta,data)
         finally:
             try:
                 if server is not None:

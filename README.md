@@ -10,6 +10,7 @@ AI Platform 基于 **vLLM-Omni** 提供双卡和四卡视频生成服务。项�
 
 | 优化项 | 测量指标 | 基线 → 优化后 | 降幅 |
 | --- | --- | ---: | ---: |
+| [Ulysses 交换与 Attention 重叠](docs/h3/E12.md) | 相对 E11，两轮六个热请求均值，16 对成片逐字节一致 | 32.27 → 31.07 s | **3.72%** |
 | [复用注意力输出缓冲区](docs/h3/E11.md) | 19,904 行四分块，单层新增分配峰值 | 816.38 → 612.28 MiB | **25.00%** |
 | [按行数选择分块和整块回退](docs/h3/E10.md) | 三种规格，七条热请求合计，11 对成片逐字节一致 | 192.38 → 180.22 s | **6.32%** |
 | [分离等待位置的影响](docs/h3/E9.md) | 同一实例四分块串行 → 双侧重叠，三个热请求均值 | 34.81 → 32.47 s | **6.71%** |
@@ -32,6 +33,12 @@ AI Platform 基于 **vLLM-Omni** 提供双卡和四卡视频生成服务。项�
 
 [离线调优与缓冲区复用](docs/h3/E11.md)筛选了 9 种行数的 63 项配置。六个正式镜头包含一个未命中策略表的短片，完整请求合计从 155.17 秒降至 143.77 秒，16 对 MP4 全部逐字节一致。固定分块数后，直接写回让 1344 × 768 镜头的模型阶段平均再缩短 225 毫秒。整片显存采样峰值保持不变。
 
+[Ulysses 注意力实验](docs/h3/E12.md)将 14 个头均分成两组，在独立的 CUDA 流上向对端显存提交连续复制，同时计算已就绪的头。两轮六组正式对照全部更快。固定分组与传输方式，仅延后等待就让完整请求平均缩短 0.877 秒。下图对照 NCCL 内核运行区间和复制引擎的实际跨卡传输区间。
+
+![7+7 分头的串行和重叠时间线](docs/h3/E12-timeline.svg)
+
+[常驻研究服务](docs/h3/E13.md)按实际请求和输入长度选择 TP 分块与 SP 交换策略。同一实例连续完成四种规格的 24 条视频，全部与原始基准逐字节一致。额外取消一条正在去噪的请求后，四个进程都在第一步结束时停止，随后的中等规格请求正常完成。20 个正式请求中，标准规格的 API 延迟中位数为 **30.99 秒**，混合规格 P95 为 **31.14 秒**。测试采用单请求串行提交。
+
 ## Triton 算子融合
 
 Ulysses 需要把 Q、K 按目标 GPU 分组发送。[Triton 内核](workspace/h3/perf/qk_pack.py) 直接读取 QKV 投影视图，完成 RMSNorm 和 RoPE 后将结果写入连续的发送缓冲区。它保留了旋转前的 BF16 舍入步骤，将每层的本地内核启动从 **4 次合并为 1 次**。
@@ -52,6 +59,12 @@ Ulysses 需要把 Q、K 按目标 GPU 分组发送。[Triton 内核](workspace/h
 python3 -B workspace/h3/perf/test_ops_profile.py -v
 ```
 
+[复核 E12 与 E13](workspace/h3/perf/test_e12_e13_reports.py)也只需标准库。脚本直接读取仓库内的 CSV，复算四卡分组选择、成片耗时降幅、服务分位数和串行吞吐。原片、模型中间值和工作进程日志留在本机，完整校验需要这些原始记录。
+
+```bash
+python3 -I -B workspace/h3/perf/test_e12_e13_reports.py -v
+```
+
 [GPU 实验指南](workspace/h3/perf/README.md)列出了环境配置、基准测试和结果校验命令。实测环境使用 PyTorch 2.14.0、vLLM-Omni 0.34.0、Triton 3.8.0 和 NCCL 2.30.7。仓库包含代码、工作流和汇总 CSV。运行完整实验需另备权重、适配器、依赖环境和素材，并根据本机路径及显卡拓扑调整[启动配置](workspace/h3/serve_fl2va_4gpu.sh)。
 
 | 实验 | 实现 | 报告 |
@@ -60,6 +73,9 @@ python3 -B workspace/h3/perf/test_ops_profile.py -v
 | 编译与量化 | [编译对照](workspace/h3/perf/compile_compare.py) · [FP8 基准](workspace/h3/perf/fp8_probe.py) | [E3 重编译](docs/h3/E3.md) · [E4 双卡 FP8](docs/h3/E4.md) |
 | 算子融合 | [时间线分析](workspace/h3/perf/ops_profile.py) · [配对回放](workspace/h3/perf/qk_compare.py) | [E5 算子分析](docs/h3/E5.md) · [E6 Triton 融合](docs/h3/E6.md) |
 | 张量并行 | [分块调度](workspace/h3/perf/tp_pipeline.py) · [单层基准](workspace/h3/perf/tp_bench.py) | [E7/E8 通信与计算重叠](docs/h3/E78.md) |
+| 调度与复用 | [按长度调优](workspace/h3/perf/e11_tune.py) | [E9 消融](docs/h3/E9.md) · [E10 自适应](docs/h3/E10.md) · [E11 缓冲区复用](docs/h3/E11.md) |
+| 序列并行 | [跨卡复制](workspace/h3/perf/e12_ce.py) · [整片校验](workspace/h3/perf/e12_compare.py) | [E12 Ulysses 与 Attention 重叠](docs/h3/E12.md) |
+| 常驻研究服务 | [请求级调度](workspace/h3/perf/e13_runtime.py) · [启动入口](workspace/h3/perf/e13_service.py) | [E13 混合规格与取消恢复](docs/h3/E13.md) |
 
 ## 视频生成服务
 

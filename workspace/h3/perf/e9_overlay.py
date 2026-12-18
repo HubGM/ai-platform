@@ -17,14 +17,14 @@ MODES = ('moved', 'torch', 'serial4', 'single4', 'dual4')
 
 def schedule(folder):
     """Embed a validated snapshot in the worker module to avoid live reads across ranks."""
-    if folder.name in ('A-default', 'A-boundary'):
+    if folder.name in ('A-default', 'A-boundary', 'A-service'):
         return None
     if folder.name == 'A-adaptive':
         modes = json.loads((folder/'schedule.json').read_text())
         if not isinstance(modes, list) or not modes or any(m != 'auto' for m in modes):
             raise ValueError('expected only adaptive requests')
         return tuple(modes)
-    if folder.name == 'A-buffer':
+    if folder.name in ('A-buffer', 'A-heads'):
         modes = json.loads((folder/'schedule.json').read_text())
         if not isinstance(modes, list) or not modes or any(m not in ('tuned', 'toggle') for m in modes):
             raise ValueError('invalid E11 schedule')
@@ -38,6 +38,9 @@ def schedule(folder):
 
 
 def files(folder):
+    if folder.name == 'A-service':
+        import e13_overlay
+        return e13_overlay.files(folder)
     modes = schedule(folder)
     payload = {'sitecustomize.py': compile_patch.LOADER.encode()}
     for name, expected in PINS.items():
@@ -48,8 +51,11 @@ def files(folder):
             text = raw.decode()
             if folder.name != 'A-default':
                 text = blocks(text, modes)
-            if folder.name == 'A-buffer':
+            if folder.name in ('A-buffer', 'A-heads'):
                 text = buffered(text, folder, payload)
+                if folder.name == 'A-heads':
+                    import e12_overlay
+                    text = e12_overlay.enhance(text, folder, payload)
             elif modes is not None:
                 payload['e9_pipeline.py'] = (HERE/'e9_pipeline.py').read_bytes() + RECEIPT.encode()
             if folder.name == 'A-adaptive':
