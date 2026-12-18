@@ -24,6 +24,11 @@ def schedule(folder):
         if not isinstance(modes, list) or not modes or any(m != 'auto' for m in modes):
             raise ValueError('expected only adaptive requests')
         return tuple(modes)
+    if folder.name == 'A-buffer':
+        modes = json.loads((folder/'schedule.json').read_text())
+        if not isinstance(modes, list) or not modes or any(m not in ('tuned', 'toggle') for m in modes):
+            raise ValueError('invalid E11 schedule')
+        return tuple(modes)
     if folder.name != 'A-sweep':
         raise ValueError('unexpected E9 variant')
     modes = json.loads((folder/'schedule.json').read_text())
@@ -43,7 +48,9 @@ def files(folder):
             text = raw.decode()
             if folder.name != 'A-default':
                 text = blocks(text, modes)
-            if modes is not None:
+            if folder.name == 'A-buffer':
+                text = buffered(text, folder, payload)
+            elif modes is not None:
                 payload['e9_pipeline.py'] = (HERE/'e9_pipeline.py').read_bytes() + RECEIPT.encode()
             if folder.name == 'A-adaptive':
                 table = json.loads((folder/'policy.json').read_text())
@@ -161,3 +168,29 @@ def blocks(src, modes):
     if modes is not None:
         src = src.replace(init, INIT + init)
     return src[:src.index(middle)] + CALL + src[src.index(end):] + HELPER % (modes,)
+
+
+def buffered(text, folder, payload):
+    # E11 computes the last indexed gate inside the pipeline, once per output row.
+    from e11_cache import _document
+    table = json.loads((folder/'policy.json').read_text())
+    entries = {int(k):v for k, v in table.items()}
+    _document('0'*64, entries)  # validate fields before embedding a literal
+    frozen = {k:(v['chunks'], v['reuse']) for k, v in entries.items()}
+    payload['e11_pipeline.py'] = (HERE/'e11_pipeline.py').read_bytes() + RECEIPT.encode()
+    payload['e11_dispatch.py'] = ((HERE/'e11_dispatch.py').read_bytes()
+                                 + f'\nTABLE = {frozen!r}\n'.encode() + RECEIPT.encode())
+    substitutions = [
+        ('from e9_pipeline import pipeline as _e9_pipeline', 'from e11_dispatch import dispatch as _e9_pipeline'),
+        ('residual, h = _e9_forward(self, h, residual, combined_indices, gate_msa, shift_mlp, scale_mlp)',
+         'return _e9_forward(self, h, residual, combined_indices, gate_msa, shift_mlp, scale_mlp, gate_mlp)'),
+        ('        return indexed_gate(residual, gate_mlp, h, combined_indices)', ''),
+        ('def _e9_forward(block, a, residual, indices, gate, shift, scale):',
+         'def _e9_forward(block, a, residual, indices, gate, shift, scale, gate_mlp):'),
+        ('get_tp_group().device_group, mode)', 'get_tp_group().device_group, mode, _e9_calls, gate_mlp)'),
+    ]
+    for old, new in substitutions:
+        if text.count(old) != 1:
+            raise ValueError('unverified E11 block adapter')
+        text = text.replace(old, new)
+    return text

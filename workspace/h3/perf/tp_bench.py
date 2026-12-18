@@ -161,7 +161,10 @@ def worker(folder,rank):
                 pg = group
         check(dist.get_process_group_ranks(pg) == GROUPS[rank//2], 'TP group mismatch')
         with torch.no_grad():
-            if plan.get('e9_tokens'):
+            if plan.get('tune'):
+                import e11_bench
+                run.write(folder/f'rank{rank}.json', e11_bench.benchmark(torch,dist,pg,rank,plan))
+            elif plan.get('e9_tokens'):
                 import e9_precision
                 run.write(folder/f'rank{rank}.json', e9_precision.diagnose(torch,pg,rank,plan['e9_tokens']))
             elif plan['locate']:

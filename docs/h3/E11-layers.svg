@@ -1,0 +1,402 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="696" viewBox="0 0 960 696" role="img" aria-labelledby="title desc">
+<title id="title">E11 · H3 layer latency with attention buffer reuse</title>
+<desc id="desc">At matched chunk counts, buffer reuse lowered the median time at all 8 BF16-exact lengths. It won 286 of 288 paired measurements. Only the 19,904-token case reduced peak temporary memory. The 8,992-token case required an unsplit block.</desc>
+<rect width="960" height="696" rx="14" fill="#101c30"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="28" y="39" font-size="23" fill="#f1f5fb" text-anchor="start" font-weight="600">H3 · Reusing the attention buffer</text>
+<text x="932" y="38" font-size="16" fill="#c4d2e7" text-anchor="end" font-weight="400">E11  /  BF16 layer microbenchmark</text>
+<text x="29" y="72" font-size="16" fill="#f1f5fb" text-anchor="start" font-weight="400">Reuse won 286 of 288 pairs at matched chunk counts.</text>
+<circle cx="588" cy="67" r="4.5" fill="#62dcca"/>
+<text x="601" y="72" font-size="15" fill="#c4d2e7" text-anchor="start" font-weight="400">Layer 0</text>
+<circle cx="708" cy="67" r="4.5" fill="#7cafff"/>
+<text x="721" y="72" font-size="15" fill="#c4d2e7" text-anchor="start" font-weight="400">Layer 24</text>
+<circle cx="828" cy="67" r="4.5" fill="#c3a6ff"/>
+<text x="841" y="72" font-size="15" fill="#c4d2e7" text-anchor="start" font-weight="400">Layer 49</text>
+<path d="M24 94H936" stroke="#34455b" stroke-width="1" fill="none"/>
+<text x="66" y="119" font-size="14" fill="#f1f5fb" text-anchor="middle" font-weight="600">Tokens</text>
+<text x="66" y="140" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">per rank</text>
+<text x="140" y="119" font-size="14" fill="#f1f5fb" text-anchor="middle" font-weight="600">Chunks</text>
+<text x="549" y="119" font-size="14" fill="#f1f5fb" text-anchor="middle" font-weight="600">Concat</text>
+<text x="549" y="140" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">median ms</text>
+<text x="634" y="119" font-size="14" fill="#f1f5fb" text-anchor="middle" font-weight="600">Reuse</text>
+<text x="634" y="140" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">median ms</text>
+<text x="715" y="119" font-size="14" fill="#f1f5fb" text-anchor="middle" font-weight="600">Time</text>
+<text x="715" y="140" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">saved</text>
+<text x="795" y="119" font-size="14" fill="#f1f5fb" text-anchor="middle" font-weight="600">Reuse</text>
+<text x="795" y="140" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">wins</text>
+<text x="887" y="119" font-size="14" fill="#f1f5fb" text-anchor="middle" font-weight="600">Peak saved</text>
+<text x="887" y="140" font-size="13" fill="#a9bfd9" text-anchor="middle" font-weight="400">MiB</text>
+<text x="332" y="119" font-size="14" fill="#f1f5fb" text-anchor="middle" font-weight="600">Paired time saved (ms)</text>
+<rect x="16" y="510" width="928" height="51" rx="7" fill="#152e40"/>
+<rect x="191.0" y="153" width="41.0" height="408" fill="#ffbd98" fill-opacity=".055"/>
+<text x="191.0" y="140" font-size="12" fill="#ffbd98" text-anchor="middle" font-weight="400">−0.25</text>
+<path d="M191.0 153V561" stroke="#364a61" stroke-width="1" fill="none"/>
+<text x="232" y="140" font-size="12" fill="#a9bfd9" text-anchor="middle" font-weight="400">0</text>
+<path d="M232 153V561" stroke="#9fb1c9" stroke-width="1.4" fill="none"/>
+<text x="314.0" y="140" font-size="12" fill="#a9bfd9" text-anchor="middle" font-weight="400">0.5</text>
+<path d="M314.0 153V561" stroke="#364a61" stroke-width="1" fill="none"/>
+<text x="396" y="140" font-size="12" fill="#a9bfd9" text-anchor="middle" font-weight="400">1</text>
+<path d="M396 153V561" stroke="#364a61" stroke-width="1" fill="none"/>
+<text x="478.0" y="140" font-size="12" fill="#a9bfd9" text-anchor="middle" font-weight="400">1.5</text>
+<path d="M478.0 153V561" stroke="#364a61" stroke-width="1" fill="none"/>
+<path d="M500 153V561" stroke="#34455b" stroke-width="1" fill="none"/>
+<text x="94" y="184" font-size="16" fill="#f1f5fb" text-anchor="end" font-weight="600">12,128</text>
+<text x="140" y="184" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">2</text>
+<text x="549" y="184" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">24.84</text>
+<text x="634" y="184" font-size="16" fill="#f1f5fb" text-anchor="middle" font-weight="600">24.26</text>
+<text x="715" y="184" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">2.32%</text>
+<text x="795" y="184" font-size="15" fill="#f1f5fb" text-anchor="middle" font-weight="400">35/36</text>
+<text x="887" y="184" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="400">0</text>
+<circle cx="264.327" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 1 · +0.1971 ms saved</title></circle>
+<circle cx="301.016" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 5 · +0.4208 ms saved</title></circle>
+<circle cx="301.148" cy="159.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 12 · +0.4216 ms saved</title></circle>
+<circle cx="315.942" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 3 · +0.5118 ms saved</title></circle>
+<circle cx="323.766" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 11 · +0.5596 ms saved</title></circle>
+<circle cx="331.04" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 2 · +0.6039 ms saved</title></circle>
+<circle cx="336.057" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 10 · +0.6345 ms saved</title></circle>
+<circle cx="347.183" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 4 · +0.7023 ms saved</title></circle>
+<circle cx="358.125" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 8 · +0.7691 ms saved</title></circle>
+<circle cx="365.987" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 6 · +0.8170 ms saved</title></circle>
+<circle cx="368.107" cy="159.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 7 · +0.8299 ms saved</title></circle>
+<circle cx="371.56" cy="164" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 0 · Pair 9 · +0.8510 ms saved</title></circle>
+<circle cx="267.86" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 4 · +0.2187 ms saved</title></circle>
+<circle cx="301.693" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 11 · +0.4250 ms saved</title></circle>
+<circle cx="313.349" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 2 · +0.4960 ms saved</title></circle>
+<circle cx="316.23" cy="173.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 7 · +0.5136 ms saved</title></circle>
+<circle cx="319.133" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 9 · +0.5313 ms saved</title></circle>
+<circle cx="320.282" cy="182.2" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 6 · +0.5383 ms saved</title></circle>
+<circle cx="323.252" cy="173.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 3 · +0.5564 ms saved</title></circle>
+<circle cx="348.695" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 8 · +0.7116 ms saved</title></circle>
+<circle cx="354.793" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 5 · +0.7487 ms saved</title></circle>
+<circle cx="361.032" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 12 · +0.7868 ms saved</title></circle>
+<circle cx="376.887" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 10 · +0.8835 ms saved</title></circle>
+<circle cx="391.235" cy="178" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 24 · Pair 1 · +0.9709 ms saved</title></circle>
+<circle cx="211.911" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 4 · -0.1225 ms saved</title></circle>
+<circle cx="294.31" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 5 · +0.3799 ms saved</title></circle>
+<circle cx="303.619" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 3 · +0.4367 ms saved</title></circle>
+<circle cx="311.969" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 6 · +0.4876 ms saved</title></circle>
+<circle cx="315.065" cy="187.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 12 · +0.5065 ms saved</title></circle>
+<circle cx="318.875" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 10 · +0.5297 ms saved</title></circle>
+<circle cx="332.846" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 8 · +0.6149 ms saved</title></circle>
+<circle cx="342.402" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 1 · +0.6732 ms saved</title></circle>
+<circle cx="344.821" cy="187.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 11 · +0.6879 ms saved</title></circle>
+<circle cx="349.324" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 9 · +0.7154 ms saved</title></circle>
+<circle cx="353.413" cy="187.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 7 · +0.7403 ms saved</title></circle>
+<circle cx="361.2" cy="192" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>12,128 tokens · Layer 49 · Pair 2 · +0.7878 ms saved</title></circle>
+<path d="M26 204H934" stroke="#2b4058" stroke-width="1" fill="none"/>
+<text x="94" y="235" font-size="16" fill="#f1f5fb" text-anchor="end" font-weight="600">13,888</text>
+<text x="140" y="235" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">2</text>
+<text x="549" y="235" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">29.49</text>
+<text x="634" y="235" font-size="16" fill="#f1f5fb" text-anchor="middle" font-weight="600">29.03</text>
+<text x="715" y="235" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">1.57%</text>
+<text x="795" y="235" font-size="15" fill="#f1f5fb" text-anchor="middle" font-weight="400">36/36</text>
+<text x="887" y="235" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="400">0</text>
+<circle cx="269.229" cy="215" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 4 · +0.2270 ms saved</title></circle>
+<circle cx="270.3" cy="210.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 7 · +0.2335 ms saved</title></circle>
+<circle cx="282.318" cy="215" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 9 · +0.3068 ms saved</title></circle>
+<circle cx="282.549" cy="210.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 8 · +0.3082 ms saved</title></circle>
+<circle cx="286.616" cy="219.2" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 11 · +0.3330 ms saved</title></circle>
+<circle cx="286.831" cy="212.9" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 3 · +0.3343 ms saved</title></circle>
+<circle cx="296.015" cy="215" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 1 · +0.3903 ms saved</title></circle>
+<circle cx="296.97" cy="210.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 2 · +0.3962 ms saved</title></circle>
+<circle cx="300.25" cy="219.2" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 5 · +0.4162 ms saved</title></circle>
+<circle cx="301.929" cy="215" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 12 · +0.4264 ms saved</title></circle>
+<circle cx="333.753" cy="215" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 10 · +0.6204 ms saved</title></circle>
+<circle cx="337.186" cy="210.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 0 · Pair 6 · +0.6414 ms saved</title></circle>
+<circle cx="235.543" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 4 · +0.0216 ms saved</title></circle>
+<circle cx="293.711" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 5 · +0.3763 ms saved</title></circle>
+<circle cx="299.41" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 2 · +0.4110 ms saved</title></circle>
+<circle cx="299.846" cy="224.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 9 · +0.4137 ms saved</title></circle>
+<circle cx="301.058" cy="233.2" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 12 · +0.4211 ms saved</title></circle>
+<circle cx="332.326" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 1 · +0.6117 ms saved</title></circle>
+<circle cx="336.398" cy="224.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 3 · +0.6366 ms saved</title></circle>
+<circle cx="338.167" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 7 · +0.6474 ms saved</title></circle>
+<circle cx="355.533" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 10 · +0.7532 ms saved</title></circle>
+<circle cx="367.241" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 8 · +0.8246 ms saved</title></circle>
+<circle cx="373.156" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 11 · +0.8607 ms saved</title></circle>
+<circle cx="379.08" cy="229" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 24 · Pair 6 · +0.8968 ms saved</title></circle>
+<circle cx="268.479" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 9 · +0.2224 ms saved</title></circle>
+<circle cx="272.992" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 2 · +0.2500 ms saved</title></circle>
+<circle cx="281.526" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 4 · +0.3020 ms saved</title></circle>
+<circle cx="316.446" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 3 · +0.5149 ms saved</title></circle>
+<circle cx="316.734" cy="238.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 10 · +0.5167 ms saved</title></circle>
+<circle cx="326.994" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 1 · +0.5792 ms saved</title></circle>
+<circle cx="327.729" cy="238.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 6 · +0.5837 ms saved</title></circle>
+<circle cx="335.501" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 8 · +0.6311 ms saved</title></circle>
+<circle cx="342.156" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 11 · +0.6717 ms saved</title></circle>
+<circle cx="344.412" cy="238.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 5 · +0.6854 ms saved</title></circle>
+<circle cx="351.061" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 12 · +0.7260 ms saved</title></circle>
+<circle cx="372.505" cy="243" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,888 tokens · Layer 49 · Pair 7 · +0.8567 ms saved</title></circle>
+<path d="M26 255H934" stroke="#2b4058" stroke-width="1" fill="none"/>
+<text x="94" y="286" font-size="16" fill="#f1f5fb" text-anchor="end" font-weight="600">13,920</text>
+<text x="140" y="286" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">2</text>
+<text x="549" y="286" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">29.56</text>
+<text x="634" y="286" font-size="16" fill="#f1f5fb" text-anchor="middle" font-weight="600">29.04</text>
+<text x="715" y="286" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">1.78%</text>
+<text x="795" y="286" font-size="15" fill="#f1f5fb" text-anchor="middle" font-weight="400">35/36</text>
+<text x="887" y="286" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="400">0</text>
+<circle cx="200.119" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 12 · -0.1944 ms saved</title></circle>
+<circle cx="274.546" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 7 · +0.2594 ms saved</title></circle>
+<circle cx="277.673" cy="261.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 11 · +0.2785 ms saved</title></circle>
+<circle cx="304.144" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 10 · +0.4399 ms saved</title></circle>
+<circle cx="304.617" cy="261.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 5 · +0.4428 ms saved</title></circle>
+<circle cx="305.493" cy="270.2" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 2 · +0.4481 ms saved</title></circle>
+<circle cx="316.141" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 9 · +0.5131 ms saved</title></circle>
+<circle cx="330.71" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 1 · +0.6019 ms saved</title></circle>
+<circle cx="336.304" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 4 · +0.6360 ms saved</title></circle>
+<circle cx="347.765" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 8 · +0.7059 ms saved</title></circle>
+<circle cx="360.146" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 6 · +0.7814 ms saved</title></circle>
+<circle cx="365.85" cy="266" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 0 · Pair 3 · +0.8162 ms saved</title></circle>
+<circle cx="290.1" cy="280" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 8 · +0.3543 ms saved</title></circle>
+<circle cx="303.352" cy="280" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 9 · +0.4351 ms saved</title></circle>
+<circle cx="309.093" cy="280" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 12 · +0.4701 ms saved</title></circle>
+<circle cx="315.69" cy="280" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 10 · +0.5103 ms saved</title></circle>
+<circle cx="316.094" cy="275.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 1 · +0.5128 ms saved</title></circle>
+<circle cx="320.98" cy="280" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 11 · +0.5426 ms saved</title></circle>
+<circle cx="325.792" cy="280" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 2 · +0.5719 ms saved</title></circle>
+<circle cx="329.03" cy="275.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 6 · +0.5916 ms saved</title></circle>
+<circle cx="329.487" cy="284.2" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 4 · +0.5944 ms saved</title></circle>
+<circle cx="344.239" cy="280" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 7 · +0.6844 ms saved</title></circle>
+<circle cx="348.269" cy="275.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 5 · +0.7090 ms saved</title></circle>
+<circle cx="355.638" cy="280" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 24 · Pair 3 · +0.7539 ms saved</title></circle>
+<circle cx="238.838" cy="294" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 6 · +0.0417 ms saved</title></circle>
+<circle cx="286.936" cy="294" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 10 · +0.3350 ms saved</title></circle>
+<circle cx="295.674" cy="294" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 9 · +0.3883 ms saved</title></circle>
+<circle cx="310.809" cy="294" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 5 · +0.4805 ms saved</title></circle>
+<circle cx="312.258" cy="289.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 12 · +0.4894 ms saved</title></circle>
+<circle cx="313.029" cy="298.2" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 3 · +0.4941 ms saved</title></circle>
+<circle cx="325.593" cy="294" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 1 · +0.5707 ms saved</title></circle>
+<circle cx="326.537" cy="289.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 8 · +0.5764 ms saved</title></circle>
+<circle cx="327.015" cy="298.2" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 4 · +0.5794 ms saved</title></circle>
+<circle cx="334.625" cy="294" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 2 · +0.6258 ms saved</title></circle>
+<circle cx="337.044" cy="289.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 11 · +0.6405 ms saved</title></circle>
+<circle cx="343.541" cy="294" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>13,920 tokens · Layer 49 · Pair 7 · +0.6801 ms saved</title></circle>
+<path d="M26 306H934" stroke="#2b4058" stroke-width="1" fill="none"/>
+<text x="94" y="337" font-size="16" fill="#f1f5fb" text-anchor="end" font-weight="600">16,992</text>
+<text x="140" y="337" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">2</text>
+<text x="549" y="337" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">36.46</text>
+<text x="634" y="337" font-size="16" fill="#f1f5fb" text-anchor="middle" font-weight="600">35.82</text>
+<text x="715" y="337" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">1.75%</text>
+<text x="795" y="337" font-size="15" fill="#f1f5fb" text-anchor="middle" font-weight="400">36/36</text>
+<text x="887" y="337" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="400">0</text>
+<circle cx="274.052" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 1 · +0.2564 ms saved</title></circle>
+<circle cx="292.604" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 9 · +0.3695 ms saved</title></circle>
+<circle cx="309.046" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 11 · +0.4698 ms saved</title></circle>
+<circle cx="333.664" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 3 · +0.6199 ms saved</title></circle>
+<circle cx="334.477" cy="312.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 5 · +0.6249 ms saved</title></circle>
+<circle cx="358.818" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 2 · +0.7733 ms saved</title></circle>
+<circle cx="359.138" cy="312.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 10 · +0.7752 ms saved</title></circle>
+<circle cx="375.574" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 4 · +0.8755 ms saved</title></circle>
+<circle cx="382.581" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 12 · +0.9182 ms saved</title></circle>
+<circle cx="389.021" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 7 · +0.9574 ms saved</title></circle>
+<circle cx="400.304" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 6 · +1.0262 ms saved</title></circle>
+<circle cx="433.177" cy="317" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 0 · Pair 8 · +1.2267 ms saved</title></circle>
+<circle cx="234.593" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 5 · +0.0158 ms saved</title></circle>
+<circle cx="310.285" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 2 · +0.4773 ms saved</title></circle>
+<circle cx="315.575" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 4 · +0.5096 ms saved</title></circle>
+<circle cx="321.82" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 9 · +0.5477 ms saved</title></circle>
+<circle cx="332.295" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 7 · +0.6116 ms saved</title></circle>
+<circle cx="334.31" cy="326.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 10 · +0.6238 ms saved</title></circle>
+<circle cx="335.984" cy="335.2" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 11 · +0.6340 ms saved</title></circle>
+<circle cx="341.022" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 12 · +0.6648 ms saved</title></circle>
+<circle cx="352.615" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 1 · +0.7355 ms saved</title></circle>
+<circle cx="378.388" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 3 · +0.8926 ms saved</title></circle>
+<circle cx="379.227" cy="326.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 8 · +0.8977 ms saved</title></circle>
+<circle cx="398.183" cy="331" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 24 · Pair 6 · +1.0133 ms saved</title></circle>
+<circle cx="308.511" cy="345" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 9 · +0.4665 ms saved</title></circle>
+<circle cx="308.652" cy="340.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 3 · +0.4674 ms saved</title></circle>
+<circle cx="316.094" cy="345" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 5 · +0.5128 ms saved</title></circle>
+<circle cx="319.154" cy="340.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 8 · +0.5314 ms saved</title></circle>
+<circle cx="326.428" cy="345" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 10 · +0.5758 ms saved</title></circle>
+<circle cx="336.918" cy="345" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 2 · +0.6397 ms saved</title></circle>
+<circle cx="342.754" cy="345" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 11 · +0.6753 ms saved</title></circle>
+<circle cx="355.637" cy="345" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 12 · +0.7539 ms saved</title></circle>
+<circle cx="358.513" cy="340.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 1 · +0.7714 ms saved</title></circle>
+<circle cx="363.657" cy="345" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 6 · +0.8028 ms saved</title></circle>
+<circle cx="366.008" cy="340.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 4 · +0.8171 ms saved</title></circle>
+<circle cx="371.402" cy="345" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>16,992 tokens · Layer 49 · Pair 7 · +0.8500 ms saved</title></circle>
+<path d="M26 357H934" stroke="#2b4058" stroke-width="1" fill="none"/>
+<text x="94" y="388" font-size="16" fill="#f1f5fb" text-anchor="end" font-weight="600">17,344</text>
+<text x="140" y="388" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">2</text>
+<text x="549" y="388" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">36.30</text>
+<text x="634" y="388" font-size="16" fill="#f1f5fb" text-anchor="middle" font-weight="600">35.64</text>
+<text x="715" y="388" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">1.80%</text>
+<text x="795" y="388" font-size="15" fill="#f1f5fb" text-anchor="middle" font-weight="400">36/36</text>
+<text x="887" y="388" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="400">0</text>
+<circle cx="297.757" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 10 · +0.4010 ms saved</title></circle>
+<circle cx="301.946" cy="363.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 7 · +0.4265 ms saved</title></circle>
+<circle cx="307.797" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 4 · +0.4622 ms saved</title></circle>
+<circle cx="317.474" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 8 · +0.5212 ms saved</title></circle>
+<circle cx="323.609" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 6 · +0.5586 ms saved</title></circle>
+<circle cx="327.493" cy="363.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 3 · +0.5823 ms saved</title></circle>
+<circle cx="328.883" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 11 · +0.5908 ms saved</title></circle>
+<circle cx="338.025" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 5 · +0.6465 ms saved</title></circle>
+<circle cx="342.99" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 12 · +0.6768 ms saved</title></circle>
+<circle cx="360.44" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 9 · +0.7832 ms saved</title></circle>
+<circle cx="363.379" cy="363.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 1 · +0.8011 ms saved</title></circle>
+<circle cx="399.563" cy="368" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 0 · Pair 2 · +1.0217 ms saved</title></circle>
+<circle cx="293.307" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 7 · +0.3738 ms saved</title></circle>
+<circle cx="296.377" cy="377.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 1 · +0.3925 ms saved</title></circle>
+<circle cx="300.859" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 11 · +0.4199 ms saved</title></circle>
+<circle cx="319.752" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 3 · +0.5351 ms saved</title></circle>
+<circle cx="323.709" cy="377.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 9 · +0.5592 ms saved</title></circle>
+<circle cx="326.401" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 5 · +0.5756 ms saved</title></circle>
+<circle cx="329.54" cy="377.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 12 · +0.5948 ms saved</title></circle>
+<circle cx="335.259" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 2 · +0.6296 ms saved</title></circle>
+<circle cx="346.233" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 6 · +0.6965 ms saved</title></circle>
+<circle cx="359.883" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 10 · +0.7798 ms saved</title></circle>
+<circle cx="396.693" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 4 · +1.0042 ms saved</title></circle>
+<circle cx="408.878" cy="382" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 24 · Pair 8 · +1.0785 ms saved</title></circle>
+<circle cx="316.257" cy="396" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 2 · +0.5138 ms saved</title></circle>
+<circle cx="323.347" cy="396" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 11 · +0.5570 ms saved</title></circle>
+<circle cx="326.973" cy="391.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 1 · +0.5791 ms saved</title></circle>
+<circle cx="339.086" cy="396" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 10 · +0.6530 ms saved</title></circle>
+<circle cx="345.703" cy="396" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 12 · +0.6933 ms saved</title></circle>
+<circle cx="347.849" cy="391.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 9 · +0.7064 ms saved</title></circle>
+<circle cx="354.966" cy="396" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 3 · +0.7498 ms saved</title></circle>
+<circle cx="359.107" cy="391.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 5 · +0.7750 ms saved</title></circle>
+<circle cx="365.651" cy="396" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 6 · +0.8149 ms saved</title></circle>
+<circle cx="366.181" cy="391.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 8 · +0.8182 ms saved</title></circle>
+<circle cx="369.424" cy="400.2" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 7 · +0.8380 ms saved</title></circle>
+<circle cx="387.068" cy="396" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,344 tokens · Layer 49 · Pair 4 · +0.9455 ms saved</title></circle>
+<path d="M26 408H934" stroke="#2b4058" stroke-width="1" fill="none"/>
+<text x="94" y="439" font-size="16" fill="#f1f5fb" text-anchor="end" font-weight="600">17,376</text>
+<text x="140" y="439" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">2</text>
+<text x="549" y="439" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">36.22</text>
+<text x="634" y="439" font-size="16" fill="#f1f5fb" text-anchor="middle" font-weight="600">35.59</text>
+<text x="715" y="439" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">1.73%</text>
+<text x="795" y="439" font-size="15" fill="#f1f5fb" text-anchor="middle" font-weight="400">36/36</text>
+<text x="887" y="439" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="400">0</text>
+<circle cx="291.633" cy="419" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 9 · +0.3636 ms saved</title></circle>
+<circle cx="293.16" cy="414.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 8 · +0.3729 ms saved</title></circle>
+<circle cx="298.823" cy="419" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 11 · +0.4075 ms saved</title></circle>
+<circle cx="301.017" cy="414.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 1 · +0.4208 ms saved</title></circle>
+<circle cx="309.86" cy="419" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 10 · +0.4748 ms saved</title></circle>
+<circle cx="312.373" cy="414.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 4 · +0.4901 ms saved</title></circle>
+<circle cx="323.237" cy="419" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 6 · +0.5563 ms saved</title></circle>
+<circle cx="335.795" cy="419" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 2 · +0.6329 ms saved</title></circle>
+<circle cx="342.502" cy="419" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 3 · +0.6738 ms saved</title></circle>
+<circle cx="361.688" cy="419" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 7 · +0.7908 ms saved</title></circle>
+<circle cx="363.058" cy="414.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 12 · +0.7991 ms saved</title></circle>
+<circle cx="434.127" cy="419" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 0 · Pair 5 · +1.2325 ms saved</title></circle>
+<circle cx="272.446" cy="433" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 8 · +0.2466 ms saved</title></circle>
+<circle cx="308.028" cy="433" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 1 · +0.4636 ms saved</title></circle>
+<circle cx="312.636" cy="433" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 4 · +0.4917 ms saved</title></circle>
+<circle cx="321.226" cy="433" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 9 · +0.5441 ms saved</title></circle>
+<circle cx="323.703" cy="428.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 10 · +0.5592 ms saved</title></circle>
+<circle cx="323.94" cy="437.2" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 3 · +0.5606 ms saved</title></circle>
+<circle cx="335.811" cy="433" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 7 · +0.6330 ms saved</title></circle>
+<circle cx="341.395" cy="433" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 5 · +0.6670 ms saved</title></circle>
+<circle cx="344.953" cy="428.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 12 · +0.6887 ms saved</title></circle>
+<circle cx="351.675" cy="433" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 2 · +0.7297 ms saved</title></circle>
+<circle cx="352.977" cy="428.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 11 · +0.7377 ms saved</title></circle>
+<circle cx="381.92" cy="433" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 24 · Pair 6 · +0.9141 ms saved</title></circle>
+<circle cx="301.746" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 1 · +0.4253 ms saved</title></circle>
+<circle cx="318.959" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 7 · +0.5302 ms saved</title></circle>
+<circle cx="324.847" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 10 · +0.5661 ms saved</title></circle>
+<circle cx="341.095" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 4 · +0.6652 ms saved</title></circle>
+<circle cx="346.968" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 9 · +0.7010 ms saved</title></circle>
+<circle cx="348.736" cy="442.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 6 · +0.7118 ms saved</title></circle>
+<circle cx="350.594" cy="451.2" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 5 · +0.7231 ms saved</title></circle>
+<circle cx="352.578" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 2 · +0.7352 ms saved</title></circle>
+<circle cx="361.064" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 3 · +0.7870 ms saved</title></circle>
+<circle cx="368.783" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 8 · +0.8340 ms saved</title></circle>
+<circle cx="405.084" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 12 · +1.0554 ms saved</title></circle>
+<circle cx="466.123" cy="447" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,376 tokens · Layer 49 · Pair 11 · +1.4276 ms saved</title></circle>
+<path d="M26 459H934" stroke="#2b4058" stroke-width="1" fill="none"/>
+<text x="94" y="490" font-size="16" fill="#f1f5fb" text-anchor="end" font-weight="600">17,408</text>
+<text x="140" y="490" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">2</text>
+<text x="549" y="490" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">36.39</text>
+<text x="634" y="490" font-size="16" fill="#f1f5fb" text-anchor="middle" font-weight="600">35.67</text>
+<text x="715" y="490" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">1.97%</text>
+<text x="795" y="490" font-size="15" fill="#f1f5fb" text-anchor="middle" font-weight="400">36/36</text>
+<text x="887" y="490" font-size="16" fill="#a9bfd9" text-anchor="middle" font-weight="400">0</text>
+<circle cx="309.109" cy="470" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 6 · +0.4702 ms saved</title></circle>
+<circle cx="311.344" cy="465.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 4 · +0.4838 ms saved</title></circle>
+<circle cx="316.215" cy="470" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 9 · +0.5135 ms saved</title></circle>
+<circle cx="323.599" cy="470" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 11 · +0.5585 ms saved</title></circle>
+<circle cx="326.579" cy="465.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 1 · +0.5767 ms saved</title></circle>
+<circle cx="338.036" cy="470" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 7 · +0.6466 ms saved</title></circle>
+<circle cx="341.253" cy="465.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 2 · +0.6662 ms saved</title></circle>
+<circle cx="345.157" cy="470" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 3 · +0.6900 ms saved</title></circle>
+<circle cx="356.892" cy="470" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 12 · +0.7615 ms saved</title></circle>
+<circle cx="362.833" cy="470" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 10 · +0.7978 ms saved</title></circle>
+<circle cx="363.635" cy="465.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 8 · +0.8027 ms saved</title></circle>
+<circle cx="418.341" cy="470" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 0 · Pair 5 · +1.1362 ms saved</title></circle>
+<circle cx="286.406" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 5 · +0.3317 ms saved</title></circle>
+<circle cx="302.523" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 6 · +0.4300 ms saved</title></circle>
+<circle cx="309.708" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 11 · +0.4738 ms saved</title></circle>
+<circle cx="320.655" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 2 · +0.5406 ms saved</title></circle>
+<circle cx="330.626" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 9 · +0.6014 ms saved</title></circle>
+<circle cx="334.068" cy="479.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 8 · +0.6224 ms saved</title></circle>
+<circle cx="341.705" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 7 · +0.6689 ms saved</title></circle>
+<circle cx="353.328" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 10 · +0.7398 ms saved</title></circle>
+<circle cx="364.895" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 4 · +0.8103 ms saved</title></circle>
+<circle cx="369.55" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 12 · +0.8387 ms saved</title></circle>
+<circle cx="375.391" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 3 · +0.8743 ms saved</title></circle>
+<circle cx="428.007" cy="484" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 24 · Pair 1 · +1.1952 ms saved</title></circle>
+<circle cx="323.761" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 7 · +0.5595 ms saved</title></circle>
+<circle cx="334.231" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 10 · +0.6234 ms saved</title></circle>
+<circle cx="340.628" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 8 · +0.6624 ms saved</title></circle>
+<circle cx="351.828" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 2 · +0.7307 ms saved</title></circle>
+<circle cx="352.08" cy="493.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 5 · +0.7322 ms saved</title></circle>
+<circle cx="355.696" cy="502.2" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 4 · +0.7542 ms saved</title></circle>
+<circle cx="358.54" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 3 · +0.7716 ms saved</title></circle>
+<circle cx="370.998" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 1 · +0.8475 ms saved</title></circle>
+<circle cx="379.616" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 9 · +0.9001 ms saved</title></circle>
+<circle cx="381.589" cy="493.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 11 · +0.9121 ms saved</title></circle>
+<circle cx="388.416" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 12 · +0.9538 ms saved</title></circle>
+<circle cx="397.989" cy="498" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>17,408 tokens · Layer 49 · Pair 6 · +1.0121 ms saved</title></circle>
+<path d="M26 510H934" stroke="#2b4058" stroke-width="1" fill="none"/>
+<text x="94" y="541" font-size="16" fill="#f1f5fb" text-anchor="end" font-weight="600">19,904</text>
+<text x="140" y="541" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">4</text>
+<text x="549" y="541" font-size="16" fill="#c4d2e7" text-anchor="middle" font-weight="400">37.71</text>
+<text x="634" y="541" font-size="16" fill="#f1f5fb" text-anchor="middle" font-weight="600">36.84</text>
+<text x="715" y="541" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">2.32%</text>
+<text x="795" y="541" font-size="15" fill="#f1f5fb" text-anchor="middle" font-weight="400">36/36</text>
+<text x="887" y="541" font-size="16" fill="#62dcca" text-anchor="middle" font-weight="600">204.09</text>
+<circle cx="307.372" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 7 · +0.4596 ms saved</title></circle>
+<circle cx="315.26" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 11 · +0.5077 ms saved</title></circle>
+<circle cx="349.707" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 12 · +0.7177 ms saved</title></circle>
+<circle cx="351.455" cy="516.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 3 · +0.7284 ms saved</title></circle>
+<circle cx="353.261" cy="525.2" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 5 · +0.7394 ms saved</title></circle>
+<circle cx="371.172" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 8 · +0.8486 ms saved</title></circle>
+<circle cx="378.456" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 1 · +0.8930 ms saved</title></circle>
+<circle cx="378.524" cy="516.8" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 2 · +0.8934 ms saved</title></circle>
+<circle cx="385.194" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 10 · +0.9341 ms saved</title></circle>
+<circle cx="402.35" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 4 · +1.0387 ms saved</title></circle>
+<circle cx="410.338" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 6 · +1.0874 ms saved</title></circle>
+<circle cx="418.215" cy="521" r="2.45" fill="#62dcca" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 0 · Pair 9 · +1.1355 ms saved</title></circle>
+<circle cx="290.757" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 11 · +0.3583 ms saved</title></circle>
+<circle cx="335.202" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 6 · +0.6293 ms saved</title></circle>
+<circle cx="347.435" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 9 · +0.7039 ms saved</title></circle>
+<circle cx="380.938" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 12 · +0.9082 ms saved</title></circle>
+<circle cx="395.077" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 1 · +0.9944 ms saved</title></circle>
+<circle cx="397.69" cy="530.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 4 · +1.0103 ms saved</title></circle>
+<circle cx="397.811" cy="539.2" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 3 · +1.0110 ms saved</title></circle>
+<circle cx="401.295" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 10 · +1.0323 ms saved</title></circle>
+<circle cx="417.727" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 8 · +1.1325 ms saved</title></circle>
+<circle cx="428.312" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 5 · +1.1970 ms saved</title></circle>
+<circle cx="429.425" cy="530.8" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 7 · +1.2038 ms saved</title></circle>
+<circle cx="459.989" cy="535" r="2.45" fill="#7cafff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 24 · Pair 2 · +1.3902 ms saved</title></circle>
+<circle cx="300.618" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 7 · +0.4184 ms saved</title></circle>
+<circle cx="331.093" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 1 · +0.6042 ms saved</title></circle>
+<circle cx="332.651" cy="544.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 4 · +0.6137 ms saved</title></circle>
+<circle cx="338.555" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 10 · +0.6497 ms saved</title></circle>
+<circle cx="376.204" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 9 · +0.8793 ms saved</title></circle>
+<circle cx="384.475" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 3 · +0.9297 ms saved</title></circle>
+<circle cx="397.91" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 2 · +1.0116 ms saved</title></circle>
+<circle cx="400.488" cy="544.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 5 · +1.0274 ms saved</title></circle>
+<circle cx="407.299" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 12 · +1.0689 ms saved</title></circle>
+<circle cx="410.694" cy="544.8" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 6 · +1.0896 ms saved</title></circle>
+<circle cx="421.033" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 8 · +1.1526 ms saved</title></circle>
+<circle cx="475.019" cy="549" r="2.45" fill="#c3a6ff" fill-opacity=".86" stroke="#101c30" stroke-width=".45"><title>19,904 tokens · Layer 49 · Pair 11 · +1.4818 ms saved</title></circle>
+<path d="M24 570H936" stroke="#34455b" stroke-width="1" fill="none"/>
+<text x="28" y="597" font-size="14" fill="#c4d2e7" text-anchor="start" font-weight="400">Each dot compares slowest-rank times for the same layer and iteration. Positive values favor reuse.</text>
+<rect x="20" y="615" width="920" height="64" rx="9" fill="#192940"/>
+<path d="M480 627v40" stroke="#34455b" stroke-width="1" fill="none"/>
+<text x="36" y="640" font-size="16" fill="#ffbd98" text-anchor="start" font-weight="600">8,992 tokens stayed unsplit</text>
+<text x="36" y="663" font-size="14" fill="#c4d2e7" text-anchor="start" font-weight="400">No BF16-exact split. Unsplit median 25.03 ms.</text>
+<text x="501" y="640" font-size="16" fill="#62dcca" text-anchor="start" font-weight="600">Peak fell only at 19,904 tokens</text>
+<text x="501" y="663" font-size="14" fill="#c4d2e7" text-anchor="start" font-weight="400">Temporary memory fell from 816.375 to 612.281 MiB.</text>
+</g></svg>

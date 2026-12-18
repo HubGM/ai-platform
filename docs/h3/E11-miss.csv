@@ -1,0 +1,8 @@
+tokens,chunks,reuse,exact,first,differing,median_ms,peak_mib,allocated_mib,chosen
+7840,1,False,True,none,0,21.83847999572754,483.15625,649.6796875,True
+7840,2,False,False,fc1_shrink0,461828,,,,False
+7840,2,True,False,fc1_shrink0,461828,,,,False
+7840,4,False,False,fc1_shrink0,462060,,,,False
+7840,4,True,False,fc1_shrink0,462060,,,,False
+7840,8,False,False,fc1_shrink0,461018,,,,False
+7840,8,True,False,fc1_shrink0,461018,,,,False

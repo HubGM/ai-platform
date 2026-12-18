@@ -317,6 +317,50 @@ diagnostic=outputs/h3/experiments/e9-check-20261218T125130Z
 - 首层通过全局进程组交换行数和分块建议。相同行数的策略分歧统一使用整块，行数冲突、拓扑不符或同一请求内形状改变会中止实验。已提交归约后不会重试当前请求。四个工作进程记录的决策必须一致。
 - [离线复核](e10_compare.py)检查 E9、E10 的启动参数、物理卡、软件包、模型版本、适配器、进程凭证、输入、时序和媒体，输出 `e10.json` 与 `e10-samples.csv`。CSV 中 `chunks=1` 表示将两处整块归约移至投影外执行，与 E9 的 C 组相同。
 
+### E10.2 和 E11
+
+[结果及局限](../../../docs/h3/E11.md) · [同分块数对照图](../../../docs/h3/E11-layers.svg)
+
+**离线标定**使用独立的研究环境、已校验的 FL2VA 权重和 FrameTurbo4 适配器。在项目根执行，需获分配物理卡 0、1、3、4。缺少标定结果时才启动四个进程，卡序 0、3、1、4，NUMA 0。可用 `--refresh` 强制重测列出的行数。单次最多 16 个不同长度，范围为 32 至 19,904、步长 32，取同一组合成激活的前缀。
+
+```bash
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+perf=workspace/h3/perf
+lengths=(8992 12128 13888 13920 16992 17344 17376 17408 19904)
+"${research[@]}" "$perf/e11_tune.py" --gpu-group numa0 --tokens "${lengths[@]}" --refresh &&
+  tune="outputs/h3/experiments/$(cat logs/h3/perf/tune-latest)"
+"${research[@]}" "$perf/e11_tune.py" --gpu-group numa0 --tokens "${lengths[@]}"
+```
+
+第一条标定命令打印私有目录并生成芯片与版本记录、每卡原始值和汇总。第二条在全部命中时不会启动 GPU 工作进程，也不会更新 `tune-latest`。增量运行只对未命中的行数做标定，因此要保留用于比较的完整一轮目录。缓存保存在数据盘 `cache/h3-research/h3-tp`，内容为私有 JSON，记录分块数、复用开关、模型层计时和基线计时。改变标定协议或需要复查性能漂移时重新测量。
+
+**整片复验**要求完整的 E1 输入归档，并要求当前环境的标定记录对 19,904 和 12,128 行都选中了分块。使用比 E1 大 4096 的新种子。两次启动共 25 条请求，服务只监听本机 18091。在本轮目录创建 `STOP` 可在当前请求结束后停止，未完成的实验不进入比较。
+
+```bash
+replay=outputs/h3/experiments/perf-20261216T131231Z
+"${research[@]}" "$perf/e11_run.py" --gpu-group numa0 --replay "$replay" &&
+  trial="outputs/h3/experiments/$(cat logs/h3/perf/e11-latest)" &&
+  CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e11_compare.py" "$trial" &&
+  CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e11_audit.py" "$trial" --tune "$tune" --replay "$replay"
+```
+
+比较脚本核对进程、模块导入凭证、请求、决策、耗时、显存与成片。审计脚本从原始计时重建标定决策，检查候选表、种子与原图，导出 `e11-layers.csv`、`e11-trials.csv` 和 `e11-reuse.csv`。这些命令只读取本地材料。对照表中 `tuned` 使用缓存选择，`toggle` 保持同一分块数，仅切换末端的拼接或分块写回路径。对额外保留的 896 × 512 短片，两张量归约均使用整块框架调用。
+
+**补标定未知行数**在已完成的回放退出后执行。第一条在缺少缓存时会使用四卡，第二条用来确认命中。脚本读取四进程的真实决策，校验软硬件指纹后只标定此前未见过的行数。它不修改已生成的实验快照或日常推理服务。重新运行固定对照实验时，候选表仍只包含两个配对规格，以保留未命中对照。
+
+```bash
+"${research[@]}" "$perf/e11_tune.py" --gpu-group numa0 --from-replay "$trial"
+"${research[@]}" "$perf/e11_tune.py" --gpu-group numa0 --from-replay "$trial"
+```
+
+首次补测实际写入新记录时，保留命令打印的标定目录。用下面的命令对照当时的环境指纹和缺失行数，导出 `e11-miss.csv` 与 `e11-miss-trials.csv`。如两次都命中已有缓存，需将 `fill` 设置为之前对应的补测目录，不能用其他轮次代替。审计要求所有配对的成片字节、解码音画和逐帧 SSIM 一致。
+
+```bash
+fill="outputs/h3/experiments/$(cat logs/h3/perf/tune-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e11_audit.py" "$trial" \
+  --tune "$tune" --replay "$replay" --fill "$fill"
+```
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。
