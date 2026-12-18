@@ -437,6 +437,48 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e13_analyze.py" "$mixed" \
 
 省略 `--sp-validation` 即保留原生注意力，仍可使用已有 E11 的 TP 策略。手动服务不会移除 7,840 行的缓存记录。已验证的分组策略只信任本机同一研究环境的实验材料。程序不修改 vLLM-Omni 安装文件，不在服务运行期间增量训练或标定。
 
+### E14 同期对照与复制顺序
+
+[实验设计与结果](../../../docs/h3/E14.md)。仅在 GPU 0、1、3、4 已分配给当前用户时启动 GPU 任务。两个实验共用研究锁，每次启动前检查空闲状态。全部命令在项目根目录执行。以下路径来自本机数据盘，其他机器需要重新生成对应的标定和验证记录。
+
+#### E14.1 原生框架与 E13
+
+```bash
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+perf=workspace/h3/perf
+out=outputs/h3/experiments
+replay="$out/perf-20261216T131231Z"
+proof="$out/e12-20261218T150601Z"
+ab=("$perf/e14_run.py" --gpu-group numa0 --replay "$replay" --sp-validation "$proof")
+"${research[@]}" "${ab[@]}" --stories outputs/h3/comfyui --dry-run
+```
+
+`--dry-run` 仅在 CPU 上检查输入。程序从个人归档的独立首帧分镜中提取四步、124 帧、24 fps 的提示词，去重后排除 E1 已用文本。本次计划固定为 13 条，以文本摘要排序并按奇偶序号分配到两轮。运行时将原始提示词保存在本轮私有目录。后续即使分镜归档有变化，也可以把 `--stories outputs/h3/comfyui` 换为 `--prompts "$previous/prompts.json"`，以之前的私有实验目录为准。
+
+```bash
+"${research[@]}" "${ab[@]}" --stories outputs/h3/comfyui
+trial="$out/$(cat logs/h3/perf/e14-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e14_analyze.py" "$trial" --replay "$replay"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e14_coverage.py" "$trial"
+python3 -I -B "$perf/e14_figure.py" "$trial/e14-pairs.csv" >"$trial/latency.svg"
+```
+
+首条命令顺次启动四个独立服务，依次为原生、E13、E13、原生。目录名 `A-default` 和 `A-service` 的 A 都指同一种物理卡序。工作进程从请求输入决定策略，测试序列仅由客户端持有。两轮分别使用新的种子，标准组有三个镜头、每镜头每轮两个种子。新提示词组固定同一张首帧。若需中止，向本轮目录下的 `forward` 或 `reverse` 当前子目录写入 `STOP`，当前请求结束后退出。向最外层实验目录写入 `STOP` 在当前服务结束后停止下一次启动。中断的结果不能作为完整对照。
+
+两条离线命令先核对顺序、环境、四进程决策、GPU 遥测和音画，再使用本地分词器从标准组估计固定行数，按实测路径统计未参与标定的提示词。第一条生成 `e14-pairs.csv`、`e14-starts.csv`、`e14-summary.csv`，第二条生成 `e14-lengths.csv`、`e14-coverage.csv`。正式汇总保留回退和变慢样本，以同组两端总耗时算降幅。原始请求、日志、视频和密钥不进入版本库。
+
+#### E14.2 四卡复制顺序消融
+
+```bash
+"${research[@]}" "$perf/e14_copy.py" --gpu-group numa0
+copy="$out/$(cat logs/h3/perf/e14copy-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e14_copy.py" --audit "$copy"
+```
+
+第一条命令实际使用四卡，最后一条仅在 CPU 上读取时间线和进程记录，校验源码、传输顺序、数据大小、依赖和最慢卡耗时。A7 复用 E12 的交替提交，B7 先连续提交第二组的全部跨卡复制，C7 把该组本地写入提前到第一次就绪信号之前。A6 与 A8 分别按 6 + 8 和 8 + 6 分头。保持初始屏障及输出回传依赖。每个方案测试两种长度、三个合成输入、每个输入 30 轮，计时前后检查 BF16 位模式。每次单独采集的轨迹不参与计时。
+
+若 B7 或 C7 在两种长度下均通过门槛，可在 GPU 命令后追加 `--follow-up B` 或 `--follow-up C`，复测对应调度的 7、3、4、6、8 头首组，另有原生和 A7 对照。每轮目录分别保留四份 CSV 和各进程原始证据。额外的 GPU 测试不会替换已通过 E12 验收的日常研究策略。
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。

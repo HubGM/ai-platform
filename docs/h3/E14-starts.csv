@@ -1,0 +1,5 @@
+order,variant,ready_s,first_api_s
+forward,A-default,83.29,49.5068
+forward,A-service,79.764,46.7279
+reverse,A-service,80.764,45.4629
+reverse,A-default,78.765,50.8486

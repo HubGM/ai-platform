@@ -6,10 +6,16 @@ AI Platform 基于 **vLLM-Omni** 提供双卡和四卡视频生成服务。项�
 
 ## 性能实测
 
-四张 RTX PRO 5000 72 GB 通过 PCIe 互联，采用两路张量并行（TP）和两路 Ulysses 序列并行（SP）。使用 FrameTurbo4 四步 BF16 推理生成 **1344 × 768、124 帧** 的有声视频，[三次热请求](docs/h3/PERFORMANCE.md)从提交到收到 MP4 的耗时中位数为 **34.76 秒**。
+四张 RTX PRO 5000 72 GB 通过 PCIe 互联，采用两路张量并行（TP）和两路 Ulysses 序列并行（SP）。使用 FrameTurbo4 四步 BF16 推理生成 **1344 × 768、124 帧** 的有声视频。
+
+[原生框架与完整 E13 的同期对照](docs/h3/E14.md)中，12 对标准请求全部更快，平均从 **35.07 秒降至 30.92 秒**。换用 13 条未参与标定的提示词，只有 1 条同时启用 TP 和 SP 优化，平均耗时降低 **2.39%**。保留全部回退请求后，25 对正式请求合计节省 **60.70 秒（6.93%）**。含预热的 27 对 MP4、解码画面与音频均一致。
+
+![E14 逐条请求的配对延迟和实际调度路径](docs/h3/E14-latency.svg)
 
 | 优化项 | 测量指标 | 基线 → 优化后 | 降幅 |
 | --- | --- | ---: | ---: |
+| [完整 TP + SP 研究服务](docs/h3/E14.md) | 同期原生框架对照，12 个标准热请求均值 | 35.07 → 30.92 s | **11.84%** |
+| [完整服务的混合负载](docs/h3/E14.md) | 上述 12 对与 13 对新提示词合并，含回退 | 35.05 → 32.62 s | **6.93%** |
 | [Ulysses 交换与 Attention 重叠](docs/h3/E12.md) | 相对 E11，两轮六个热请求均值，16 对成片逐字节一致 | 32.27 → 31.07 s | **3.72%** |
 | [复用注意力输出缓冲区](docs/h3/E11.md) | 19,904 行四分块，单层新增分配峰值 | 816.38 → 612.28 MiB | **25.00%** |
 | [按行数选择分块和整块回退](docs/h3/E10.md) | 三种规格，七条热请求合计，11 对成片逐字节一致 | 192.38 → 180.22 s | **6.32%** |
@@ -59,10 +65,11 @@ Ulysses 需要把 Q、K 按目标 GPU 分组发送。[Triton 内核](workspace/h
 python3 -B workspace/h3/perf/test_ops_profile.py -v
 ```
 
-[复核 E12 与 E13](workspace/h3/perf/test_e12_e13_reports.py)也只需标准库。脚本直接读取仓库内的 CSV，复算四卡分组选择、成片耗时降幅、服务分位数和串行吞吐。原片、模型中间值和工作进程日志留在本机，完整校验需要这些原始记录。
+复核 [E12 与 E13](workspace/h3/perf/test_e12_e13_reports.py) 以及 [E14](workspace/h3/perf/test_e14_reports.py) 也只需标准库。脚本直接读取仓库内的 CSV，复算四卡分组选择、成片耗时降幅、服务分位数和串行吞吐。原片、模型中间值和工作进程日志留在本机，完整校验需要这些原始记录。
 
 ```bash
 python3 -I -B workspace/h3/perf/test_e12_e13_reports.py -v
+python3 -I -B workspace/h3/perf/test_e14_reports.py -v
 ```
 
 [GPU 实验指南](workspace/h3/perf/README.md)列出了环境配置、基准测试和结果校验命令。实测环境使用 PyTorch 2.14.0、vLLM-Omni 0.34.0、Triton 3.8.0 和 NCCL 2.30.7。仓库包含代码、工作流和汇总 CSV。运行完整实验需另备权重、适配器、依赖环境和素材，并根据本机路径及显卡拓扑调整[启动配置](workspace/h3/serve_fl2va_4gpu.sh)。
@@ -76,6 +83,7 @@ python3 -I -B workspace/h3/perf/test_e12_e13_reports.py -v
 | 调度与复用 | [按长度调优](workspace/h3/perf/e11_tune.py) | [E9 消融](docs/h3/E9.md) · [E10 自适应](docs/h3/E10.md) · [E11 缓冲区复用](docs/h3/E11.md) |
 | 序列并行 | [跨卡复制](workspace/h3/perf/e12_ce.py) · [整片校验](workspace/h3/perf/e12_compare.py) | [E12 Ulysses 与 Attention 重叠](docs/h3/E12.md) |
 | 常驻研究服务 | [请求级调度](workspace/h3/perf/e13_runtime.py) · [启动入口](workspace/h3/perf/e13_service.py) | [E13 混合规格与取消恢复](docs/h3/E13.md) |
+| 端到端验证 | [两轮对照](workspace/h3/perf/e14_run.py) · [策略覆盖](workspace/h3/perf/e14_coverage.py) | [E14 原生与完整优化对照](docs/h3/E14.md) |
 
 ## 视频生成服务
 

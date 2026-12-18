@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="963" viewBox="0 0 1120 963" role="img" aria-labelledby="title desc">
+<title id="title">MiniMax H3 · E14.1 paired request times</title>
+<desc id="desc">Paired stock and optimized timings by cohort and actual route. All prompts, including fallback cases, are counted.</desc>
+<rect width="1120" height="963" rx="14" fill="#101c30"/>
+<g font-family="Inter, DejaVu Sans, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="28" y="40" text-anchor="start" fill="#eef5ff" font-size="25" font-weight="600">H3   /   Paired API latency</text>
+<text x="1090" y="39" text-anchor="end" fill="#b0c4df" font-size="15" font-weight="400">4 GPUs   ·   FL2VA BF16   ·   1344 × 768   ·   124 frames</text>
+<text x="28" y="76" text-anchor="start" fill="#b0c4df" font-size="16" font-weight="400">Lower latency is faster.   Positive savings favor E13.</text>
+<circle cx="535" cy="70" r="5" fill="#eef5ff"/>
+<text x="547" y="76" text-anchor="start" fill="#eef5ff" font-size="16" font-weight="400">Stock</text>
+<circle cx="675" cy="70" r="5" fill="#5fe1bb"/>
+<text x="687" y="76" text-anchor="start" fill="#5fe1bb" font-size="16" font-weight="400">TP + SP</text>
+<circle cx="821" cy="70" r="5" fill="#edbb66"/>
+<text x="833" y="76" text-anchor="start" fill="#edbb66" font-size="16" font-weight="400">TP only</text>
+<circle cx="960" cy="70" r="5" fill="#baacf7"/>
+<text x="972" y="76" text-anchor="start" fill="#baacf7" font-size="16" font-weight="400">Fallback</text>
+<text x="28" y="124" text-anchor="start" fill="#eef5ff" font-size="19" font-weight="600">Calibration prompts   /   12 pairs</text>
+<text x="1090" y="124" text-anchor="end" fill="#eef5ff" font-size="18" font-weight="600">35.07 s   →   30.92 s     ·     +11.84% saved</text>
+<text x="28" y="156" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">Order</text>
+<text x="102" y="156" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">Shot</text>
+<text x="231" y="156" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">Valid rows</text>
+<text x="920" y="156" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">E13 route</text>
+<text x="1090" y="156" text-anchor="end" fill="#b0c4df" font-size="15" font-weight="400">Saved</text>
+<text x="350.0" y="156" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">30 s</text>
+<path stroke="#344861" stroke-width="1" d="M350.0 166L350.0 483"/>
+<text x="435.7" y="156" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">31 s</text>
+<path stroke="#344861" stroke-width="1" d="M435.7 166L435.7 483"/>
+<text x="521.3" y="156" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">32 s</text>
+<path stroke="#344861" stroke-width="1" d="M521.3 166L521.3 483"/>
+<text x="607.0" y="156" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">33 s</text>
+<path stroke="#344861" stroke-width="1" d="M607.0 166L607.0 483"/>
+<text x="692.7" y="156" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">34 s</text>
+<path stroke="#344861" stroke-width="1" d="M692.7 166L692.7 483"/>
+<text x="778.3" y="156" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">35 s</text>
+<path stroke="#344861" stroke-width="1" d="M778.3 166L778.3 483"/>
+<text x="864.0" y="156" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">36 s</text>
+<path stroke="#344861" stroke-width="1" d="M864.0 166L864.0 483"/>
+<text x="28" y="186" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="186" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">bowl-1</text>
+<text x="231" y="186" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,777</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M761.9 181L409.8 181"/>
+<circle cx="761.9" cy="181" r="5.5" fill="#eef5ff"/>
+<circle cx="409.8" cy="181" r="4" fill="#5fe1bb"/>
+<text x="920" y="186" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="186" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.11 s</text>
+<text x="28" y="212" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="212" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">aerial-1</text>
+<text x="231" y="212" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M772.4 207L443.9 207"/>
+<circle cx="772.4" cy="207" r="5.5" fill="#eef5ff"/>
+<circle cx="443.9" cy="207" r="4" fill="#5fe1bb"/>
+<text x="920" y="212" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="212" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+3.84 s</text>
+<text x="28" y="238" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="238" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">keeper-1</text>
+<text x="231" y="238" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M804.2 233L428.2 233"/>
+<circle cx="804.2" cy="233" r="5.5" fill="#eef5ff"/>
+<circle cx="428.2" cy="233" r="4" fill="#5fe1bb"/>
+<text x="920" y="238" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="238" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.39 s</text>
+<text x="28" y="264" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="264" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">bowl-2</text>
+<text x="231" y="264" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,777</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M796.4 259L446.3 259"/>
+<circle cx="796.4" cy="259" r="5.5" fill="#eef5ff"/>
+<circle cx="446.3" cy="259" r="4" fill="#5fe1bb"/>
+<text x="920" y="264" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="264" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.09 s</text>
+<text x="28" y="290" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="290" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">aerial-2</text>
+<text x="231" y="290" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M799.4 285L449.8 285"/>
+<circle cx="799.4" cy="285" r="5.5" fill="#eef5ff"/>
+<circle cx="449.8" cy="285" r="4" fill="#5fe1bb"/>
+<text x="920" y="290" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="290" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.08 s</text>
+<text x="28" y="316" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="316" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">keeper-2</text>
+<text x="231" y="316" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M779.6 311L432.1 311"/>
+<circle cx="779.6" cy="311" r="5.5" fill="#eef5ff"/>
+<circle cx="432.1" cy="311" r="4" fill="#5fe1bb"/>
+<text x="920" y="316" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="316" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.06 s</text>
+<text x="28" y="342" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="342" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">keeper-2</text>
+<text x="231" y="342" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M772.3 337L417.4 337"/>
+<circle cx="772.3" cy="337" r="5.5" fill="#eef5ff"/>
+<circle cx="417.4" cy="337" r="4" fill="#5fe1bb"/>
+<text x="920" y="342" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="342" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.14 s</text>
+<text x="28" y="368" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="368" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">aerial-2</text>
+<text x="231" y="368" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M794.1 363L423.5 363"/>
+<circle cx="794.1" cy="363" r="5.5" fill="#eef5ff"/>
+<circle cx="423.5" cy="363" r="4" fill="#5fe1bb"/>
+<text x="920" y="368" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="368" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.33 s</text>
+<text x="28" y="394" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="394" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">bowl-2</text>
+<text x="231" y="394" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,777</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M793.5 389L419.1 389"/>
+<circle cx="793.5" cy="389" r="5.5" fill="#eef5ff"/>
+<circle cx="419.1" cy="389" r="4" fill="#5fe1bb"/>
+<text x="920" y="394" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="394" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.37 s</text>
+<text x="28" y="420" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="420" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">keeper-1</text>
+<text x="231" y="420" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M793.7 415L424.3 415"/>
+<circle cx="793.7" cy="415" r="5.5" fill="#eef5ff"/>
+<circle cx="424.3" cy="415" r="4" fill="#5fe1bb"/>
+<text x="920" y="420" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="420" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.31 s</text>
+<text x="28" y="446" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="446" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">aerial-1</text>
+<text x="231" y="446" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M775.6 441L429.1 441"/>
+<circle cx="775.6" cy="441" r="5.5" fill="#eef5ff"/>
+<circle cx="429.1" cy="441" r="4" fill="#5fe1bb"/>
+<text x="920" y="446" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="446" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.05 s</text>
+<text x="28" y="472" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="472" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">bowl-1</text>
+<text x="231" y="472" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,777</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M768.7 467L420.4 467"/>
+<circle cx="768.7" cy="467" r="5.5" fill="#eef5ff"/>
+<circle cx="420.4" cy="467" r="4" fill="#5fe1bb"/>
+<text x="920" y="472" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="472" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.07 s</text>
+<path stroke="#344861" stroke-width="1" d="M28 488L1090 488"/>
+<text x="28" y="520" text-anchor="start" fill="#eef5ff" font-size="19" font-weight="600">Held-out prompts   /   13 pairs</text>
+<text x="1090" y="520" text-anchor="end" fill="#eef5ff" font-size="18" font-weight="600">35.03 s   →   34.19 s     ·     +2.39% saved</text>
+<text x="28" y="552" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">Order</text>
+<text x="102" y="552" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">Shot</text>
+<text x="231" y="552" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">Valid rows</text>
+<text x="920" y="552" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">E13 route</text>
+<text x="1090" y="552" text-anchor="end" fill="#b0c4df" font-size="15" font-weight="400">Saved</text>
+<text x="350.0" y="552" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">30 s</text>
+<path stroke="#344861" stroke-width="1" d="M350.0 562L350.0 905"/>
+<text x="435.7" y="552" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">31 s</text>
+<path stroke="#344861" stroke-width="1" d="M435.7 562L435.7 905"/>
+<text x="521.3" y="552" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">32 s</text>
+<path stroke="#344861" stroke-width="1" d="M521.3 562L521.3 905"/>
+<text x="607.0" y="552" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">33 s</text>
+<path stroke="#344861" stroke-width="1" d="M607.0 562L607.0 905"/>
+<text x="692.7" y="552" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">34 s</text>
+<path stroke="#344861" stroke-width="1" d="M692.7 562L692.7 905"/>
+<text x="778.3" y="552" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">35 s</text>
+<path stroke="#344861" stroke-width="1" d="M778.3 562L778.3 905"/>
+<text x="864.0" y="552" text-anchor="middle" fill="#b0c4df" font-size="15" font-weight="400">36 s</text>
+<path stroke="#344861" stroke-width="1" d="M864.0 562L864.0 905"/>
+<text x="28" y="582" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="582" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-12</text>
+<text x="231" y="582" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,804</text>
+<path stroke="#5fe1bb" stroke-width="2" d="M775.7 577L427.1 577"/>
+<circle cx="775.7" cy="577" r="5.5" fill="#eef5ff"/>
+<circle cx="427.1" cy="577" r="4" fill="#5fe1bb"/>
+<text x="920" y="582" text-anchor="start" fill="#5fe1bb" font-size="15" font-weight="400">TP + SP</text>
+<text x="1090" y="582" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+4.07 s</text>
+<text x="28" y="608" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="608" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-08</text>
+<text x="231" y="608" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,805</text>
+<path stroke="#edbb66" stroke-width="2" d="M773.3 603L536.0 603"/>
+<circle cx="773.3" cy="603" r="5.5" fill="#eef5ff"/>
+<circle cx="536.0" cy="603" r="4" fill="#edbb66"/>
+<text x="920" y="608" text-anchor="start" fill="#edbb66" font-size="15" font-weight="400">TP only</text>
+<text x="1090" y="608" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+2.77 s</text>
+<text x="28" y="634" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="634" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-10</text>
+<text x="231" y="634" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,805</text>
+<path stroke="#edbb66" stroke-width="2" d="M770.3 629L543.5 629"/>
+<circle cx="770.3" cy="629" r="5.5" fill="#eef5ff"/>
+<circle cx="543.5" cy="629" r="4" fill="#edbb66"/>
+<text x="920" y="634" text-anchor="start" fill="#edbb66" font-size="15" font-weight="400">TP only</text>
+<text x="1090" y="634" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+2.65 s</text>
+<text x="28" y="660" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="660" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-01</text>
+<text x="231" y="660" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,806</text>
+<path stroke="#edbb66" stroke-width="2" d="M804.8 655L562.8 655"/>
+<circle cx="804.8" cy="655" r="5.5" fill="#eef5ff"/>
+<circle cx="562.8" cy="655" r="4" fill="#edbb66"/>
+<text x="920" y="660" text-anchor="start" fill="#edbb66" font-size="15" font-weight="400">TP only</text>
+<text x="1090" y="660" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+2.83 s</text>
+<text x="28" y="686" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="686" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-13</text>
+<text x="231" y="686" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,815</text>
+<path stroke="#baacf7" stroke-width="2" d="M777.9 681L796.0 681"/>
+<circle cx="777.9" cy="681" r="5.5" fill="#eef5ff"/>
+<circle cx="796.0" cy="681" r="4" fill="#baacf7"/>
+<text x="920" y="686" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="686" text-anchor="end" fill="#ffaaa4" font-size="15" font-weight="400">-0.21 s</text>
+<text x="28" y="712" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="712" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-06</text>
+<text x="231" y="712" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,825</text>
+<path stroke="#baacf7" stroke-width="2" d="M782.8 707L789.2 707"/>
+<circle cx="782.8" cy="707" r="5.5" fill="#eef5ff"/>
+<circle cx="789.2" cy="707" r="4" fill="#baacf7"/>
+<text x="920" y="712" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="712" text-anchor="end" fill="#ffaaa4" font-size="15" font-weight="400">-0.07 s</text>
+<text x="28" y="738" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="738" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-03</text>
+<text x="231" y="738" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,826</text>
+<path stroke="#baacf7" stroke-width="2" d="M783.4 733L809.4 733"/>
+<circle cx="783.4" cy="733" r="5.5" fill="#eef5ff"/>
+<circle cx="809.4" cy="733" r="4" fill="#baacf7"/>
+<text x="920" y="738" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="738" text-anchor="end" fill="#ffaaa4" font-size="15" font-weight="400">-0.30 s</text>
+<text x="28" y="764" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="764" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-09</text>
+<text x="231" y="764" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,827</text>
+<path stroke="#baacf7" stroke-width="2" d="M780.9 759L797.7 759"/>
+<circle cx="780.9" cy="759" r="5.5" fill="#eef5ff"/>
+<circle cx="797.7" cy="759" r="4" fill="#baacf7"/>
+<text x="920" y="764" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="764" text-anchor="end" fill="#ffaaa4" font-size="15" font-weight="400">-0.20 s</text>
+<text x="28" y="790" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="790" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-07</text>
+<text x="231" y="790" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,828</text>
+<path stroke="#baacf7" stroke-width="2" d="M781.6 785L794.6 785"/>
+<circle cx="781.6" cy="785" r="5.5" fill="#eef5ff"/>
+<circle cx="794.6" cy="785" r="4" fill="#baacf7"/>
+<text x="920" y="790" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="790" text-anchor="end" fill="#ffaaa4" font-size="15" font-weight="400">-0.15 s</text>
+<text x="28" y="816" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="816" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-04</text>
+<text x="231" y="816" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,848</text>
+<path stroke="#baacf7" stroke-width="2" d="M774.6 811L781.8 811"/>
+<circle cx="774.6" cy="811" r="5.5" fill="#eef5ff"/>
+<circle cx="781.8" cy="811" r="4" fill="#baacf7"/>
+<text x="920" y="816" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="816" text-anchor="end" fill="#ffaaa4" font-size="15" font-weight="400">-0.08 s</text>
+<text x="28" y="842" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="842" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-05</text>
+<text x="231" y="842" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,848</text>
+<path stroke="#baacf7" stroke-width="2" d="M770.5 837L791.1 837"/>
+<circle cx="770.5" cy="837" r="5.5" fill="#eef5ff"/>
+<circle cx="791.1" cy="837" r="4" fill="#baacf7"/>
+<text x="920" y="842" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="842" text-anchor="end" fill="#ffaaa4" font-size="15" font-weight="400">-0.24 s</text>
+<text x="28" y="868" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">B → A</text>
+<text x="102" y="868" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-02</text>
+<text x="231" y="868" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,851</text>
+<path stroke="#baacf7" stroke-width="2" d="M796.3 863L791.8 863"/>
+<circle cx="796.3" cy="863" r="5.5" fill="#eef5ff"/>
+<circle cx="791.8" cy="863" r="4" fill="#baacf7"/>
+<text x="920" y="868" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="868" text-anchor="end" fill="#eef5ff" font-size="15" font-weight="400">+0.05 s</text>
+<text x="28" y="894" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A → B</text>
+<text x="102" y="894" text-anchor="start" fill="#eef5ff" font-size="15" font-weight="400">novel-11</text>
+<text x="231" y="894" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">39,855</text>
+<path stroke="#baacf7" stroke-width="2" d="M780.8 889L799.8 889"/>
+<circle cx="780.8" cy="889" r="5.5" fill="#eef5ff"/>
+<circle cx="799.8" cy="889" r="4" fill="#baacf7"/>
+<text x="920" y="894" text-anchor="start" fill="#baacf7" font-size="15" font-weight="400">Fallback</text>
+<text x="1090" y="894" text-anchor="end" fill="#ffaaa4" font-size="15" font-weight="400">-0.22 s</text>
+<path stroke="#344861" stroke-width="1" d="M28 910L1090 910"/>
+<text x="28" y="941" text-anchor="start" fill="#b0c4df" font-size="15" font-weight="400">A = stock vLLM-Omni      B = E13 service      •      Warmups excluded. Each row uses the same first frame, prompt and seed in A and B.</text>
+</g>
+</svg>

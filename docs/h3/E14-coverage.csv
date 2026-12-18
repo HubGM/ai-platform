@@ -1,0 +1,6 @@
+case,tokens_per_rank,requests,valid_misses,rows_misses,tp_hits,tp_split,sp_ce,sp_rows_fallback,sp_valid_fallback,sp_other_fallback,api_sum_base_s,api_sum_test_s,saved_pct
+standard,all,12,0,0,12,12,12,0,0,0,420.8371,371.0172,11.8383
+standard,19904,12,0,0,12,12,12,0,0,0,420.8371,371.0172,11.8383
+heldout,all,13,0,0,4,4,1,9,3,0,455.404,444.522,2.3895
+heldout,19904,4,0,0,4,4,1,0,3,0,140.1262,127.8134,8.7869
+heldout,19936,9,0,0,0,0,0,9,0,0,315.2778,316.7086,-0.4538
