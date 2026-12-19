@@ -84,7 +84,7 @@ python3 -I -B workspace/h3/perf/test_e14_reports.py -v
 | 序列并行 | [跨卡复制](workspace/h3/perf/e12_ce.py) · [整片校验](workspace/h3/perf/e12_compare.py) | [E12 Ulysses 与 Attention 重叠](docs/h3/E12.md) |
 | 常驻研究服务 | [请求级调度](workspace/h3/perf/e13_runtime.py) · [启动入口](workspace/h3/perf/e13_service.py) | [E13 混合规格与取消恢复](docs/h3/E13.md) |
 | 端到端验证 | [两轮对照](workspace/h3/perf/e14_run.py) · [策略覆盖](workspace/h3/perf/e14_coverage.py) | [E14 原生与完整优化对照](docs/h3/E14.md) |
-| 动态输入 | [TP 与 SP 联合调优](workspace/h3/perf/e15_bench.py) · [整片对照](workspace/h3/perf/e15_replay.py) | [E15 CPU 验证与待测 GPU 方案](docs/h3/E15.md) |
+| 动态输入 | [TP 与 SP 联合调优](workspace/h3/perf/e15_bench.py) · [整片对照](workspace/h3/perf/e15_replay.py) | [E15 长度预算与四卡校准](docs/h3/E15.md) |
 
 ## 视频生成服务
 

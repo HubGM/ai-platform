@@ -481,7 +481,7 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e14_copy.py" --audit "$copy"
 
 ### E15 动态长度与联合调优
 
-[已完成的 CPU 实验、长度分布和 GPU 验收条件](../../../docs/h3/E15.md)。项目根目录下运行。仅使用本机数据盘的隔离研究环境。E15 独立保存候选表，原 E11 缓存和普通服务继续使用原配置。
+[长度预算、四卡校准和三组验收](../../../docs/h3/E15.md)。项目根目录下运行。仅使用本机数据盘的隔离研究环境。E15 独立保存候选表，原 E11 缓存和普通服务继续使用原配置。
 
 #### CPU 验证
 
@@ -500,10 +500,10 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" -m unittest discover -s "$perf" -p 'tes
 
 #### 四卡校准和整片对照
 
-以下命令使用前面定义的变量。仅在实验室分配了 0、1、3、4 时运行。卡序固定为 0、3、1、4。每次启动会检查空闲状态、现有进程和磁盘路径。默认校准新的 TP 行数和 10 个曾回退的 SP 长度。若要覆盖两档内的其他 116 个长度，在校准命令末尾加 `--grid`。全范围运行需要更长的连续用卡时间。
+以下命令使用前面定义的变量。仅在实验室分配了 0、1、3、4 时运行。卡序固定为 0、3、1、4。每次启动会检查空闲状态、现有进程和磁盘路径。以下命令先校准新的 TP 行数，再按 520 次假设请求、300 秒预计 SP 开销选择 10 个有效长度，只测 7 + 7 的串行、重叠和原生三条路径。预算约束只用于选择，实际耗时见 `cost.json`。去掉 `--adaptive 520 300` 将为 10 种长度分别比较 6 + 8、7 + 7、8 + 6。将这三个参数替换为 `--grid` 则在全面比较后追加 116 个长度的 7 + 7 校准。
 
 ```bash
-"${research[@]}" "$perf/e15_bench.py" --gpu-group numa0
+"${research[@]}" "$perf/e15_bench.py" --gpu-group numa0 --adaptive 520 300
 ```
 
 校准成功后会写入目录名。核对输出目录后再进行整片测试。失败或中止不会更新最近一次成功的指针。`--audit` 仅在 CPU 上从四卡原始记录和轨迹重算，不会启动服务。
@@ -514,12 +514,15 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e15_bench.py" --audit "$calibrat
 "${research[@]}" "${comparison[@]}" --calibration "$calibration" --gpu-group numa0
 ```
 
-整片测试在本机 18091 端口串行运行四个独立实例，顺序为 E13、E15、E15、E13。只给 E15 实例注入扩展策略。每次启动前检查固定的 E14 环境指纹。输出包含 `starts.csv`、`pairs.csv` 和 `summary.csv`。汇总仅统计正式请求，包含越界和回退样本。可在实验根目录创建 `STOP` 文件阻止启动下一阶段或下一实例。若需在当前视频结束后停止，在当前实例的 `A-service` 上一级目录创建 `STOP` 文件。中断记录不能作为完整验收结果。
+整片测试在本机 18091 端口串行运行六个独立实例，顺序为原生、E13、E15、E15、E13、原生。只给 E15 实例注入扩展策略。每次启动前检查固定的 E14 环境指纹。输出包含 `starts.csv`、`pairs.csv` 和 `summary.csv`。汇总仅统计正式请求，包含越界和回退样本。可在实验根目录创建 `STOP` 文件阻止启动下一阶段或下一实例。若需在当前视频结束后停止，在当前实例的 `A-default` 或 `A-service` 上一级目录创建 `STOP` 文件。中断记录不能作为完整验收结果。
 
 ```bash
 trial="$out/$(cat logs/h3/perf/e15-replay-latest)"
 CUDA_VISIBLE_DEVICES="" "${research[@]}" "${comparison[@]}" --calibration "$calibration" --audit "$trial"
+python3 -I -B "$perf/e15_cost.py" "$calibration" --replay "$trial"
 ```
+
+最后一条只对本次选齐 10 种长度的自适应校准计算增量回本点。脚本要求两轮 E15 使用同一校准快照，输出 `calibration.csv`、`planning.csv` 和回放目录下的 `amortization.csv`。只传校准目录时可复核不同预算下的规划与校准开销。本机四卡校准归档为 `e15-calibrate-20261219T134810Z`。
 
 ### 离线验证 ComfyUI 保存路径
 

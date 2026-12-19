@@ -6,6 +6,7 @@ import e11_cache
 import e13_overlay
 import e13_sp
 import e15_bench
+import e15_budget
 from e15_shapes import MISSES, NEW, SPLITS, rows_for, unobserved
 from report import ensure
 from tp_overlay import RECEIPT
@@ -15,11 +16,18 @@ HERE = Path(__file__).resolve().parent
 
 def snapshot(selection, key):
     """Check the calibration contract before freezing it into a service process."""
-    ensure(set(selection) == {'tp', 'sp', 'hashes', 'key', 'grid'} and type(selection['grid']) is bool
+    fields = {'tp', 'sp', 'hashes', 'key', 'grid'}
+    if 'adaptive' in selection:
+        fields.add('adaptive')
+    ensure(set(selection) == fields and type(selection['grid']) is bool
            and selection['key'] == key and selection['hashes'] == e15_bench.dependencies(), 'stale or incompatible calibration')
     tp, sp = selection['tp'], selection['sp']
     measured = {str(v) for vv in MISSES.values() for v in vv}
     grid = {str(v) for n in MISSES for v in unobserved(n)} if selection['grid'] else set()
+    if 'adaptive' in selection:
+        ensure(not selection['grid'], 'conflicting calibration modes')
+        measured = set()
+        grid = {str(v) for v in e15_budget.verify(selection['adaptive'])}
     ensure(set(tp) == {str(NEW)} and set(sp) == measured | grid and all(sp[v] in (7,14) for v in grid),
            'incomplete E15 calibration')
     entry = tp[str(NEW)]
@@ -95,7 +103,7 @@ def route(block, pids, table, heads, standard):
            and len({x[1:] for x in matches}) == 1, 'inconsistent SP receipts')
     _, rid, tokens, valid, first, transport = matches[0]
     v, h = int(valid), int(first)
-    ensure(rid == pick['rid'] and int(tokens) == n and 0 < v <= n*2
+    ensure(rid == pick['rid'] and int(tokens) == n and rows_for(v) == n
            and h == heads.get((n,v), 14) and transport == ('native' if h == 14 else 'ce'),
            'SP receipt disagrees with snapshot')
     ensure(not standard or (pick['chunks'] == 4 and h == 7), 'standard request regressed')

@@ -9,6 +9,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import time
 
 HERE = Path(__file__).resolve().parent
 if __name__ == '__main__':
@@ -22,6 +23,7 @@ import e12_bench as base
 import e12_overlay
 import e14_copy
 import e15_ce
+import e15_budget
 import run
 import tp_bench
 import ulysses_probe
@@ -29,7 +31,7 @@ from attention_probe import isolated_environment
 from e15_shapes import MISSES, NEW, ROWS, SPLITS, full_layer, shape, unobserved
 from report import ensure, export, load
 
-SOURCES = (*e11_tune.FILES, *e14_copy.SOURCES, 'e15_bench.py', 'e15_ce.py', 'e15_shapes.py',
+SOURCES = (*e11_tune.FILES, *e14_copy.SOURCES, 'e15_bench.py', 'e15_ce.py', 'e15_shapes.py', 'e15_budget.py',
            'e11_tune.py', 'e12_overlay.py', 'attention_probe.py')
 STAGES = ('tp', *(f'sp-{n}' for n in ROWS))
 GRID = tuple(f'grid-{n}' for n in ROWS)
@@ -38,13 +40,19 @@ launch = e14_copy.private_function(
     "module == 'e15_bench'")
 
 
-def settings(stage):
+def settings(stage, adaptive=None):
     ensure(stage in (*STAGES, *GRID), 'unexpected E15 stage')
     if stage == 'tp':
         return dict(tune=[NEW], iters=14, warmup=3, groups=tp_bench.GROUPS)
     rows = int(stage.split('-')[1])
     grid = stage in GRID
-    return dict(valid=unobserved(rows) if grid else list(MISSES[rows]),
+    valid = unobserved(rows) if grid else list(MISSES[rows])
+    if adaptive is not None:
+        ensure(not grid, 'incompatible grid and adaptive plan')
+        valid = [v for v in e15_budget.verify(adaptive) if v in MISSES[rows]]
+        ensure(valid, 'empty adaptive stage')
+        grid = True  # E12's 7+7 with native and serial controls
+    return dict(valid=valid,
                 iters=30 if grid else 42, warmup=3, groups=base.GROUPS,
                 splits=[7] if grid else list(SPLITS), layers=list(base.LAYERS), shape=list(shape(rows)),
                 transport='ce', seed=1209, workspace_mib=e15_ce.WORKSPACE_MIB)
@@ -69,7 +77,8 @@ def sp_runner(rows):
 
 def worker(folder, rank):
     plan = load(folder/'plan.json')
-    ensure(all(plan[k] == v for k, v in settings(folder.name).items()), 'changed stage parameters')
+    adaptive = load(folder.parent/'plan.json').get('adaptive')
+    ensure(all(plan[k] == v for k, v in settings(folder.name, adaptive).items()), 'changed stage parameters')
     if folder.name == 'tp':
         with full_layer(NEW):
             tp_bench.worker(folder, rank)
@@ -127,8 +136,15 @@ def dependencies():
 
 def plans(root):
     header = load(root/'plan.json')
-    ensure(set(header) == {'grid', 'hashes', 'key'} and type(header['grid']) is bool, 'unexpected header')
+    adaptive = header.get('adaptive')
+    keys = {'grid', 'hashes', 'key'}
+    ensure(set(header) == (keys if adaptive is None else keys|{'adaptive'})
+           and type(header['grid']) is bool, 'unexpected header')
     stages = STAGES + GRID if header['grid'] else STAGES
+    if adaptive is not None:
+        ensure(not header['grid'], 'incompatible calibration modes')
+        chosen = e15_budget.verify(adaptive)
+        stages = ('tp', *(f'sp-{n}' for n in ROWS if set(chosen).intersection(MISSES[n])))
     expected = dependencies()
     ensure(header['hashes'] == hashes(root/'scripts') == expected, 'calibration source mismatch')
     gpus, topology = (root/'gpus.csv').read_text(), (root/'topology.txt').read_text()
@@ -136,7 +152,7 @@ def plans(root):
     key = e11_cache.fingerprint(base.ROOT, sources, gpus, topology)
     ids = {int(r.split(',')[0]):r.split(',')[1].strip() for r in gpus.splitlines()}
     ensure(header['key'] == key and len(set(ids.values())) == 4, 'calibration identity mismatch')
-    return {s:dict(**settings(s), key=key, order=base.DEVICES, uuids=[ids[i] for i in base.DEVICES])
+    return {s:dict(**settings(s, adaptive), key=key, order=base.DEVICES, uuids=[ids[i] for i in base.DEVICES])
             for s in stages}
 
 
@@ -168,7 +184,8 @@ def audit(root):
                 sp={k:v for name in stages if name != 'tp' for k,v in stages[name].items()})
 
 
-def calibrate(stack, grid):
+def calibrate(stack, grid, adaptive=None):
+    start = time.monotonic()
     locks = e11_tune.locked(stack)
     key, _, gpus, topology = e11_tune.identity()
     root = e11_tune.OUTPUT/('e15-calibrate-'+run.stamp())
@@ -179,12 +196,17 @@ def calibrate(stack, grid):
         (root/'scripts'/k).write_bytes((HERE/k).read_bytes())
     (root/'gpus.csv').write_text(gpus)
     (root/'topology.txt').write_text(topology)
-    run.write(root/'plan.json', dict(key=key, hashes=dependencies(), grid=grid))
+    header = dict(key=key, hashes=dependencies(), grid=grid)
+    if adaptive is not None:
+        header['adaptive'] = adaptive
+    run.write(root/'plan.json', header)
+    ledger = {}
     env = isolated_environment(os.environ, base.DEVICES[0])
     env.update(CUDA_VISIBLE_DEVICES='0,3,1,4', OMP_NUM_THREADS='1',
                FLASHINFER_WORKSPACE_BASE=os.environ['FLASHINFER_WORKSPACE_BASE'])
     for stage, plan in plans(root).items():
         folder = root/stage
+        t0 = time.monotonic()
         ensure(not (root/'STOP').exists() and key == e11_tune.identity()[0], 'stopped or changed environment')
         folder.mkdir()
         (folder/'traces').mkdir()
@@ -193,12 +215,22 @@ def calibrate(stack, grid):
             subprocess.run([sys.executable, '-I', '-B', base.ROOT/'workspace/h3/preflight.py',
                             '--require-model', '--gpus', '0,1,3,4'], check=True, env=env,
                            stdout=log, timeout=30)
-        launch(folder, env, locks, 3000 if stage in GRID else 1800, module='e15_bench')
-        evaluate(folder, plan, write=True)
+        t1 = time.monotonic()
+        try:
+            launch(folder, env, locks, 3000 if stage in GRID else 1800, module='e15_bench')
+            t2 = time.monotonic()
+            evaluate(folder, plan, write=True)
+        except BaseException:
+            ledger[stage] = dict(status='failed', elapsed_s=time.monotonic()-t0)
+            run.write(root/'cost.json',dict(stages=ledger, total_s=time.monotonic()-start))
+            raise
+        ledger[stage] = dict(status='ok', elapsed_s=time.monotonic()-t0, workers_s=t2-t1)
+        run.write(root/'cost.json',dict(stages=ledger, total_s=time.monotonic()-start))
     ensure(e11_tune.identity()[0] == key, 'changed calibration environment')
     snapshot = audit(root)
     run.write(root/'selection.json', snapshot)
     (base.ROOT/'logs/h3/perf/e15-calibrate-latest').write_text(root.name)
+    run.write(root/'cost.json',dict(stages=ledger, total_s=time.monotonic()-start))
     run.note('verified', root)
 
 
@@ -210,7 +242,11 @@ if __name__ == '__main__':
     mode.add_argument('--gpu-group', choices=['numa0'])
     mode.add_argument('--audit', type=Path)
     parser.add_argument('--grid', action='store_true', help='also validate 7+7 on the other 116 prefixes')
+    parser.add_argument('--adaptive', type=int, nargs=2, metavar=('FUTURE_REQUESTS','SP_SECONDS'),
+                        help='plan from E14 traffic under an estimated SP calibration budget')
     args = parser.parse_args()
+    if args.adaptive and (args.grid or args.audit):
+        parser.error('adaptive mode is only for non-grid calibration')
     if args.grid and args.audit:
         parser.error('--audit uses the archived grid setting')
     if args.audit:
@@ -219,4 +255,4 @@ if __name__ == '__main__':
         print(snapshot['tp'], snapshot['sp'])
     else:
         with ExitStack() as stack:
-            calibrate(stack, args.grid)
+            calibrate(stack, args.grid, e15_budget.plan(*args.adaptive) if args.adaptive else None)

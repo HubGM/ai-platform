@@ -1,0 +1,8 @@
+tokens,chunks,reuse,exact,first,differing,median_ms,peak_mib,allocated_mib
+19936,1,False,True,none,0,54.827518463134766,1227.40625,1650.8515625
+19936,2,False,False,fc1_shrink0,725232,,,
+19936,2,True,False,fc1_shrink0,725232,,,
+19936,4,False,True,none,0,37.462703704833984,817.6875,2059.96875
+19936,4,True,True,none,0,36.57785606384277,613.265625,1446.703125
+19936,8,False,False,fc1_shrink0,865026,,,
+19936,8,True,False,fc1_shrink0,865026,,,

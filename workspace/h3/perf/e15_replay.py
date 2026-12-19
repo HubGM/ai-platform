@@ -1,7 +1,8 @@
-"""E15.5 paired E13 vs E15, both service launches use the same serial request protocol."""
+"""E15.5 matched native, E13 and E15 launches with a shared serial request protocol."""
 import argparse
 from contextlib import ExitStack
 from hashlib import sha256
+import math
 import os
 from pathlib import Path
 import signal
@@ -25,9 +26,15 @@ import run
 from e15_shapes import MISSES, ORIGINAL, ROWS, rows_for
 from report import ensure, load
 
-ORDERS = {'forward': ('e13', 'e15'), 'reverse': ('e15', 'e13')}
+VARIANTS = ('native', 'e13', 'e15')
+ORDERS = {'forward': VARIANTS, 'reverse': VARIANTS[::-1]}
 GROUP = 'numa0'
-SERVICE = 'A-service'
+SERVICE = e14_run.TEST
+
+
+def destination(trial, variant):
+    ensure(variant in VARIANTS, 'unknown replay variant')
+    return trial/(e14_run.BASE if variant == 'native' else SERVICE)
 
 
 def fixtures(archive, replay):
@@ -117,6 +124,23 @@ def verified(calibration, key):
     return e15_overlay.snapshot(selection, key)
 
 
+def check_native(folder):
+    ensure(folder.name == e14_run.BASE and not any((folder/name).exists() for name in (
+        'e9-overlay', 'middleware', 'policy.json', 'sp.json', 'e15.json', 'schedule.json')),
+        'unexpected native replay injection')
+
+
+def launch(folder, jobs):
+    # run.run performs the model, disk and GPU occupancy preflight on every launch.
+    # Stock uses the ordinary client path, with no service loader or policy injection.
+    if folder.name == e14_run.BASE:
+        check_native(folder)
+        run.run(folder, e14_run.BASE, jobs, False, False, group=GROUP)
+    else:
+        ensure(folder.name == SERVICE, 'unknown service folder')
+        run.run(folder, SERVICE, [], False, False, group=GROUP, service=e14_run.exercise(jobs))
+
+
 def execute(fixtures, extra):
     inputs, batches, key, policy, sp = fixtures
     root = e11_tune.OUTPUT/('e15-replay-'+run.stamp())
@@ -126,10 +150,12 @@ def execute(fixtures, extra):
         specs, _ = batches[order]
         for variant in variants:
             trial = root/order/variant
-            folder = trial/SERVICE
+            folder = destination(trial, variant)
             folder.mkdir(parents=True)
             provenance.save(trial, inputs, run.GROUPS[GROUP]['B'])
             run.write(trial/'plan.json', dict(key=key, specs=specs, variant=variant, order=order))
+            if variant == 'native':
+                continue
             run.write(folder/'policy.json', policy)
             run.write(folder/'sp.json', sp)
             if variant == 'e15':
@@ -138,33 +164,71 @@ def execute(fixtures, extra):
     for order, variants in ORDERS.items():
         jobs = batches[order][1]
         for variant in variants:
-            folder = root/order/variant/SERVICE
+            folder = destination(root/order/variant, variant)
             ensure(not (root/'STOP').exists() and not (folder.parent/'STOP').exists()
                    and e11_tune.identity()[0] == key, 'stopped or changed environment')
-            run.run(folder, SERVICE, [], False, False, group=GROUP, service=e14_run.exercise(jobs))
+            launch(folder, jobs)
             ensure(all((folder/j[0]/'timing.json').is_file() for j in jobs), 'incomplete replay')
             run.write(folder/'released.json', dict(released_epoch=time.time()))
     return root
 
 
 def summary(pairs):
+    """Use ratios of sums. Keep the original E15-vs-E13 columns for paired reports."""
+    triple = any('native_api_s' in r for r in pairs)
+    ensure(all(('native_api_s' in r) == triple for r in pairs), 'incomplete native records')
+    variants = VARIANTS if triple else ('e13', 'e15')
+    novel = ('fresh', 'long', 'boundary')
+    hot = [r for r in pairs if not r['warmup']]
+    ensure(hot and all(r['case'] in ('returning', *novel) for r in hot), 'unexpected cohort')
     rows = []
-    for case in ('returning', 'fresh', 'long', 'boundary', 'all'):
-        batch = [r for r in pairs if not r['warmup'] and case in (r['case'], 'all')]
+    for case in ('returning', *novel, 'new', 'all') if triple else ('returning', *novel, 'all'):
+        batch = [r for r in hot if case in (r['case'], 'all') or (case == 'new' and r['case'] in novel)]
+        if not batch:
+            continue
         row = dict(case=case, pairs=len(batch), exact=sum(r['exact'] for r in batch),
                    prediction_errors=sum(r['predicted_valid'] != r['e15_sp_valid'] for r in batch))
+        for variant in variants:
+            row[variant+'_peak_mib'] = max(r[variant+'_peak_mib'] for r in batch)
         for variant in ('e13','e15'):
             row[variant+'_tp'] = sum(r[variant+'_chunks'] > 1 for r in batch)
             row[variant+'_sp'] = sum(r[variant+'_sp_transport'] == 'ce' for r in batch)
-            row[variant+'_peak_mib'] = max(r[variant+'_peak_mib'] for r in batch)
             row[variant+'_both'] = sum(r[variant+'_chunks'] > 1 and r[variant+'_sp_transport'] == 'ce'
                                       for r in batch)
         for metric in ('api_s', 'stage_s', 'gpu_wh'):
-            a, b = (sum(r[v+'_'+metric] for r in batch) for v in ('e13','e15'))
-            row['e13_mean_'+metric], row['e15_mean_'+metric] = a/len(batch), b/len(batch)
-            row[metric+'_saved_pct'] = 100*(1-b/a)
+            totals = {}
+            for variant in variants:
+                values = [r[variant+'_'+metric] for r in batch]
+                ensure(all(math.isfinite(v) and v > 0 for v in values), 'invalid measured '+metric)
+                totals[variant] = math.fsum(values)
+                row[variant+'_mean_'+metric] = totals[variant]/len(batch)
+            row[metric+'_saved_pct'] = 100*(1-totals['e15']/totals['e13'])
+            if triple:
+                for variant in ('e13','e15'):
+                    row[variant+'_vs_native_'+metric+'_saved_pct'] = 100*(1-totals[variant]/totals['native'])
         rows.append(row)
     return rows
+
+
+def compare(order, spec, launches):
+    """Check both optimized outputs independently against the same decoded stock output."""
+    name = spec['name']
+    sample = {v:launches[v][name] for v in VARIANTS}
+    native, a, b = (sample[v] for v in VARIANTS)
+    ensure(not native['route'] and native['req'] == a['req'] == b['req'] and
+           all(a['route'][k] == b['route'][k] for k in ('tokens_per_rank', 'sp_valid')),
+           'different requests, non-stock baseline or inconsistent layouts')
+    row = dict(order=order, case=spec['case'], warmup=spec['warmup'], name=name,
+               predicted_valid=spec['predicted_valid'], exact=True)
+    for variant, item in sample.items():
+        row.update({variant+'_'+k:v for k,v in {**item['route'], **item['metrics']}.items()})
+        if variant == 'native':
+            continue
+        diff = previous.e11.compare_media(native, item)
+        row.update({variant+'_vs_native_'+k:v for k,v in diff.items()})
+        row['exact'] &= (all(diff[k] is True for k in ('file_equal','video_equal','audio_equal'))
+                         and diff['ssim_frames'] == 124 and diff['ssim_min'] == 1)
+    return row
 
 
 def analyze(root, fixtures, extra):
@@ -175,19 +239,24 @@ def analyze(root, fixtures, extra):
         launches = {}
         for variant in variants:
             trial = root/order/variant
-            folder = trial/SERVICE
-            expected = extra if variant == 'e15' else None
-            ensure(load(trial/'plan.json') == dict(key=key, specs=specs, variant=variant, order=order)
-                   and load(folder/'policy.json') == policy and load(folder/'sp.json') == sp
-                   and ((folder/'e15.json').exists() == (expected is not None))
-                   and (expected is None or load(folder/'e15.json') == expected), 'changed replay inputs')
+            folder = destination(trial, variant)
+            ensure(load(trial/'plan.json') == dict(key=key, specs=specs, variant=variant, order=order),
+                   'changed replay inputs')
+            if variant == 'native':
+                check_native(folder)
+                tables = None, None
+            else:
+                expected = extra if variant == 'e15' else None
+                ensure(load(folder/'policy.json') == policy and load(folder/'sp.json') == sp
+                       and ((folder/'e15.json').exists() == (variant == 'e15'))
+                       and (variant == 'e13' or load(folder/'e15.json') == extra), 'changed replay policy')
+                tables = e15_overlay.tables(policy, sp, expected, key)
             current = previous.e11.provenance(trial)
             ensure(environment is None or current == environment, 'changed replay environment')
             environment = current
             for name in ('e15_replay.py','e15_overlay.py','e15_ce.py','e15_shapes.py','e13_sp.py',
                          'e13_runtime.py','e13_overlay.py','e14_analyze.py'):
                 ensure((trial/'scripts'/name).read_bytes() == (HERE/name).read_bytes(), 'changed '+name)
-            tables = e15_overlay.tables(policy, sp, expected, key)
             cfg, release, samples = previous.inspect_launch(folder, specs, *tables, verify_route=e15_overlay.route)
             ensure(previous_end < cfg['start_epoch'] and (command is None or command == cfg['cmd'])
                    and Path(cfg['cmd'][cfg['cmd'].index('--lora-path')+1]).name == current['adapter']['file'],
@@ -196,18 +265,8 @@ def analyze(root, fixtures, extra):
             launches[variant] = samples
             starts.append(dict(order=order, variant=variant, ready_s=cfg['ready_s'],
                                first_api_s=samples['warm1']['metrics']['api_s']))
-        for spec in specs:
-            a, b = (launches[k][spec['name']] for k in ('e13','e15'))
-            ensure(a['req'] == b['req'] and all(a['route'][k] == b['route'][k] for k in
-                   ('tokens_per_rank','sp_valid')), 'different paired inputs or actual layouts')
-            diff = previous.e11.compare_media(a,b)
-            exact = all(diff[k] for k in ('file_equal','video_equal','audio_equal')) and (
-                diff['ssim_frames'] == 124 and diff['ssim_min'] == 1)
-            row = dict(order=order, case=spec['case'], warmup=spec['warmup'], name=spec['name'],
-                       predicted_valid=spec['predicted_valid'], exact=exact, **diff)
-            for label, sample in [('e13',a),('e15',b)]:
-                row.update({label+'_'+k:v for k,v in {**sample['route'], **sample['metrics']}.items()})
-            pairs.append(row)
+            run.note('checked',order,variant,len(samples))
+        pairs.extend(compare(order, spec, launches) for spec in specs)
     totals = summary(pairs)
     (root/'starts.csv').write_text(previous.e9.table(starts))
     (root/'pairs.csv').write_text(previous.e9.table(pairs))
