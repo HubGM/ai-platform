@@ -1,0 +1,7 @@
+device,rows,first,second,peers,capacity_mib,active_mib,output_elements,exact,tail_intact
+cpu,19936,6,8,2,545.125,545.125,142901248,True,True
+cpu,19904,6,8,2,545.125,544.25,142671872,True,True
+cpu,19904,7,7,2,545.125,544.25,142671872,True,True
+cpu,19936,7,7,2,545.125,545.125,142901248,True,True
+cpu,19936,8,6,2,545.125,545.125,142901248,True,True
+cpu,19904,8,6,2,545.125,544.25,142671872,True,True

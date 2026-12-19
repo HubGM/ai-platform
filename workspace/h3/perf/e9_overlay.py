@@ -39,6 +39,9 @@ def schedule(folder):
 
 def files(folder):
     if folder.name == 'A-service':
+        if (folder/'e15.json').exists():
+            import e15_overlay
+            return e15_overlay.files(folder)
         import e13_overlay
         return e13_overlay.files(folder)
     modes = schedule(folder)

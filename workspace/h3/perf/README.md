@@ -479,6 +479,48 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e14_copy.py" --audit "$copy"
 
 若 B7 或 C7 在两种长度下均通过门槛，可在 GPU 命令后追加 `--follow-up B` 或 `--follow-up C`，复测对应调度的 7、3、4、6、8 头首组，另有原生和 A7 对照。每轮目录分别保留四份 CSV 和各进程原始证据。额外的 GPU 测试不会替换已通过 E12 验收的日常研究策略。
 
+### E15 动态长度与联合调优
+
+[已完成的 CPU 实验、长度分布和 GPU 验收条件](../../../docs/h3/E15.md)。项目根目录下运行。仅使用本机数据盘的隔离研究环境。E15 独立保存候选表，原 E11 缓存和普通服务继续使用原配置。
+
+#### CPU 验证
+
+下列命令隐藏所有 GPU。第一项用本机真实权重模拟 19,936 行的 TP2 计算，第二项用两块主存检查 SP2 打包和回传，第三项读取 E14 的原始回执和本地分词器，输出长度预测。归档路径对应本机 E1、E14 两次运行，公开仓库不包含原片、原始分镜和权重。
+
+```bash
+research=(bin/with-h3-research envs/h3-research/bin/python -I -B -u)
+perf=workspace/h3/perf
+out=outputs/h3/experiments
+comparison=("$perf/e15_replay.py" --replay "$out/perf-20261216T131231Z" --e14 "$out/e14-20261218T172246Z")
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e15_cpu.py"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e15_layout.py"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "${comparison[@]}" --dry-run
+CUDA_VISIBLE_DEVICES="" "${research[@]}" -m unittest discover -s "$perf" -p 'test_e15*.py'
+```
+
+#### 四卡校准和整片对照
+
+以下命令使用前面定义的变量。仅在实验室分配了 0、1、3、4 时运行。卡序固定为 0、3、1、4。每次启动会检查空闲状态、现有进程和磁盘路径。默认校准新的 TP 行数和 10 个曾回退的 SP 长度。若要覆盖两档内的其他 116 个长度，在校准命令末尾加 `--grid`。全范围运行需要更长的连续用卡时间。
+
+```bash
+"${research[@]}" "$perf/e15_bench.py" --gpu-group numa0
+```
+
+校准成功后会写入目录名。核对输出目录后再进行整片测试。失败或中止不会更新最近一次成功的指针。`--audit` 仅在 CPU 上从四卡原始记录和轨迹重算，不会启动服务。
+
+```bash
+calibration="$out/$(cat logs/h3/perf/e15-calibrate-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "$perf/e15_bench.py" --audit "$calibration"
+"${research[@]}" "${comparison[@]}" --calibration "$calibration" --gpu-group numa0
+```
+
+整片测试在本机 18091 端口串行运行四个独立实例，顺序为 E13、E15、E15、E13。只给 E15 实例注入扩展策略。每次启动前检查固定的 E14 环境指纹。输出包含 `starts.csv`、`pairs.csv` 和 `summary.csv`。汇总仅统计正式请求，包含越界和回退样本。可在实验根目录创建 `STOP` 文件阻止启动下一阶段或下一实例。若需在当前视频结束后停止，在当前实例的 `A-service` 上一级目录创建 `STOP` 文件。中断记录不能作为完整验收结果。
+
+```bash
+trial="$out/$(cat logs/h3/perf/e15-replay-latest)"
+CUDA_VISIBLE_DEVICES="" "${research[@]}" "${comparison[@]}" --calibration "$calibration" --audit "$trial"
+```
+
 ### 离线验证 ComfyUI 保存路径
 
 以下只使用 CPU。第一条测试用小视频模拟客户端返回，覆盖有声和无声、读取元数据、按需转换、坏包拒绝与非 H3 路径。第二条从已生成的三个 MP4 开始计时，分别运行原有和按需转换流程，调用相同的保存节点。路径也可直接换成本机其他 H3 原片。对照组会把整个视频转成浮点张量，首次建议使用 5 秒样片。

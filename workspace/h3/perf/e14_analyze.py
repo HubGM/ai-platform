@@ -107,7 +107,7 @@ def route(block, pids, table, sp, standard):
                              **decision)
 
 
-def inspect_launch(folder, specs, table, sp):
+def inspect_launch(folder, specs, table, sp, *, verify_route=route):
     cfg, ranks, blocks = launch(folder, len(specs))
     pids = [w['pid'] for w in ranks['workers']]
     series = telemetry.read(folder/'telemetry.csv', ranks['order'])
@@ -123,7 +123,7 @@ def inspect_launch(folder, specs, table, sp):
         jobs.add(timing['job'])
         decision = {}
         if folder.name == TEST:
-            rid, decision = route(block, pids, table, sp, s['case'] == 'standard')
+            rid, decision = verify_route(block, pids, table, sp, s['case'] == 'standard')
             ensure(rid not in ids, 'duplicate worker request')
             ids.add(rid)
         devices, stats = telemetry.summarize(series, timing)
