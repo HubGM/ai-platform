@@ -45,6 +45,8 @@ class CostTest(unittest.TestCase):
         self.assertEqual(row['wins_vs_e13'],18)
         self.assertEqual(row['possible_extra_grid_hits'],18)
         self.assertAlmostEqual(row['projected_net_s'],712.)
+        self.assertAlmostEqual(row['estimated_extra_grid_net_s'],520*18/20*1.2-116*18)
+        self.assertIsNone(report(pairs)[2]['estimated_grid_break_even'])
         for change in (dict(exact='False'),dict(e13_sp_valid=39600),dict(native_api_s=0),
                        dict(order='other'),dict(name='33'),dict(e15_sp_transport='invalid')):
             with self.assertRaises(ValueError):

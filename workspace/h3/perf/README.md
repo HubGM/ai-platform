@@ -522,7 +522,14 @@ CUDA_VISIBLE_DEVICES="" "${research[@]}" "${comparison[@]}" --calibration "$cali
 python3 -I -B "$perf/e15_cost.py" "$calibration" --replay "$trial"
 ```
 
-最后一条只对本次选齐 10 种长度的自适应校准计算增量回本点。脚本要求两轮 E15 使用同一校准快照，输出 `calibration.csv`、`planning.csv` 和回放目录下的 `amortization.csv`。只传校准目录时可复核不同预算下的规划与校准开销。本机四卡校准归档为 `e15-calibrate-20261219T134810Z`。
+最后一条只对本次选齐 10 种长度的自适应校准计算增量回本点。脚本要求两轮 E15 使用同一校准快照，输出 `calibration.csv`、`planning.csv` 和回放目录下的 `amortization.csv`。只传校准目录时可复核不同预算下的规划与校准开销。本机四卡校准与回放归档分别为 `e15-calibrate-20261219T134810Z` 和 `e15-replay-20261219T135300Z`，均在 `$out` 下。
+
+仓库内的脱敏 CSV 可单独复核。第一条命令只用标准库，检查逐轮计时、精度、覆盖率、音画比对结果、降幅、回本点和图表。第二条将新的路径对照图写入本地回放目录。
+
+```bash
+python3 -I -B "$perf/test_e15_reports.py" -v
+python3 -I -B "$perf/e15_figure.py" "$trial/pairs.csv" >"$trial/latency.svg"
+```
 
 ### 离线验证 ComfyUI 保存路径
 

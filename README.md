@@ -8,12 +8,16 @@ AI Platform 基于 **vLLM-Omni** 提供双卡和四卡视频生成服务。项�
 
 四张 RTX PRO 5000 72 GB 通过 PCIe 互联，采用两路张量并行（TP）和两路 Ulysses 序列并行（SP）。使用 FrameTurbo4 四步 BF16 推理生成 **1344 × 768、124 帧** 的有声视频。
 
-[原生框架与完整 E13 的同期对照](docs/h3/E14.md)中，12 对标准请求全部更快，平均从 **35.07 秒降至 30.92 秒**。换用 13 条未参与标定的提示词，只有 1 条同时启用 TP 和 SP 优化，平均耗时降低 **2.39%**。保留全部回退请求后，25 对正式请求合计节省 **60.70 秒（6.93%）**。含预热的 27 对 MP4、解码画面与音频均一致。
+[最新 E15 四卡对照](docs/h3/E15.md)中，20 条未参与校准的新提示词平均耗时从原生 **35.22 秒降至 32.37 秒（−8.09%）**。相比上一版 E13 再降 **3.23%**。新增每卡 19,936 行的 TP 四分块和 10 种有效长度的 SP 重叠后，原先两项都回退的 9 条文本全部命中，平均只需 31.03 秒。含预热的 35 组三方对照中，MP4 字节、解码画面和音频均一致。
 
-![E14 逐条请求的配对延迟和实际调度路径](docs/h3/E14-latency.svg)
+![新文本与已见文本在原生、E13 和 E15 下的整片 API 耗时](docs/h3/E15-latency.svg)
+
+本轮联合校准花费 285.94 秒。按新文本的实测平均收益估算，相比沿用 E13 约需 265 次请求回本。[E14 的标准镜头与混合负载](docs/h3/E14.md)使用不同的输入组合，表中各项均与各自的同期基线比较。
 
 | 优化项 | 测量指标 | 基线 → 优化后 | 降幅 |
 | --- | --- | ---: | ---: |
+| [动态长度联合调优](docs/h3/E15.md) | 同期原生框架对照，20 条新文本，含两条越界 | 35.22 → 32.37 s | **8.09%** |
+| [动态长度混合负载](docs/h3/E15.md) | 同期原生框架对照，13 条已见与 20 条新文本 | 35.18 → 31.85 s | **9.46%** |
 | [完整 TP + SP 研究服务](docs/h3/E14.md) | 同期原生框架对照，12 个标准热请求均值 | 35.07 → 30.92 s | **11.84%** |
 | [完整服务的混合负载](docs/h3/E14.md) | 上述 12 对与 13 对新提示词合并，含回退 | 35.05 → 32.62 s | **6.93%** |
 | [Ulysses 交换与 Attention 重叠](docs/h3/E12.md) | 相对 E11，两轮六个热请求均值，16 对成片逐字节一致 | 32.27 → 31.07 s | **3.72%** |
@@ -65,11 +69,12 @@ Ulysses 需要把 Q、K 按目标 GPU 分组发送。[Triton 内核](workspace/h
 python3 -B workspace/h3/perf/test_ops_profile.py -v
 ```
 
-复核 [E12 与 E13](workspace/h3/perf/test_e12_e13_reports.py) 以及 [E14](workspace/h3/perf/test_e14_reports.py) 也只需标准库。脚本直接读取仓库内的 CSV，复算四卡分组选择、成片耗时降幅、服务分位数和串行吞吐。原片、模型中间值和工作进程日志留在本机，完整校验需要这些原始记录。
+复核 [E12 与 E13](workspace/h3/perf/test_e12_e13_reports.py)、[E14](workspace/h3/perf/test_e14_reports.py) 和 [E15](workspace/h3/perf/test_e15_reports.py) 也只需标准库。脚本直接读取仓库内的 CSV，复算四卡分组选择、成片耗时降幅、服务分位数和串行吞吐。原片、模型中间值和工作进程日志留在本机，完整校验需要这些原始记录。
 
 ```bash
 python3 -I -B workspace/h3/perf/test_e12_e13_reports.py -v
 python3 -I -B workspace/h3/perf/test_e14_reports.py -v
+python3 -I -B workspace/h3/perf/test_e15_reports.py -v
 ```
 
 [GPU 实验指南](workspace/h3/perf/README.md)列出了环境配置、基准测试和结果校验命令。实测环境使用 PyTorch 2.14.0、vLLM-Omni 0.34.0、Triton 3.8.0 和 NCCL 2.30.7。仓库包含代码、工作流和汇总 CSV。运行完整实验需另备权重、适配器、依赖环境和素材，并根据本机路径及显卡拓扑调整[启动配置](workspace/h3/serve_fl2va_4gpu.sh)。
@@ -84,7 +89,7 @@ python3 -I -B workspace/h3/perf/test_e14_reports.py -v
 | 序列并行 | [跨卡复制](workspace/h3/perf/e12_ce.py) · [整片校验](workspace/h3/perf/e12_compare.py) | [E12 Ulysses 与 Attention 重叠](docs/h3/E12.md) |
 | 常驻研究服务 | [请求级调度](workspace/h3/perf/e13_runtime.py) · [启动入口](workspace/h3/perf/e13_service.py) | [E13 混合规格与取消恢复](docs/h3/E13.md) |
 | 端到端验证 | [两轮对照](workspace/h3/perf/e14_run.py) · [策略覆盖](workspace/h3/perf/e14_coverage.py) | [E14 原生与完整优化对照](docs/h3/E14.md) |
-| 动态输入 | [TP 与 SP 联合调优](workspace/h3/perf/e15_bench.py) · [整片对照](workspace/h3/perf/e15_replay.py) | [E15 长度预算与四卡校准](docs/h3/E15.md) |
+| 动态输入 | [TP 与 SP 联合调优](workspace/h3/perf/e15_bench.py) · [整片对照](workspace/h3/perf/e15_replay.py) | [E15 动态调优、三组整片对照与回本分析](docs/h3/E15.md) |
 
 ## 视频生成服务
 

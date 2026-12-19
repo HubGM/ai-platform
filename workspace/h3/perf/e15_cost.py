@@ -94,6 +94,8 @@ def results(pairs, cost, horizon, prior_s, timed_s):
         # The hypothetical grid holds the 10 observed-prefix decisions fixed.
         # Count only uncalibrated, in-range prefixes. Never assume a failed shape will pass.
         extension = sum(int(r['e15_sp_valid']) in EXTRA_GRID for r in group)
+        grid_cost = timed_s*len(EXTRA_GRID)
+        grid_gain = prior_s*extension/len(group)
         rows.append(dict(group=name, n=len(group), native_s=mean(native), e13_s=mean(base),
                          e15_s=mean(optimized), saved_vs_native_pct=100*(1-sum(optimized)/sum(native)),
                          mean_increment_s=mean(delta), median_increment_s=median(delta),
@@ -104,7 +106,9 @@ def results(pairs, cost, horizon, prior_s, timed_s):
                          fixed_sp=sum(r['e13_sp_transport']=='ce' for r in group),
                          adaptive_sp=sum(r['e15_sp_transport']=='ce' for r in group),
                          possible_extra_grid_hits=extension,
-                         estimated_grid_break_even=crossover(timed_s*len(EXTRA_GRID),prior_s*extension/len(group))))
+                         estimated_grid_break_even=crossover(grid_cost,grid_gain),
+                         estimated_extra_grid_cost_s=grid_cost,
+                         estimated_extra_grid_net_s=horizon*grid_gain-grid_cost))
     return rows
 
 
